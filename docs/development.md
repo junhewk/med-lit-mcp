@@ -148,5 +148,11 @@ When testing setup or bot registration, use temporary `MED_LIT_CONFIG_DIR`, `MED
 before submitting synthetic values. Preserve those paths in the server environment. Never run
 these tests against a researcher's saved settings or put real credentials in fixtures or transcripts.
 
+To try the published commands (`npx -y med-lit-mcp connect codex`, a plugin's
+`npx -y med-lit-mcp@<version> mcp`) before a release is on npm, pack it and serve the tarball with
+`node test/local-registry.mjs med-lit-mcp-<version>.tgz 4873`. Then put
+`registry=http://127.0.0.1:4873/` in the `.npmrc` of a temporary `HOME`. Other packages are passed
+on to registry.npmjs.org.
+
 Earlier validation (the 0.4.0 Python release and the desktop installers until 0.2.0) is in the
 [validation record](validation.md).

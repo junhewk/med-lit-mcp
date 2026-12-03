@@ -13,8 +13,8 @@ how, and what is still different.
   one whole review.
 - Python 0.4.0 in the checkout's `.venv` (Python 3.12.3, mcp 1.30.0, pydantic 2.13.5, httpx 0.28.1,
   pypdf 6.19.0) as the reference.
-- Clients: Codex CLI 0.173.0, Claude Code 2.1.335, and Hermes Agent 0.21.5 on jkworkstation
-  (Node 22.23.5).
+- Clients: Codex CLI 0.173.0, Claude Code 2.1.335, and on jkworkstation Hermes Agent 0.21.5
+  (Node 22.23.5) and dsh-tui 0.20.2.
 - Every run used temporary `HOME`, `MED_LIT_CONFIG_DIR`, `MED_LIT_STATE_DIR`,
   `MED_LIT_PROJECTS_DIR`, `CODEX_HOME`, `CLAUDE_CONFIG_DIR` and `HERMES_HOME`. The contact
   address was a placeholder (`med-lit-differential@example.org`). No real settings, keys or
@@ -37,6 +37,7 @@ not been pushed.
 | Plugins from a local marketplace (Codex, Claude Code) | install; start `npx -y med-lit-mcp@0.5.0 mcp` |
 | Upgrade from a 0.4.0 registration (Codex, Claude Code, Hermes) | replaced; `remove` works |
 | Live network, the bundle (full and basic review) | both reach "done" |
+| The commands students type (`npx -y med-lit-mcp …`) from a local registry, Hermes and dsh with a local model | registered; both ran a basic review to a saved report |
 
 ## The MCP surface
 
@@ -258,6 +259,46 @@ Observations, unchanged in the code:
 - A registration's PATH is the whole PATH of the shell `connect` ran in, duplicates included.
 - `connect hermes` says "registered with Hermes" when Hermes saved the entry disabled because its
   connection test failed. 0.4.0 has the same check (it looks for "Saved").
+
+## The commands students type, before publishing
+
+0.5.0 is not on npm yet. To run `npx -y med-lit-mcp …` exactly as students will,
+`test/local-registry.mjs` served the packed tarball as `med-lit-mcp` on 127.0.0.1 and sent every
+other package name on to registry.npmjs.org. The `.npmrc` of a temporary `HOME` pointed npm at it.
+
+Hermes and dsh ran on jkworkstation in visible herdr panes, each in its own temporary home and
+folders. Both used the local Qwen 3.8 Flash Next model through the workstation's gateway. The
+tester played the researcher and gave the October question: how large language models support
+shared decision making. The settings were basic mode, 2023 onward, 15 records per source, and at
+most 20 screened.
+
+| Client | Registration | Review |
+| --- | --- | --- |
+| Hermes Agent 0.21.5, new `HERMES_HOME` | `npx -y med-lit-mcp setup --email … --yes --no-register`, then `npx -y med-lit-mcp connect hermes`. The entry was enabled: nvm's node 22.22.0 plus `npx-cli.js`. `hermes mcp test` lists the tools. | 37 records, 20 screened, 13 included, report saved, about 5 minutes |
+| dsh-tui 0.20.2 (dsh-core 0.2.2-rc.5) | No `connect` target. A `--patch` overlay added `@deepseek-ai/dsh-mcp-client` running `npx -y med-lit-mcp@0.5.0 mcp`, with `HOME`, `PATH` and the three `MED_LIT_*` folders in `env`, 180 s to start and 600 s per tool call. | 36 records, 20 screened, 15 included (the researcher excluded the 2 uncertain ones), report saved |
+
+Each model drafted the question, waited for approval, searched, proposed criteria and waited
+again. Then it ranked, screened, put the uncertain articles to the researcher, and wrote the
+report from the abstracts.
+
+Notes:
+
+- **A failed call in Hermes, from the model.** Two `validate_question` calls failed. The model
+  sent the question as a JSON string that does not parse ("Extra data" at character 982).
+  FastMCP's pre-parse, which the port copies, leaves such a string alone, so pydantic's "Input
+  should be a valid dictionary or instance of ResearchQuestion" came back, as it would from 0.4.0.
+  On its next call the model sent the object.
+- **An empty project list in dsh.** With no projects, dsh showed "list_projects returned no
+  model-visible content". `list_projects` returns `[]`, which FastMCP sends as an empty `content`
+  with `structuredContent: {"result": []}`. 0.4.0 answers byte for byte the same; dsh passes only
+  `content` to the model.
+- **dsh configuration.**
+  - The entries of a patch file go under `- insert:`. Without it, dsh prints `patch: entry
+    "med-lit" not found` and starts without the server.
+  - dsh's default tool timeout is 60 s, shorter than a search can take.
+- **Real settings.** The real `~/.hermes/config.yaml`, `~/.config/med-lit-mcp`, the `~/.dsh`
+  patch files and `~/.npmrc` kept their earlier modification times. dsh saved its own sessions
+  under `~/.dsh/sessions`.
 
 ## Differences from 0.4.0
 
