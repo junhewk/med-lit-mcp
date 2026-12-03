@@ -1,7 +1,7 @@
 /**
  * med-lit for pi: the research policy in med-lit study folders, and fresh workers for med-lit's wiki tasks.
  *
- * Install with `pi install <this repository>`; register the server with `uvx med-lit-mcp setup --client pi`.
+ * Install with `pi install <this repository>`; register the server with `npx -y med-lit-mcp setup --client pi`.
  * Nothing here changes pi's model, login or settings.
  *
  * - In a folder that holds a med-lit project (.med-lit/project.json), the research policy is added to the
