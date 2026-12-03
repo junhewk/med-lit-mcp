@@ -1,4 +1,4 @@
-/** tests/test_settings.py (SettingsFileTests, SettingsToolTests; SettingsAppliedTests in settings_applied.test.ts) */
+/** tests/test_settings.py (SettingsFileTests, SettingsToolTests; SettingsAppliedTests are in settings_applied.test.ts) */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
