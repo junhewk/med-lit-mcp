@@ -76,3 +76,7 @@
   full review 71 calls (search, triage, 3 screening batches, fetch of 3: 1 PMC full text, 2 abstract
   only, wiki of 2 syntheses, export, report saved with 3 findings); basic review 51 calls (search,
   screening, report saved with 3 findings, no fetch or wiki). Both reach research_next "done".
+- Second differential on the port's own live recordings (different articles from the first): full
+  review 71 calls / 43 files, basic review 51 calls / 32 files, Python 0.4.0 and the bundle: 0
+  differences, 0 misses. This includes PMC answers without a body and Europe PMC 500s/timeouts,
+  where both fall back to the abstract.
