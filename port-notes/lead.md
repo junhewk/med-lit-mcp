@@ -31,3 +31,12 @@
 - Python's stderr from --check came after stdout (buffering); same text.
 - JSON object keys that look like integers ("12") are ordered first by JS objects; Python keeps
   insertion order. med-lit writes no such keys (see PORTING.md).
+- Bundle: `pnpm build` gives server/med-lit-mcp.mjs (4.9 MB, packages: fast-xml-parser and its
+  helpers, pdfjs-dist, smol-toml); `--version`, `--check`, `connect --help`, `setup --help` work.
+- Claude Desktop extension: `pnpm build:mcpb` validates the manifest with @anthropic-ai/mcpb 2.1.2
+  and packs med-lit-0.5.0.mcpb (3.0 MB, 206 files). Unpacked, `node server/index.mjs` with an
+  unfilled `${user_config.projects_dir}` and an empty key answers initialize (med-lit 0.5.0) and
+  lists 42 tools. Whether Claude Desktop's built-in Node is >= 22.13 (node:sqlite) is an instructor
+  check (compatibility.runtimes.node is ">=22.13.0").
+- connect/remove (test/connect.test.ts, 6 tests): Codex config.toml with a 0.4.0 uvx entry is
+  replaced and the rest kept byte for byte; remove leaves the file as before connect; pi likewise.

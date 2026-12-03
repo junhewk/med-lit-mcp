@@ -1,0 +1,29 @@
+{
+ "1049fce93e1226cfa573b722": {
+  "error": "ParseError",
+  "message": "mismatched tag: line 1, column 30"
+ },
+ "105f9972d75e127dfb627e29": {
+  "error": "ValueError",
+  "message": "PMC response is not an article"
+ },
+ "3356e55fa352ecb05220d087": {
+  "value": "First claim."
+ },
+ "582d3f16837da5c7e664fba3": {
+  "value": "Spaced text here\n\nSecond one tail 2 end"
+ },
+ "5e2889e2ff64a23b7ad1959f": {
+  "value": "A & B – C <5\n\nraw <text>\n\nab"
+ },
+ "7e46dba45431eab5df8c3feb": {
+  "value": "Link here.\n\nOuter nested after\n\nnested"
+ },
+ "95dfa5afa6e7b44dc49de869": {
+  "value": ""
+ },
+ "a734c5daaeb0569690a3c484": {
+  "error": "ValueError",
+  "message": "PMC article has no full-text body"
+ }
+}
