@@ -47,6 +47,11 @@ class Client {
       this.waiting.delete(message.id);
     });
     this.child.stderr!.on("data", chunk => fs.appendFileSync(path.join(cwd, "server.stderr"), chunk));
+    // A server that exits fails every request still waiting, instead of leaving it to time out.
+    this.child.on("exit", code => {
+      for (const resolve of this.waiting.values()) resolve({ error: { code: -1, message: `server exited (${code}); see ${cwd}/server.stderr` } });
+      this.waiting.clear();
+    });
   }
   request(method: string, params: unknown = {}): Promise<any> {
     const id = this.next++;
@@ -85,7 +90,7 @@ function server(label: Label, root: string, cassette: string, mode: "record" | "
     env.NODE_OPTIONS = `--import=${path.join(repo, "test", "differential", "replay.mjs")}`;
     command = bundle
       ? [process.execPath, path.join(repo, "server", "med-lit-mcp.mjs"), "mcp"]
-      : [process.execPath, "--import", "tsx", path.join(repo, "src", "main.ts"), "mcp"];
+      : [process.execPath, "--import", import.meta.resolve("tsx"), path.join(repo, "src", "main.ts"), "mcp"];
   }
   return new Client(command, env, root);
 }
@@ -101,7 +106,8 @@ function recorder(client: Client) {
   const call = async (name: string, args: Record<string, unknown> = {}): Promise<any> => {
     const response = await client.request("tools/call", { name, arguments: args });
     const result = response.result;
-    log.push({ call: name, args, result });
+    log.push({ call: name, args, result: result ?? response.error });
+    if (!result) throw new Error(`${name}: ${JSON.stringify(response.error)}`);
     if (result.isError) return { error: result.content[0].text };
     if (result.structuredContent) {
       const value = result.structuredContent;

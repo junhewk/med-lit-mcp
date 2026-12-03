@@ -15,6 +15,8 @@ export function entryPath(): string {
 /** argv that runs `med-lit-mcp <args…>` with this Node: [node, (--import tsx,) entry, …args]. */
 export function selfCommand(...args: string[]): string[] {
   const entry = entryPath();
-  const loader = entry.endsWith(".ts") ? ["--import", "tsx"] : [];
+  // tsx by its absolute location: the child may start in another folder (a run's folder), from
+  // which a bare "tsx" would not resolve.
+  const loader = entry.endsWith(".ts") ? ["--import", import.meta.resolve("tsx")] : [];
   return [process.execPath, ...loader, entry, ...args];
 }
