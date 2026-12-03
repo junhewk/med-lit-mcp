@@ -59,3 +59,20 @@
 - npm pack: med-lit-mcp-0.5.0.tgz, 3.0 MB, 208 files. From an unrelated folder with an empty npm
   cache, `npx -y --package=<tgz> med-lit-mcp --version/--check/mcp` work; npm's own notices go to
   stderr, so the MCP stdout stays clean.
+- Upgrade path, real CLIs in temporary homes:
+  - Codex 0.173 (temp CODEX_HOME): a 0.4.0 entry (`/usr/local/bin/uvx med-lit-mcp`) is replaced by
+    `connect codex` with absolute node + npx-cli.js `-y med-lit-mcp@0.5.0 mcp`, 180/600 s timeouts,
+    the rest of config.toml kept. With the plugin installed, `remove codex` makes `codex mcp get
+    med-lit` show the plugin's `npx -y med-lit-mcp@0.5.0 mcp`.
+  - Claude Code 2.1.335 (temp CLAUDE_CONFIG_DIR): a user-scope uvx entry is replaced by `connect
+    claude-code`; `remove claude-code` removes it; a second remove says there is none.
+  - Hermes 0.21.5 on jkworkstation (temp HERMES_HOME and HOME): a 0.4.0 registration (`hermes mcp
+    add med-lit --command uvx … --args med-lit-mcp`) is replaced by `connect hermes` from the packed
+    tarball; Hermes saved it disabled because `hermes mcp add` tries the connection and 0.5.0 is not
+    on npm yet. Registered from the unpacked package with `--dev`, Hermes enables it and `hermes mcp
+    test med-lit` lists the tools. `remove hermes` removes it. After publishing: check that
+    `connect hermes` saves the entry enabled (instructor check).
+- Live network, the bundle driven by the scripted stdio client (temp folders, placeholder contact):
+  full review 71 calls (search, triage, 3 screening batches, fetch of 3: 1 PMC full text, 2 abstract
+  only, wiki of 2 syntheses, export, report saved with 3 findings); basic review 51 calls (search,
+  screening, report saved with 3 findings, no fetch or wiki). Both reach research_next "done".
