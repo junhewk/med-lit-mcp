@@ -59,11 +59,23 @@ function preParse(schema: any, args: Record<string, unknown>): Record<string, un
     if (plainStr) continue;
     let parsed: unknown;
     try { parsed = JSON.parse(value); } catch { continue; }
-    if (typeof parsed === "string" || typeof parsed === "number") continue;
-    // Python's json.loads also gives bool and None here; FastMCP replaces the value with them.
+    // FastMCP keeps the string when json.loads gives str, int or float, and bool is an int in
+    // Python; null (None), lists and objects replace it.
+    if (typeof parsed === "string" || typeof parsed === "number" || typeof parsed === "boolean") continue;
     out[key] = parsed;
   }
   return out;
+}
+
+/** FastMCP's handling of a call's arguments: pre_parse_json, BeforeValidators, then the argument model. */
+export function checkArguments(
+  name: string, spec: ToolSpec, rawArgs: unknown, before: Record<string, (value: unknown) => unknown> = {},
+): Record<string, any> {
+  const args = preParse(spec.inputSchema, (rawArgs && typeof rawArgs === "object" ? rawArgs : {}) as Record<string, unknown>);
+  for (const [key, fn] of Object.entries(before)) if (Object.hasOwn(args, key)) args[key] = fn(args[key]);
+  const { value, errors } = validate(spec.inputSchema, args);
+  if (errors.length) throw new ValidationError(`${name}Arguments`, errors);
+  return value as Record<string, any>;
 }
 
 export function makeServer(def: ServerDefinition) {
@@ -76,12 +88,8 @@ export function makeServer(def: ServerDefinition) {
     const handler = def.toolHandlers[name];
     if (!spec || !handler) return { content: [{ type: "text", text: `Unknown tool: ${name}` }], isError: true };
     try {
-      const args = preParse(spec.inputSchema, (rawArgs && typeof rawArgs === "object" ? rawArgs : {}) as Record<string, unknown>);
-      const before = def.before?.[name] ?? {};
-      for (const [key, fn] of Object.entries(before)) if (Object.hasOwn(args, key)) args[key] = fn(args[key]);
-      const { value, errors } = validate(spec.inputSchema, args);
-      if (errors.length) throw new ValidationError(`${name}Arguments`, errors);
-      const result = await handler(value as Record<string, any>, { ...context });
+      const value = checkArguments(name, spec, rawArgs, def.before?.[name]);
+      const result = await handler(value, { ...context });
       return toolResult(name, spec, result, def.unstructured?.has(name) ?? false);
     } catch (error) {
       if (process.env.MED_LIT_DEBUG) process.stderr.write(`${name}: ${error instanceof Error ? error.stack : String(error)}\n`);

@@ -150,11 +150,8 @@ function checkType(node: Node, input: unknown, loc: Loc, errors: PydError[], opt
 
   switch (node.type) {
     case "string": {
-      if (typeof input !== "string") {
-        if (node.format === "date") return fail("date_type", "Input should be a valid date");
-        return fail("string_type", "Input should be a valid string");
-      }
       if (node.format === "date") return checkDate(input, fail);
+      if (typeof input !== "string") return fail("string_type", "Input should be a valid string");
       const length = pyLen(input);
       if (node.minLength !== undefined && length < node.minLength) {
         return fail("string_too_short", `String should have at least ${node.minLength} character${node.minLength === 1 ? "" : "s"}`);
@@ -201,6 +198,8 @@ function checkType(node: Node, input: unknown, loc: Loc, errors: PydError[], opt
       if (typeof input === "number" || input instanceof PyFloat) {
         const v = Number(input);
         if (v === 0 || v === 1) return v === 1;
+        // An int other than 0 or 1 cannot be interpreted; a float is not a boolean at all.
+        if (input instanceof PyFloat || !Number.isInteger(v)) return fail("bool_type", "Input should be a valid boolean");
         return fail("bool_parsing", "Input should be a valid boolean, unable to interpret input");
       }
       if (typeof input === "string") {
@@ -280,21 +279,145 @@ export function defaultFor(raw: Node, options: Options = {}): unknown {
   return null;
 }
 
-/** pydantic's date validation for the forms med-lit sees: an ISO date, or digits as a timestamp. */
-function checkDate(input: string, fail: (type: string, msg: string) => unknown): unknown {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(input);
-  if (m) {
-    const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
-    const date = new Date(Date.UTC(y, mo - 1, d));
-    if (mo < 1 || mo > 12) return fail("date_from_datetime_parsing", "Input should be a valid date or datetime, month value is outside expected range of 1-12");
-    if (date.getUTCDate() !== d || d < 1) return fail("date_from_datetime_parsing", "Input should be a valid date or datetime, day value is outside expected range");
-    return input;
+/**
+ * pydantic's lax date validation (pydantic-core DateValidator with speedate): an RFC 3339 date, or
+ * a string of digits as a Unix timestamp at exactly midnight; failing that, the input is read as a
+ * datetime (or a numeric timestamp) and accepted only at zero time. A datetime's parse error is
+ * reported as date_from_datetime_parsing with speedate's wording.
+ */
+function checkDate(input: unknown, fail: (type: string, msg: string) => unknown): unknown {
+  if (typeof input === "string") {
+    const date = parseDate(input);
+    if (typeof date !== "string") return date.value;
+    const datetime = parseDateTime(input);
+    if (typeof datetime === "string") {
+      return fail("date_from_datetime_parsing", `Input should be a valid date or datetime, ${datetime}`);
+    }
+    return datetime.midnight ? datetime.date : fail("date_from_datetime_inexact", INEXACT);
   }
-  if (/^\d+$/.test(input)) {
-    const seconds = Number(input);
-    if (seconds % 86400 === 0) return new Date(seconds * 1000).toISOString().slice(0, 10);
-    return fail("date_from_datetime_inexact", "Datetimes provided to dates should have zero time - e.g. be exact dates");
+  if (typeof input === "number" || input instanceof PyFloat) {
+    const stamp = fromTimestamp(Number(input), input instanceof PyFloat || !Number.isInteger(Number(input)));
+    return stamp.midnight ? stamp.date : fail("date_from_datetime_inexact", INEXACT);
   }
-  if (input.length < 10) return fail("date_from_datetime_parsing", "Input should be a valid date or datetime, input is too short");
-  return fail("date_from_datetime_parsing", "Input should be a valid date or datetime, invalid character in year");
+  return fail("date_type", "Input should be a valid date");
+}
+
+const INEXACT = "Datetimes provided to dates should have zero time - e.g. be exact dates";
+const isDigit = (c: string | undefined) => c !== undefined && c >= "0" && c <= "9";
+const pad = (n: number, width: number) => String(n).padStart(width, "0");
+
+/** speedate Date::parse_bytes_partial: the date part, or the error text. */
+function dateParts(text: string): { year: number; month: number; day: number } | string {
+  if (text.length < 10) return "input is too short";
+  if (![0, 1, 2, 3].every(i => isDigit(text[i]))) return "invalid character in year";
+  if (text[4] !== "-") return "invalid date separator, expected `-`";
+  if (!isDigit(text[5]) || !isDigit(text[6])) return "invalid character in month";
+  if (text[7] !== "-") return "invalid date separator, expected `-`";
+  if (!isDigit(text[8]) || !isDigit(text[9])) return "invalid character in day";
+  const year = Number(text.slice(0, 4)), month = Number(text.slice(5, 7)), day = Number(text.slice(8, 10));
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  if (days === undefined) return "month value is outside expected range of 1-12";
+  if (day < 1 || day > days) return "day value is outside expected range";
+  return { year, month, day };
+}
+
+/** speedate's int_parse_bytes: an int, a float, or neither. */
+function number(text: string): { int?: number; float?: number } | null {
+  if (/^[+-]?\d+$/.test(text)) return { int: Number(text) };
+  if (/^[+-]?\d+\.\d*$/.test(text)) return { float: Number(text) };
+  return null;
+}
+
+/** A Unix timestamp (seconds, or milliseconds beyond 2e10) as a UTC date, and whether it is midnight. */
+function fromTimestamp(stamp: number, fractional: boolean): { date: string; midnight: boolean } {
+  let seconds = stamp;
+  if (Math.abs(stamp) > 20_000_000_000) seconds = stamp / 1000;
+  const whole = Math.floor(seconds);
+  const day = Math.floor(whole / 86400);
+  const midnight = whole - day * 86400 === 0 && (!fractional || seconds === whole);
+  const date = new Date(day * 86400 * 1000);
+  return { date: `${pad(date.getUTCFullYear(), 4)}-${pad(date.getUTCMonth() + 1, 2)}-${pad(date.getUTCDate(), 2)}`, midnight };
+}
+
+/** speedate Date::parse_bytes: { value } or the error text. */
+function parseDate(text: string): { value: string } | string {
+  const parts = dateParts(text);
+  let error: string;
+  if (typeof parts !== "string") {
+    if (text.length === 10) return { value: text };
+    error = "unexpected extra characters at the end of the input";
+  } else {
+    error = parts;
+  }
+  const n = number(text);
+  if (n?.int !== undefined) {
+    const stamp = fromTimestamp(n.int, false);
+    return stamp.midnight ? { value: stamp.date } : "it is not an exact date";
+  }
+  if (n?.float !== undefined) {
+    const stamp = fromTimestamp(n.float, true);
+    return stamp.midnight ? { value: stamp.date } : "it is not an exact date";
+  }
+  return error;
+}
+
+/** speedate DateTime::parse_bytes: the date and whether its time is zero, or the error text. */
+function parseDateTime(text: string): { date: string; midnight: boolean } | string {
+  const parsed = rfc3339(text);
+  if (typeof parsed !== "string") return parsed;
+  const n = number(text);
+  if (n?.int !== undefined) return fromTimestamp(n.int, false);
+  if (n?.float !== undefined) return fromTimestamp(n.float, true);
+  return parsed;
+}
+
+function rfc3339(text: string): { date: string; midnight: boolean } | string {
+  const parts = dateParts(text);
+  if (typeof parts === "string") return parts;
+  const sep = text[10];
+  if (sep !== "T" && sep !== "t" && sep !== " " && sep !== "_") return "invalid datetime separator, expected `T`, `t`, `_` or space";
+  const at = 11;
+  if (text.length < at + 5) return "input is too short";
+  if (!isDigit(text[at]) || !isDigit(text[at + 1])) return "invalid character in hour";
+  const hour = Number(text.slice(at, at + 2));
+  if (hour > 23) return "hour value is outside expected range of 0-23";
+  if (text[at + 2] !== ":") return "invalid time separator, expected `:`";
+  if (!isDigit(text[at + 3]) || !isDigit(text[at + 4])) return "invalid character in minute";
+  const minute = Number(text.slice(at + 3, at + 5));
+  if (minute > 59) return "minute value is outside expected range of 0-59";
+  let length = 5, second = 0, fraction = 0;
+  if (text[at + 5] === ":") {
+    if (!isDigit(text[at + 6]) || !isDigit(text[at + 7])) return "invalid character in second";
+    second = Number(text.slice(at + 6, at + 8));
+    if (second > 59) return "second value is outside expected range of 0-59";
+    length = 8;
+    if (text[at + 8] === "." || text[at + 8] === ",") {
+      length = 9;
+      let digits = "";
+      while (isDigit(text[at + length])) { digits += text[at + length]; length += 1; }
+      if (!digits) return "second fraction digits missing after `.`";
+      // pydantic reads dates with microsecond overflow truncated: digits past the sixth are dropped.
+      fraction = Number(digits.slice(0, 6));
+    }
+  }
+  const tz = text[at + length];
+  if (tz !== undefined) {
+    if (tz === "Z" || tz === "z") {
+      length += 1;
+    } else {
+      if (tz !== "+" && tz !== "-") return "invalid timezone sign";
+      if (!isDigit(text[at + length + 1]) || !isDigit(text[at + length + 2])) return "invalid timezone hour";
+      const tzHour = Number(text.slice(at + length + 1, at + length + 3));
+      length += 3;
+      if (text[at + length] === ":") length += 1;
+      if (!isDigit(text[at + length]) || !isDigit(text[at + length + 1])) return "invalid timezone minute";
+      const tzMinute = Number(text.slice(at + length, at + length + 2));
+      length += 2;
+      if (tzHour * 60 + tzMinute >= 24 * 60) return "timezone offset must be less than 24 hours";
+    }
+  }
+  if (text.length > at + length) return "unexpected extra characters at the end of the input";
+  const date = `${pad(parts.year, 4)}-${pad(parts.month, 2)}-${pad(parts.day, 2)}`;
+  return { date, midnight: hour === 0 && minute === 0 && second === 0 && fraction === 0 };
 }
