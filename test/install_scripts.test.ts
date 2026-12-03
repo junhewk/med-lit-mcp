@@ -22,7 +22,7 @@ const which = (name: string, searchPath = process.env.PATH ?? ""): string | null
 
 describe("InstallShTests", { skip: process.platform === "win32" ? "bash script" : false }, () => {
   function setUp(nodeVersion = "22.13.0") {
-    const temp = fs.mkdtempSync(path.join(os.tmpdir(), "med-lit-install-"));
+    const temp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "med-lit-install-")); // macOS: /var is a link to /private/var
     const bin = path.join(temp, "bin");
     fs.mkdirSync(bin);
     const log = path.join(temp, "calls.log");
