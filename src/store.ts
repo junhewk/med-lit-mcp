@@ -296,6 +296,24 @@ export class Cursor {
   [Symbol.iterator](): Iterator<Row> { return this.fetchall()[Symbol.iterator](); }
 }
 
+/** Per SQL text, whether its program emits rows: the answer on Node before 22.16 (see returnsRows). */
+const emitsRows = new Map<string, boolean>();
+
+/**
+ * Whether a statement returns rows, as sqlite3_column_count tells Python's sqlite3. Node 22.16
+ * added StatementSync.columns(); before it (22.13 is the oldest Node supported), SQLite's own
+ * EXPLAIN listing shows whether the compiled program has a ResultRow instruction.
+ */
+function returnsRows(db: import("node:sqlite").DatabaseSync, statement: import("node:sqlite").StatementSync, sql: string): boolean {
+  if (typeof statement.columns === "function") return statement.columns().length > 0;
+  let known = emitsRows.get(sql);
+  if (known === undefined) {
+    known = db.prepare(`EXPLAIN ${sql}`).all().some(step => (step as Row).opcode === "ResultRow");
+    emitsRows.set(sql, known);
+  }
+  return known;
+}
+
 /**
  * A connection with sqlite3's execute API: conn.execute(sql, params) for any statement, rows by
  * column name. Autocommit (isolation_level=None) as in Python; use transaction() for writes.
@@ -305,7 +323,7 @@ export class Connection {
   execute(sql: string, params: Params = []): Cursor {
     const statement = this.db.prepare(sql);
     const args = Array.isArray(params) ? params : [params];
-    if (statement.columns().length) {
+    if (returnsRows(this.db, statement, sql)) {
       const rows = statement.all(...(args as any[])) as Row[];
       return new Cursor(rows, null, -1);
     }
