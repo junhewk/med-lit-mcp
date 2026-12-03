@@ -16,7 +16,7 @@ export function useSearchCase(): { root: string; stdout: string; stderr: string 
   const cli = { ...cliHooks };
   const orchestrator = { ...orchestratorHooks };
   beforeEach(() => {
-    c.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "medsearch-test-")));
+    c.root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "medsearch-test-"))); // see test/helpers.ts
     c.stdout = "";
     c.stderr = "";
     for (const key of Object.keys(process.env)) {

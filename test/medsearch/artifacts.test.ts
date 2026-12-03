@@ -42,7 +42,7 @@ test("test_artifact_bytes_match_python_for_complete_search", async t => {
   for (const entry of fs.readdirSync(store.path, { recursive: true, withFileTypes: true })) {
     if (entry.isFile()) {
       const file = path.join(entry.parentPath, entry.name);
-      values[path.relative(store.path, file)] = fs.readFileSync(file, "utf8");
+      values[path.relative(store.path, file).split(path.sep).join("/")] = fs.readFileSync(file, "utf8");
     }
   }
   assert.deepEqual({ value: values }, expected);

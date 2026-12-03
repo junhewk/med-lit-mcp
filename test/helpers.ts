@@ -60,7 +60,8 @@ export function useCase(options: { project?: boolean } = {}): Case {
   const c = {} as Case;
   const savedEnv = { ...process.env };
   beforeEach(async () => {
-    c.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "med-lit-test-")));
+    // .native, as the code resolves paths: on Windows it also expands 8.3 short names (RUNNER~1).
+    c.root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "med-lit-test-")));
     c.cleanups = [];
     for (const key of Object.keys(process.env)) {
       // MED_LIT_ORACLE_PYTHON is test infrastructure (test/oracle.ts), not a med-lit setting.
