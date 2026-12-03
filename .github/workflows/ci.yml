@@ -27,7 +27,8 @@ jobs:
           package-manager-cache: false
       # Node 22.13.0's corepack has npm's old signing keys and refuses pnpm ("Cannot find matching
       # keyid"). Students never use corepack: npx needs no pnpm.
-      - run: npm install -g corepack@latest
+      # --force: Windows runners already have a global yarn, which corepack's yarn shim replaces.
+      - run: npm install -g corepack@latest --force
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
