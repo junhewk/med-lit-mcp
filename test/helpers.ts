@@ -78,6 +78,8 @@ export function useCase(options: { project?: boolean } = {}): Case {
     });
     for (const setUp of setUps) await setUp(c);
     if (options.project ?? true) c.project = await createProject("Test review");
+    // No network in tests: Unpaywall knows no open-access copy unless a test says otherwise.
+    patch(c, (await import("../src/fetch.ts")).hooks, "unpaywallLocations", async () => []);
   });
   afterEach(() => {
     for (const cleanup of c.cleanups.reverse()) cleanup();
@@ -94,6 +96,14 @@ export function useCase(options: { project?: boolean } = {}): Case {
  * and _resolve_mesh). Modules register theirs here when they are ported: see test/setup-hooks.ts.
  */
 export const setUps: ((c: Case) => void | Promise<void>)[] = [];
+
+// Nor do title lookups for records without a DOI, PMID or PMCID find anything, nor do MeSH checks
+// during validation reach NCBI: every suggested heading is taken as valid.
+setUps.push(async c => {
+  const { hooks } = await import("../src/search.ts");
+  patch(c, hooks, "findIdentifiers", async () => [null, "no DOI or PMID found in PubMed or Crossref"]);
+  patch(c, hooks, "resolveMesh", async (candidates: string[]) => Object.fromEntries(candidates.map(x => [x, x])));
+});
 
 export function makeRun(c: Case, records?: Record<string, any>[] | null, options: { include?: boolean; runId?: string } = {}): string {
   const include = options.include ?? true;

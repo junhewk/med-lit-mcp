@@ -1,0 +1,181 @@
+{
+ "0dad13fcac9683e4ed3f10cb": {
+  "value": "½¾ ×÷"
+ },
+ "156a278abaa92b386d612050": {
+  "value": "(TITLE_ABS:\"patients\" OR TITLE_ABS:\"clinicians\") AND (TITLE_ABS:\"large language models\" OR TITLE_ABS:\"LLM\") AND (TITLE_ABS:\"shared decision making\") AND FIRST_PDATE:[2020-01-01 TO *]"
+ },
+ "1e98ec4adaaed72ce278eea9": {
+  "value": "⟨x⟩ '"
+ },
+ "20b58e205570f5901b4888c4": {
+  "value": "openalex:W2"
+ },
+ "2de804e56f6147f446b9e623": {
+  "error": "ValueError",
+  "message": "components.concept is required for PCC"
+ },
+ "3c5f4f943a61f84640154d08": {
+  "value": "&amp; &unknown; &x ¬it; ∉ ¬"
+ },
+ "3d035d0c11460ae9aec6af17": {
+  "value": null
+ },
+ "53972e8727937a942e2a5b89": {
+  "error": "ValueError",
+  "message": "Unknown sources: bogus; use pubmed, pmc, openalex, semantic-scholar, scopus, europepmc"
+ },
+ "57b27334de79cda53a7f7c32": {
+  "error": "ValueError",
+  "message": "Provide a structured PICO/PCC question with a question field"
+ },
+ "5eeee43415a13390f1f38728": {
+  "value": false
+ },
+ "67d65682c96f85b1853b0ed6": {
+  "value": null
+ },
+ "7163586cea132eefc8bf0a08": {
+  "value": [
+   "pubmed"
+  ]
+ },
+ "75af71c06b177cf7364cae30": {
+  "value": "& alone &# &#x; &#;"
+ },
+ "82844a26930752f906157dbb": {
+  "value": false
+ },
+ "89a13fe3c3ebdd1d4db38479": {
+  "value": "� € € – � �  AB"
+ },
+ "8cc209039892f98ce75e2e5b": {
+  "error": "ValueError",
+  "message": "components.population.groups must be a non-empty array"
+ },
+ "99d46e55ffc707214a6816d6": {
+  "value": "(TITLE_ABS:\"patients\" OR TITLE_ABS:\"clinicians\") AND (TITLE_ABS:\"large language models\" OR TITLE_ABS:\"LLM\" OR TITLE_ABS:\"GPT-4\") AND (TITLE_ABS:\"shared decision making\") AND FIRST_PDATE:[2019-05-02 TO *]"
+ },
+ "a2318e8e7120bc864f48799c": {
+  "value": "europepmc:PPR1"
+ },
+ "a428fde9a3a2105666ce40a1": {
+  "value": "(TITLE_ABS:\"patients\" OR TITLE_ABS:\"clinicians\") AND (TITLE_ABS:\"large language models\" OR TITLE_ABS:\"LLM\") AND (TITLE_ABS:\"shared decision making\") AND FIRST_PDATE:[2020-01-01 TO 2024-12-31]"
+ },
+ "a42e953128c776027ca73602": {
+  "value": "openalex:W1"
+ },
+ "ad2b5b8f670202eceaee08da": {
+  "value": "it's 'quoted' \""
+ },
+ "b77f65257d76a97b0c98640a": {
+  "value": "– — … αΩ ≤≥ ±"
+ },
+ "c579010272722c68fab4d544": {
+  "error": "ValueError",
+  "message": "framework must be PICO or PCC"
+ },
+ "c748c00d11ca37b301ac001f": {
+  "value": "<p>Training & evaluation.</p>"
+ },
+ "cb178eb5aa7572f6c1a29d20": {
+  "value": true
+ },
+ "cfc9fca44c76cc92984f6a91": {
+  "value": "<b>bold</b>"
+ },
+ "d2c18e4b42bd1f12e35995e7": {
+  "value": "pubmed:123"
+ },
+ "d738b4c913e6a36623450aab": {
+  "value": "a b © 2026 &"
+ },
+ "de2ad38399e98c4d305a765a": {
+  "value": {
+   "schema_version": "2",
+   "framework": "PCC",
+   "question": "How are LLMs used in shared decision making?",
+   "components": {
+    "population": {
+     "groups": [
+      {
+       "text": "patients",
+       "synonyms": [
+        "clinicians"
+       ],
+       "label": "patients"
+      }
+     ]
+    },
+    "concept": {
+     "groups": [
+      {
+       "text": "large language models",
+       "synonyms": [
+        "LLM"
+       ],
+       "label": "large language models"
+      }
+     ]
+    },
+    "context": {
+     "groups": [
+      {
+       "text": "shared decision making",
+       "label": "shared decision making"
+      }
+     ]
+    }
+   },
+   "filters": {}
+  }
+ },
+ "e80c8f19ae1a80c71011ad71": {
+  "value": true
+ },
+ "ebf9d8c7f533b4304581a4b3": {
+  "value": [
+   "semantic-scholar",
+   "pubmed"
+  ]
+ },
+ "f25238632091c8fa135768d9": {
+  "value": "pmc:PMC9"
+ },
+ "f32eee6ca3367d097719eaa1": {
+  "value": true
+ },
+ "ffe68623f5bd30231671b970": {
+  "value": {
+   "schema_version": "2",
+   "framework": "PICO",
+   "question": "Does exercise help?",
+   "components": {
+    "population": {
+     "groups": [
+      {
+       "text": " adults ",
+       "synonyms": [
+        "grown-ups",
+        ""
+       ],
+       "label": "adults"
+      }
+     ]
+    },
+    "intervention": {
+     "groups": [
+      {
+       "text": "exercise",
+       "candidate_mesh": [
+        "Exercise"
+       ],
+       "label": "exercise"
+      }
+     ]
+    }
+   },
+   "filters": {}
+  }
+ }
+}

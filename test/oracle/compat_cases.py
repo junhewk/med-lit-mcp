@@ -38,3 +38,9 @@ def length(text: str):
 
 def sort(texts: list):
     return sorted(texts)
+
+
+def unescape(text: str):
+    import html
+
+    return html.unescape(text)

@@ -94,6 +94,9 @@
  "0ff25ebeac00967800cda299": {
   "value": 2.5
  },
+ "119a06280135e4e83fa363ea": {
+  "value": "<>&"
+ },
  "11bafe45d916ab4ae573a257": {
   "value": "[1, 1.0, 1e+16, 1e+16, 123456789.12345679, 5e-324, 1.7976931348623157e+308]"
  },
@@ -102,6 +105,9 @@
  },
  "1485ad780be03048add068aa": {
   "value": 1
+ },
+ "15305d3218856f85ba8d6b61": {
+  "value": "& <b> \"q\" '"
  },
  "15a9a777baad760b5d95318a": {
   "value": -0.5
@@ -150,6 +156,9 @@
  },
  "1e2f0665aa343e31a369b9cf": {
   "value": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"
+ },
+ "1e44ead76cb13eea80333f30": {
+  "value": "plain"
  },
  "1edc216f2d7c15844108281a": {
   "value": 0.667
@@ -206,6 +215,9 @@
  "2d134d75a8118514497d5dd5": {
   "value": 12
  },
+ "2e28b5d22acc0a1c5b3328da": {
+  "value": "Europe PMC: risk < 5% (±1)"
+ },
  "31dbd5ed870ce1f4262857c9": {
   "value": 0.615
  },
@@ -223,6 +235,9 @@
  },
  "35dd0ba9780f4f7614e7cd7d": {
   "value": 5
+ },
+ "38e12fe4b415725499d92a1e": {
+  "value": "✓ ⪢̸ =⃥ fj"
  },
  "3945b5f488ea552fafd1dc5a": {
   "value": 1.005
@@ -274,6 +289,9 @@
  },
  "44753c5919014933b40094f2": {
   "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+ },
+ "46deb20617bd8cab4017da1d": {
+  "value": "&x ¬it; ∉"
  },
  "4701318424c4bb3ce43c5e9f": {
   "value": 0.5
@@ -444,6 +462,9 @@
  "703a69b46f6024c7dbb83344": {
   "value": "emoji 😀 and 𝔘"
  },
+ "72b637815847c00fb52be299": {
+  "value": "A A &# &#x;"
+ },
  "751da8e42793f514832389a1": {
   "value": 0.285
  },
@@ -458,6 +479,9 @@
  },
  "793753681ac6c4a58ffdd6cf": {
   "value": "[1, 1.0, 1e+16, 1e+16, 123456789.12345679, 5e-324, 1.7976931348623157e+308]"
+ },
+ "7c8f454de9d2bd4caa4dfa4c": {
+  "value": "😀 😀 � € Ÿ � �  "
  },
  "7cbf37617d6823981d44ed54": {
   "value": [
@@ -731,6 +755,9 @@
  "c9efadd92bb26002a176dfd3": {
   "value": 0.6
  },
+ "ca21cd2a0ad7c8fe7273ab59": {
+  "value": "&aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;"
+ },
  "cc4a3ea8b518c7ecab1774a2": {
   "value": 5
  },
@@ -794,6 +821,9 @@
  "e34249d1bc8c05e0645293ff": {
   "value": "{\n  \"a\": [\n    1.0,\n    2.5,\n    -0.0,\n    1e+20,\n    1.5e-07,\n    3.14159,\n    100.0,\n    0.1\n  ],\n  \"b\": 1,\n  \"c\": null,\n  \"d\": true,\n  \"e\": \"\\u00e9\\n\\u2028\"\n}"
  },
+ "e3f80b2052ccb66a641267b7": {
+  "value": "©2026 © &Copy;"
+ },
  "e4168afe7ae0c4bd58ed2a5a": {
   "value": "'é ü ñ'"
  },
@@ -808,6 +838,9 @@
  },
  "e5dc2ca510eb2f38152c9221": {
   "value": 0.375
+ },
+ "e61cf4bec7b6dfbec404a398": {
+  "value": "&unknown; & ; &; a&b"
  },
  "e65983f1128c88dc49b89bf1": {
   "value": 16

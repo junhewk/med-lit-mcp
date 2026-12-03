@@ -1,6 +1,7 @@
 /** The compat layer against Python itself: JSON, repr, round, URL quoting, whitespace, code points. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { htmlUnescape } from "../src/compat/html.ts";
 import { cpCompare, dumps, loads } from "../src/compat/json.ts";
 import { pyLen, pyRound, pySplit, pyStrip, repr, squash, stripChars } from "../src/compat/py.ts";
 import { quote, quotePlus, urlencode } from "../src/compat/url.ts";
@@ -86,4 +87,14 @@ test("whitespace, length and ordering match Python", () => {
     assert.equal(pyLen(text), (answers[4 * n + i] as any).value, `len ${JSON.stringify(text)}`);
   });
   assert.deepEqual([...TEXTS].sort(cpCompare), (answers[5 * n] as any).value);
+});
+
+test("html.unescape matches Python, HTML 5 names included", () => {
+  const texts = [
+    "plain", "&amp; &lt;b&gt; &quot;q&quot; &#39;", "&checkmark; &NotNestedGreaterGreater; &bne; &fjlig;", "&ampx &notit; &notin;",
+    "&copy2026 &COPY; &Copy;", "&#x1F600; &#128512; &#0; &#x80; &#x9F; &#xD800; &#x110000; &#1; &#xFFFE;", "&#65 &#x41 &# &#x;",
+    "&unknown; & ; &; a&b", "&" + "a".repeat(40) + ";", "&lt&gt&amp", "Europe PMC: risk &lt; 5&percnt; (&plusmn;1)",
+  ];
+  const answers = pyCall(texts.map(text => ({ call: "compat_cases.unescape", args: [text] })));
+  texts.forEach((text, i) => assert.equal(htmlUnescape(text), (answers[i] as any).value, text));
 });

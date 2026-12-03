@@ -19,6 +19,8 @@ export class PyException extends Error {
   str(): string { return this.message; }
 }
 export class ValueError extends PyException { override readonly pyType: string = "ValueError"; }
+/** IndexError (a list index out of range), which Python leaves uncaught where it occurs. */
+export class IndexError extends PyException { override readonly pyType: string = "IndexError"; }
 export class TypeError_ extends PyException { override readonly pyType: string = "TypeError"; }
 export class RuntimeError extends PyException { override readonly pyType: string = "RuntimeError"; }
 export class PermissionError_ extends PyException { override readonly pyType: string = "PermissionError"; }

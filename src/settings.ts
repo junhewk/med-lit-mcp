@@ -62,6 +62,7 @@ export function validateSettings(data: unknown): ProjectSettings {
 }
 
 const def = (name: string): any => (schema as any).$defs[name];
+export const searchDefaults = (): SearchSettings => defaultFor(def("SearchSettings")) as SearchSettings;
 export const researchDefaults = (): ResearchSettings => defaultFor(def("ResearchSettings")) as ResearchSettings;
 export const botDefaults = (): BotSettings => defaultFor(def("BotSettings")) as BotSettings;
 

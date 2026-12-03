@@ -1,0 +1,88 @@
+{
+ "18d086eaee3b9718a8d4ab85": {
+  "value": null
+ },
+ "21b613442ef6735c395afd92": {
+  "value": "include/exclude needs an evidence quote"
+ },
+ "244b6712fed0d671c0982ae6": {
+  "value": null
+ },
+ "356256566736de15ce740e54": {
+  "value": {}
+ },
+ "3a37e545dfa0451784dafd83": {
+  "value": {
+   "I1": "a",
+   "I2": "b",
+   "E1": "c"
+  }
+ },
+ "3bf2618c102ac5b89f8b717b": {
+  "value": "reason is empty"
+ },
+ "44bf5647b09de7f0037406ad": {
+  "value": {
+   "include": [
+    "communication training"
+   ],
+   "exclude": [
+    "veterinary students"
+   ]
+  }
+ },
+ "5d26d116ece4340c4ea25c3e": {
+  "value": "the reason must name the criterion that cannot be judged and what the title/abstract leaves open, not just that the case is ambiguous"
+ },
+ "77edc1bd990cd9660140f2d3": {
+  "value": null
+ },
+ "7d2d563ecf1cf1d821b1a105": {
+  "value": {}
+ },
+ "ad1a5f74115eacb88e8498d5": {
+  "value": "evidence is not a verbatim quote from the title or abstract"
+ },
+ "b3432c58e3617689049c5a19": {
+  "value": {
+   "include": [],
+   "exclude": [
+    "x"
+   ]
+  }
+ },
+ "c04c8aae5fed225b4a644f9e": {
+  "value": "the reason must name the criterion that cannot be judged and what the title/abstract leaves open, not just that the case is ambiguous"
+ },
+ "c1bf3aa08463e174a86ead8d": {
+  "value": "exclude needs the criterion it rests on: an exclusion code (E1) or a failed inclusion code (I1)"
+ },
+ "ca127eafc02b371516900924": {
+  "value": null
+ },
+ "cc2f3bbfc83eae169fd303be": {
+  "value": "evidence is not a verbatim quote from the title or abstract"
+ },
+ "e00f7ad8385a2b519c9e3df8": {
+  "value": {
+   "E1": "x",
+   "E2": "y"
+  }
+ },
+ "e3735bcdc6d6a21f3057267a": {
+  "value": "criterion 'I1' is not one of the criteria (none)"
+ },
+ "e3a5961392de3c26d179aed6": {
+  "error": "ValueError",
+  "message": "Provide at least one inclusion or exclusion criterion"
+ },
+ "e81bedec41eb78ed971ceaf9": {
+  "value": "criterion 'E7' is not one of the criteria (I1, E1)"
+ },
+ "edf6b8cebc803b2df0b5ad7e": {
+  "value": {}
+ },
+ "f61f3c14f49a430335100bce": {
+  "value": "decision must be include, exclude, or uncertain"
+ }
+}
