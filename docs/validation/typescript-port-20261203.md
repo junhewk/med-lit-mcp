@@ -190,7 +190,7 @@ med-lit settings and reviews and its Codex, Claude and Hermes folders were not w
 | Check | Result |
 | --- | --- |
 | Typecheck, lint | clean |
-| Tests, Homebrew Node 26.14.0 and the official Node 22.13.0 | 570 pass, 1 skipped (Windows); 1 failure, fixed after the run (below) |
+| Tests, Homebrew Node 26.14.0 and the official Node 22.13.0 | first run: 570 pass, 1 fail (below), 1 skipped (Windows); after the fix (662e198): 571 pass, 0 fail, 1 skipped on both |
 | `npm pack`, then `npx --package=<tgz>`: `--version`, `--check`, stdio (42 tools) | works; stdout only JSON-RPC |
 | `scripts/install.sh --dev … --yes --no-register` with macOS's `/bin/bash` 3.2 | exit 0; under a write-deny sandbox, nothing written outside the temporary folders |
 | `.mcpb` built and unpacked, `node server/index.mjs` (also with unfilled `${user_config…}` values) | 42 tools; placeholders read as unset |
