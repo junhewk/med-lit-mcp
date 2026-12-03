@@ -11,7 +11,7 @@ import {
 } from "../src/matching.ts";
 import { pyCall, type PyAnswer } from "./oracle.ts";
 
-const num = (x: number): number => (x instanceof PyFloat ? x.value : x);
+const num = (x: unknown): any => (x instanceof PyFloat ? x.value : x);
 const ok = (a: PyAnswer): any => {
   if ("error" in a) throw new Error(`python raised ${a.error}: ${a.message}`);
   return a.value;
@@ -187,7 +187,7 @@ test("test_similarity_matches_python", () => {
     const [score, reasons] = similarity(a, b);
     assert.deepStrictEqual([num(score), reasons], theirs, `similarity(${JSON.stringify([a, b])})`);
     // Python's round(x, 3) is always a float: whole values must stay PyFloat so JSON writes 1.0.
-    assert.equal(score instanceof PyFloat, Number.isInteger(theirs[0]), `float kind for ${JSON.stringify([a, b])}`);
+    assert.equal((score as unknown) instanceof PyFloat, Number.isInteger(theirs[0]), `float kind for ${JSON.stringify([a, b])}`);
   });
   assert.equal(dumps(similarity("x", "x")), '[1.0, ["same key"]]');
 });
@@ -209,7 +209,7 @@ test("test_candidates_match_python", () => {
   const answers = pyCall(cases.map((c) => ({ call: "med_lit_mcp.matching.candidates", ...c })));
   cases.forEach((c, idx) => {
     const opts = (c.kwargs ?? {}) as { threshold?: number; limit?: number };
-    const mine = candidates(c.args[0], c.args[1] as [number, string][], opts).map(([id, s, r]) => [id, num(s), r]);
+    const mine = candidates(c.args[0] as string, c.args[1] as [number, string][], opts).map(([id, s, r]) => [id, num(s), r]);
     assert.deepStrictEqual(mine, ok(answers[idx]), `candidates(${JSON.stringify(c)})`);
   });
 });
