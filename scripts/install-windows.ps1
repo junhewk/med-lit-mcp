@@ -5,10 +5,11 @@ Install or update med-lit-mcp on Windows.
 .DESCRIPTION
 Saves your contact email, reviews folder and optional database keys (`med-lit-mcp setup`) and
 registers the server with the MCP clients on this computer (Hermes, Claude Code, Codex, pi). Use
-the same command to install and to update: it runs the newest release from PyPI, so the
-`uvx med-lit-mcp` that clients start is that release from then on.
+the same command to install and to update: it runs the release this script names from npm, so the
+`npx -y med-lit-mcp@<version>` that clients start is that release from then on.
 
-Needs uv (https://docs.astral.sh/uv/). Written for Windows PowerShell 5.1 and PowerShell 7.
+Needs Node.js 22.13 or later with npx (https://nodejs.org/). Written for Windows PowerShell 5.1 and
+PowerShell 7.
 
 .PARAMETER Client
 Register with these clients: hermes, claude-code, codex or pi. Default: every one found.
@@ -33,7 +34,7 @@ Only save the settings and keys.
 Enter settings here instead of configuring privately from Hermes, Claude Code or Codex chat.
 
 .PARAMETER Dev
-Run the server from a source checkout instead of PyPI (development).
+Run the server from a built source checkout instead of npm (development).
 
 .EXAMPLE
 powershell -ExecutionPolicy Bypass -File .\install-windows.ps1
@@ -84,27 +85,37 @@ if ($ChatGPT -and ($Client -or $Yes -or $NoRegister -or $Terminal)) {
     exit 2
 }
 
-# 1. uv, which runs med-lit and its Python without touching the system's.
-$uv = Get-Command uv -ErrorAction SilentlyContinue
-$uvx = Get-Command uvx -ErrorAction SilentlyContinue
-if (-not $uv -or -not $uvx) {
-    Write-Output 'uv is not installed. Install it, open a new PowerShell window, and rerun this script:'
-    Write-Output '  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"'
+# 1. Node.js with npx, which downloads and runs med-lit. npx.cmd rather than npx.ps1, which an
+# execution policy may block.
+$node = Get-Command node -ErrorAction SilentlyContinue
+$npx = Get-Command npx.cmd -ErrorAction SilentlyContinue
+if (-not $npx) { $npx = Get-Command npx -ErrorAction SilentlyContinue }
+$nodeOk = $false
+if ($node -and $npx) {
+    $found = Invoke-Captured $node.Source @('-p', 'process.versions.node')
+    $parts = ("$($found.Output)".Trim() -split '\.')
+    if ($found.Code -eq 0 -and $parts.Count -ge 2) {
+        $major = [int]$parts[0]; $minor = [int]$parts[1]
+        $nodeOk = ($major -gt 22) -or ($major -eq 22 -and $minor -ge 13)
+    }
+}
+if (-not $nodeOk) {
+    Write-Output 'Node.js 22.13 or later is not installed. Install the LTS from https://nodejs.org/, open a new PowerShell window, and rerun this script.'
     exit 1
 }
 
-# 2. The server: the newest release from PyPI, or a source checkout.
+# 2. The server: this release from npm, or a built source checkout.
 if ($Dev) {
-    if (-not (Test-Path -LiteralPath (Join-Path $Dev 'pyproject.toml'))) {
-        [Console]::Error.WriteLine("-Dev must name a med-lit-mcp checkout (no pyproject.toml in $Dev).")
+    if (-not (Test-Path -LiteralPath (Join-Path $Dev 'server\med-lit-mcp.mjs'))) {
+        [Console]::Error.WriteLine("-Dev must name a built med-lit-mcp checkout (no server\med-lit-mcp.mjs in $Dev; run pnpm build there).")
         exit 2
     }
     $Dev = (Resolve-Path -LiteralPath $Dev).Path
-    $runner = $uv.Source
-    $runnerArgs = @('run', '--quiet', '--directory', $Dev, 'med-lit-mcp')
+    $runner = $node.Source
+    $runnerArgs = @((Join-Path $Dev 'server\med-lit-mcp.mjs'))
 } else {
-    $runner = $uvx.Source
-    $runnerArgs = @('med-lit-mcp@latest')
+    $runner = $npx.Source
+    $runnerArgs = @('-y', 'med-lit-mcp@0.5.0')
 }
 
 try {

@@ -1,0 +1,20 @@
+{
+  "name": "med-lit",
+  "interface": {
+    "displayName": "med-lit"
+  },
+  "plugins": [
+    {
+      "name": "med-lit",
+      "source": {
+        "source": "local",
+        "path": "./plugins/med-lit"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Research"
+    }
+  ]
+}

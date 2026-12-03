@@ -47,7 +47,8 @@
     "test": "node --import tsx --test --test-concurrency=4 \"test/**/*.test.ts\"",
     "build": "node --import tsx scripts/build.mts",
     "prepack": "node --import tsx scripts/build.mts",
-    "version:set": "node --import tsx scripts/version.mts"
+    "version:set": "node --import tsx scripts/version.mts",
+    "build:mcpb": "node --import tsx scripts/build-mcpb.mts"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",

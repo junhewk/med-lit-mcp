@@ -1,0 +1,21 @@
+{
+  "name": "med-lit",
+  "version": "0.5.0",
+  "description": "Staged, auditable medical literature reviews that build an evidence-linked Obsidian wiki.",
+  "author": {
+    "name": "Junhewk Kim"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": "https://github.com/junhewk/med-lit-mcp",
+  "mcpServers": {
+    "med-lit": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "med-lit-mcp@0.5.0",
+        "mcp"
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "med-lit": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "med-lit-mcp@0.5.0",
+        "mcp"
+      ],
+      "startup_timeout_sec": 180,
+      "tool_timeout_sec": 600
+    }
+  }
+}

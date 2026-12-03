@@ -3,8 +3,8 @@
 #
 # Saves your contact email, reviews folder and optional database keys (`med-lit-mcp setup`) and
 # registers the server with the MCP clients on this computer (Hermes, Claude Code, Codex, pi). Use
-# the same command to install and to update: it runs the newest release from PyPI, so the
-# `uvx med-lit-mcp` that clients start is that release from then on.
+# the same command to install and to update: it runs the release this script names from npm, so the
+# `npx -y med-lit-mcp@<version>` that clients start is that release from then on.
 #
 # Usage: scripts/install.sh [options]
 #   --client NAME       Register with this client: hermes, claude-code, codex or pi (repeatable).
@@ -16,10 +16,10 @@
 #   --yes               Accept defaults without asking (needs --email; keys are skipped).
 #   --no-register       Only save the settings and keys.
 #   --terminal          Enter settings here (Hermes, Claude Code and Codex can configure from chat).
-#   --dev CHECKOUT      Run the server from a source checkout instead of PyPI (development).
+#   --dev CHECKOUT      Run the server from a built source checkout instead of npm (development).
 #   -h, --help          Show this help.
 #
-# Needs uv (https://docs.astral.sh/uv/). Written for the bash 3.2 that macOS ships.
+# Needs Node.js 22.13 or later with npx (https://nodejs.org/). Written for the bash 3.2 that macOS ships.
 
 set -euo pipefail
 
@@ -54,23 +54,26 @@ if [ "$chatgpt" -eq 1 ] && { [ ${#clients[@]} -gt 0 ] || [ "$assume_yes" -eq 1 ]
     exit 2
 fi
 
-# 1. uv, which runs med-lit and its Python without touching the system's.
-if ! command -v uv >/dev/null 2>&1 || ! command -v uvx >/dev/null 2>&1; then
-    echo "uv is not installed. Install it, open a new terminal, and rerun this script:"
-    echo "  curl -LsSf https://astral.sh/uv/install.sh | sh"
+# 1. Node.js with npx, which downloads and runs med-lit.
+node_ok() {
+    command -v node >/dev/null 2>&1 && command -v npx >/dev/null 2>&1 || return 1
+    node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a === 22 && b >= 13) ? 0 : 1)' 2>/dev/null
+}
+if ! node_ok; then
+    echo "Node.js 22.13 or later is not installed. Install the LTS from https://nodejs.org/, open a new terminal, and rerun this script."
     exit 1
 fi
 
-# 2. The server: the newest release from PyPI, or a source checkout.
+# 2. The server: this release from npm, or a built source checkout.
 if [ -n "$dev" ]; then
-    if [ ! -f "$dev/pyproject.toml" ]; then
-        echo "--dev must name a med-lit-mcp checkout (no pyproject.toml in $dev)." >&2
+    if [ ! -f "$dev/server/med-lit-mcp.mjs" ]; then
+        echo "--dev must name a built med-lit-mcp checkout (no server/med-lit-mcp.mjs in $dev; run pnpm build there)." >&2
         exit 2
     fi
     dev="$(cd "$dev" && pwd)"
-    runner=(uv run --quiet --directory "$dev" med-lit-mcp)
+    runner=(node "$dev/server/med-lit-mcp.mjs")
 else
-    runner=(uvx med-lit-mcp@latest)
+    runner=(npx -y med-lit-mcp@0.5.0)
 fi
 echo "==> $("${runner[@]}" --version)"
 

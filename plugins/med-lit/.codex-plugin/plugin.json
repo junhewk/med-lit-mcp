@@ -1,0 +1,28 @@
+{
+  "name": "med-lit",
+  "version": "0.5.0",
+  "description": "Staged, auditable medical literature reviews that build an evidence-linked Obsidian wiki.",
+  "author": {
+    "name": "Junhewk Kim"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "interface": {
+    "displayName": "med-lit",
+    "shortDescription": "Medical literature reviews: search, screening, full text, a report and an evidence-linked wiki.",
+    "longDescription": "Search PubMed, PMC, OpenAlex, Semantic Scholar and Europe PMC with a structured PICO/PCC question, screen titles and abstracts with verbatim evidence, fetch open-access full text, write a report that answers the question, and build a wiki of entities, relationships and cited syntheses in a project folder you can open in Obsidian. Your email and database keys go into a private local form, never the chat.",
+    "developerName": "Junhewk Kim",
+    "category": "Research",
+    "capabilities": [
+      "literature search",
+      "screening",
+      "full-text retrieval",
+      "evidence report",
+      "knowledge wiki",
+      "scheduled literature bots"
+    ],
+    "defaultPrompt": [
+      "Start a med-lit review. Help me define the question, then wait for my approval before searching."
+    ]
+  },
+  "mcpServers": "./.codex-plugin/mcp.json"
+}

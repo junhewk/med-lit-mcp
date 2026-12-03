@@ -1,0 +1,19 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "med-lit",
+  "description": "Staged, auditable medical literature reviews that build an evidence-linked Obsidian wiki.",
+  "owner": {
+    "name": "Junhewk Kim"
+  },
+  "plugins": [
+    {
+      "name": "med-lit",
+      "description": "Search PubMed, PMC, OpenAlex, Semantic Scholar and Europe PMC with a structured PICO/PCC question, screen with verbatim evidence, fetch open-access full text, and build an evidence-linked wiki.",
+      "author": {
+        "name": "Junhewk Kim"
+      },
+      "source": "./plugins/med-lit",
+      "category": "research"
+    }
+  ]
+}
