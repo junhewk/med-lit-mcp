@@ -8,7 +8,7 @@
  * task, and responses are written as they complete.
  */
 import readline from "node:readline";
-import { toJson } from "../compat/json.ts";
+import { dumps, toJson } from "../compat/json.ts";
 import { errorText } from "../compat/py.ts";
 import { ValidationError, validate } from "../compat/pydantic.ts";
 import surface from "../surface/surface.json" with { type: "json" };
@@ -163,7 +163,8 @@ export function serve(def: ServerDefinition): Promise<void> {
   const server = makeServer(def);
   const lines = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
   const pending = new Set<Promise<void>>();
-  const write = (message: object) => { process.stdout.write(JSON.stringify(message) + "\n"); };
+  // mcp writes model_dump_json(by_alias=True, exclude_none=True): compact, UTF-8, floats as 1.0.
+  const write = (message: object) => { process.stdout.write(dumps(message, { ensureAscii: false, separators: [",", ":"] }) + "\n"); };
   lines.on("line", line => {
     if (!line.trim()) return;
     let request: Message;
