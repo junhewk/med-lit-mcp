@@ -80,3 +80,12 @@
   review 71 calls / 43 files, basic review 51 calls / 32 files, Python 0.4.0 and the bundle: 0
   differences, 0 misses. This includes PMC answers without a body and Europe PMC 500s/timeouts,
   where both fall back to the abstract.
+- PDFs through the bundle: the live cassette with two Unpaywall answers pointed at PDFs (a
+  LibreOffice article with embedded subset fonts and ligatures, 2 pages; a hand-written PDF in the
+  unembedded standard Helvetica with WinAnsi é and a line-end hyphen, which makes pdf.js load its
+  standard-font data from the bundle's pdfjs-dist/ folder). Python (pypdf 6.19) and the bundle
+  (pdf.js) both took `unpaywall_pdf` for both, wrote the same source texts (same SHA-256 names),
+  and the whole review compared with 0 differences. Real journal PDFs can still differ (agent-b's
+  comparison: 95–99 % of words agree; spacing around line-end hyphens and ligatures).
+- agent-c's modules committed; full suite: 573 tests, 571 pass, 2 skipped (Windows only), 0 fail;
+  typecheck and lint clean.
