@@ -18,7 +18,8 @@ import { fileURLToPath } from "node:url";
 
 export const repo = fileURLToPath(new URL("..", import.meta.url));
 
-export interface PyCase { call: string; args?: unknown[]; kwargs?: Record<string, unknown>; env?: Record<string, string> }
+/** A function call, or `get` for a module attribute's value (a constant such as GUIDES). */
+export interface PyCase { call?: string; get?: string; args?: unknown[]; kwargs?: Record<string, unknown>; env?: Record<string, string> }
 export type PyAnswer = { value: any } | { error: string; message: string };
 
 function caller(): string {

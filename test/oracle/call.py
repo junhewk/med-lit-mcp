@@ -2,7 +2,7 @@
 
 Reads JSON cases from stdin, one per line:
   {"call": "med_lit_mcp.matching.similarity", "args": [...], "kwargs": {...}, "env": {...}}
-and writes one JSON answer per line: {"value": <result>} or {"error": "<Type>", "message": "<str>"}.
+or {"get": "med_lit_mcp.guides.GUIDES"} for a module attribute's value, and writes one JSON answer per line: {"value": <result>} or {"error": "<Type>", "message": "<str>"}.
 Tuples become lists, sets sorted lists, dataclasses dicts. Each case runs with the given
 environment added (MED_LIT_* pointing at temporary folders, for instance).
 """
@@ -39,10 +39,10 @@ def main() -> None:
         os.environ.clear()
         os.environ.update(base)
         os.environ.update(case.get("env") or {})
-        module_name, _, attr = case["call"].rpartition(".")
+        module_name, _, attr = (case.get("call") or case["get"]).rpartition(".")
         try:
             target = getattr(importlib.import_module(module_name), attr)
-            value = target(*case.get("args", []), **case.get("kwargs", {}))
+            value = target if "get" in case else target(*case.get("args", []), **case.get("kwargs", {}))
             print(json.dumps({"value": plain(value)}, ensure_ascii=False), flush=True)
         except Exception as exc:  # noqa: BLE001
             print(json.dumps({"error": type(exc).__name__, "message": str(exc)}, ensure_ascii=False), flush=True)
