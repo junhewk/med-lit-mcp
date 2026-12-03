@@ -49,3 +49,13 @@
   cassette misses. The PDF path was not exercised by this review (see agent-b's PDF comparison).
 - casefold: agent-b's compat/casefold.ts and dsh's table in matching.ts agree on all 1,112,064 code
   points; matching.ts now uses the shared one.
+- Bundle differential (`compare --bundle`): 71 calls, 44 files, 0 differences.
+- Compat (`compat`: a review 0.4.0 made, reopened by 0.4.0 and by the port; 19 calls: list_projects,
+  list_runs, get_run_status, research_next, list_articles ×2, project_settings, wiki_tasks,
+  next_wiki_article, next_synthesis, list_duplicate_candidates, find_entities, next_report ×3,
+  export_wiki, med_lit_settings, prompts/get): 44 files identical; 1 call differs as expected:
+  export_wiki says graph_written true, because sgb-export.json's generator names 0.5.0 where 0.4.0
+  wrote 0.4.0 (a 2.2 version string), so the first export by 0.5.0 rewrites that file once.
+- npm pack: med-lit-mcp-0.5.0.tgz, 3.0 MB, 208 files. From an unrelated folder with an empty npm
+  cache, `npx -y --package=<tgz> med-lit-mcp --version/--check/mcp` work; npm's own notices go to
+  stderr, so the MCP stdout stays clean.

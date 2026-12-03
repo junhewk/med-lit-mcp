@@ -135,7 +135,9 @@ async function review(label: Label, cassette: string, mode: "record" | "replay",
   await call("research_next", {});
   await call("create_project", { name: "Differential review" });
   await call("research_next", {});
-  await call("project_settings", { changes: { "research.mode": "full", "fetch.limit": 3, "wiki.max_pages": 1, "wiki.min_sources": 1 } });
+  // MED_LIT_DIFF_MODE=basic runs a basic review (titles and abstracts, then the report).
+  const researchMode = process.env.MED_LIT_DIFF_MODE === "basic" ? "basic" : "full";
+  await call("project_settings", { changes: { "research.mode": researchMode, "fetch.limit": 3, "wiki.max_pages": 1, "wiki.min_sources": 1 } });
   await call("research_next", {});
   const checked = await call("validate_question", { question: QUESTION, sources: SOURCES });
   let run = await call("start_search", { question_id: checked.question_id, limit_per_source: 8, wait_seconds: 240 });
@@ -395,14 +397,15 @@ function compare(python: Side, typescript: Side, out: string): { calls: number[]
 
 async function main(): Promise<void> {
   const [mode, cassetteArg, outArg] = process.argv.slice(2);
-  if (!mode || !cassetteArg || (mode !== "record" && !outArg)) {
-    console.error("usage: run.mts record <cassette> | compare <cassette> <out> [--bundle] | compat <cassette> <out> [--bundle]");
+  if (!mode || !cassetteArg || (mode !== "record" && mode !== "live" && !outArg)) {
+    console.error("usage: run.mts record <cassette> | live <cassette> [--bundle] | compare <cassette> <out> [--bundle] | compat <cassette> <out> [--bundle]");
     process.exit(2);
   }
   const cassette = path.resolve(cassetteArg);
   fs.mkdirSync(cassette, { recursive: true });
-  if (mode === "record") {
-    const result = await review("python", cassette, "record", false);
+  if (mode === "record" || mode === "live") {
+    // live: the port against the real databases (its responses are recorded too).
+    const result = await review(mode === "live" ? "typescript" : "python", cassette, "record", process.argv.includes("--bundle"));
     fs.writeFileSync(`${cassette}.log.json`, JSON.stringify(result.log, null, 1));
     console.log(JSON.stringify({ recorded: cassette, calls: result.log.length, files: Object.keys(result.files).length, root: result.root }));
     return;
