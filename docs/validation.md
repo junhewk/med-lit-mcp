@@ -1,5 +1,14 @@
 # Validation status
 
+## 0.5.0: the TypeScript port
+
+0.5.0 was checked against Python 0.4.0 call by call: the same stdio bytes, the same argument
+validation, whole reviews replayed to both servers with no difference in any result or file, and
+Python-made reviews reopened by 0.5.0. The record, with the remaining differences and what is not
+yet checked, is [TypeScript port 0.5.0 against Python 0.4.0](validation/typescript-port-20261203.md).
+
+## Python releases (0.4.0 and earlier)
+
 Since 0.2.1, installation runs through two install scripts (`scripts/install.sh`, `scripts/install-windows.ps1`) and the Claude Desktop extension, described in [Installation and release](installation.md). The signed macOS DMG and the Windows batch were removed; the desktop evidence below is their historical record (0.1.6 to 0.2.0). Linux, Mac and Windows development checkouts are synchronized. Version 0.1.6 is the first release with the ChatGPT installers.
 
 ## Desktop evidence (installers removed in 0.2.1)

@@ -17,7 +17,7 @@ test("json dumps and loads match Python", () => {
   const documents = [
     '{"b": 1, "a": [1.0, 2.5, -0.0, 1e20, 1.5e-7, 3.14159, 100.0, 0.1], "c": null, "d": true, "e": "é\\n\\u2028"}',
     '[1, 1.0, 10000000000000000.0, 1e16, 123456789.123456789, 5e-324, 1.7976931348623157e308]',
-    // Integer-like keys ("12") are left out: a JS object lists them first (see PORTING.md).
+    // Integer-like keys ("12") are left out: a JS object lists them first (see docs/development.md, "Key order").
     '{"b12": "a", "a3": "b", "x": {"nested": [{}, [], ""]}, "ünï": "😀"}',
     '"\\u0000\\u001f\\u007f\\ud83d\\ude00"',
     '{"empty": {}, "list": [[[]]], "num": -12, "big": 1234567890123456}',

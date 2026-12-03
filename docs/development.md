@@ -57,19 +57,60 @@ fixed, so the two versions can be compared call by call.
 
 Conventions that keep it that way:
 
-- **Names.** `snake_case` functions became `camelCase`; data keeps Python's names (dict keys, JSON
-  fields, SQLite columns). Python's keyword-only parameters are a final options object.
-- **Python semantics.** Code that formats, sorts, splits, rounds or quotes uses `src/compat/`:
-  `dumps` (Python's `json.dumps`, float formatting included), `repr`, `pyRound`, `pySplit`,
-  `cpCompare` (code-point order), `quote`, `htmlUnescape`, `SequenceMatcher`.
+- **Names.** `snake_case` functions became `camelCase` in a file of the same base name
+  (`wiki_export.py` → `src/wiki_export.ts`); data keeps Python's names (dict keys, JSON fields,
+  SQLite columns, constants). Python's keyword-only parameters are a final options object:
+  `fetch_batch(run_id, uids, *, max_items=5)` → `fetchBatch(runId, uids, { maxItems = 5 } = {})`.
 - **Sync or async.** Anything that locks a run, uses the network, sleeps or waits for a process is
   async; SQLite (`node:sqlite`) and file reads and writes are synchronous. A SQLite transaction is
   never held across an `await`.
 - **Locks.** A lock is an in-process queue per lock file plus an exclusive SQLite transaction on the
   same file, which works on all three systems and is released when a process dies. 0.4.0 held
   `flock` on that file; the two versions do not see each other's locks.
-- **Tests.** Modules whose functions tests replace export a `hooks` object and call them through it
-  (`patch(c, fetch.hooks, "unpaywallLocations", …)`), in place of Python's `unittest.mock.patch`.
+- **Messages.** Errors a user or model sees are the Python exception classes in `compat/py.ts`
+  (`ValueError`, `KeyError`, `OSError_`, …), printed with `errorText(e)`, never a bare `Error`.
+
+### Python semantics
+
+Code that formats, sorts, splits, rounds, quotes or hashes uses `src/compat/`:
+
+| Python | Use |
+| --- | --- |
+| `json.dumps(v, …)`, `json.loads` | `dumps(v, { indent, sortKeys, ensureAscii })`, `loads` (keeps `1.0` a float); never `JSON.stringify` for anything written or hashed |
+| a float that can be whole (`round(x, 3)`, `float(…)`) | `pyFloat(x)`, `pyRound(x, n)` (ties judged on the exact binary value), so JSON shows `1.0` |
+| `repr(x)`, `str(exc)` | `repr(x)`, `errorText(e)` |
+| truthiness, `==` and `deepcopy` on data | `truthy`, `same`, `deepcopy` |
+| `len(s)`, `s[a:b]` on text | `pyLen`, `pySlice` (code points, not UTF-16 units) |
+| `s.split()`, `s.strip()`, `" ".join(s.split())` | `pySplit`, `pyStrip`, `squash` (Python's whitespace set) |
+| `sorted(strings)` | `sort(cpCompare)` (code-point order; never `localeCompare`) |
+| `urlencode`, `quote`, `quote_plus` | `compat/url.ts` (URLSearchParams encodes `*` and `~` differently) |
+| `str.casefold`, `html.unescape` | `compat/casefold.ts`, `compat/html.ts` (tables generated from Python) |
+| `datetime.now(UTC).isoformat()` | `now()`, `isoformat`, `fromisoformat` |
+| `xml.etree.ElementTree`, `difflib.SequenceMatcher`, tomlkit | `compat/etree.ts` (+ `etree-extra.ts`), `compat/difflib.ts`, `compat/tomlkit.ts` |
+| `//` and `%` on negatives | `floorDiv`, `pyMod` |
+
+More to know:
+
+- `d.get(k)` is `null` for a missing key, and output must say `null`, not omit the key.
+- **Key order.** JS objects keep insertion order except for integer-like keys (`"12"`), which go
+  first. Where keys can be numbers, use a `Map` (`dumps` writes Maps in order).
+- **Regular expressions.** Python's `str` patterns are Unicode-aware. In JS use the `u` (or `v`)
+  flag and spell classes out: `\w` is `[\p{L}\p{Nd}_]`, `\d` is `\p{Nd}`, `\s` is `PY_WS`.
+  `re.fullmatch` is `^(?:…)$`; Python's `$` also matches before a final `\n`.
+- **SQLite.** `src/store.ts` gives Python's sqlite3 API: `database(file, conn => …)`,
+  `conn.execute(sql, params)` with `fetchone()`, `fetchall()`, `scalar()`, `lastrowid` and
+  `rowcount`. Rows are objects by column name, so name every selected expression
+  (`SELECT COUNT(*) AS n`) or use `scalar()`. Keep the SQL text identical to Python's.
+
+### Tests
+
+Each pytest test was ported one for one under its own name (`test("test_screening_needs_quote", …)`),
+so the suites can be compared. `test/helpers.ts` is `tests/helpers.py`: `const c = useCase()` gives
+the temporary environment and `c.project`. ES modules cannot be patched from outside, so a module
+whose functions tests replace exports a `hooks` object and calls them through it
+(`patch(c, fetch.hooks, "unpaywallLocations", async () => [])`). Tests never use the network or a
+real user folder. To capture what a command prints, use `test/capture.ts`: replacing
+`process.stdout.write` outright also swallows the test runner's own reports.
 
 ### Comparing with Python
 
@@ -82,22 +123,24 @@ without Python; to record new cases, install 0.4.0 in `.venv` and set
 
 ```bash
 node --import tsx test/differential/run.mts record <cassette>          # Python 0.4.0, live network
+node --import tsx test/differential/run.mts live <cassette> [--bundle] # 0.5.0, live network
 node --import tsx test/differential/run.mts compare <cassette> <out>   # both, replaying the cassette
 node --import tsx test/differential/run.mts compat <cassette> <out>    # 0.5.0 reopens a review 0.4.0 made
 ```
 
-`record` runs a full-mode review against the real databases and saves every HTTP response;
-`compare` replays them to both servers (Python through `test/differential/py/sitecustomize.py`,
-Node through `test/differential/replay.mjs`) and compares every call's result and every file both
-wrote, after replacing run ids, times and the temporary root. `--bundle` runs the built bundle.
-Cassettes are not committed: they hold full texts of articles.
+`record` and `live` run a full-mode review against the real databases and save every HTTP
+response; `MED_LIT_DIFF_MODE=basic` runs a basic review instead. `compare` replays the responses to
+both servers (Python through `test/differential/py/sitecustomize.py`, Node through
+`test/differential/replay.mjs`) and compares every call's result and every file both wrote, after
+replacing run ids, times, digests of times and the temporary root. `--bundle` runs the built
+bundle. Cassettes are not committed: they hold full texts of articles.
 
 ## Compatibility and validation
 
 Review locks, private credential storage and process recovery support Linux, macOS and Windows.
 CI runs typecheck, lint, the tests, the build, `npm pack` with `npx` from another folder and both
 install scripts on Linux, macOS and Windows with Node 22.13, 22 and 24. The port's checks against
-0.4.0 are recorded in [docs/validation](validation/).
+0.4.0 are recorded in [TypeScript port 0.5.0 against Python 0.4.0](validation/typescript-port-20261203.md).
 
 When testing setup or bot registration, use temporary `MED_LIT_CONFIG_DIR`, `MED_LIT_STATE_DIR`,
 `MED_LIT_PROJECTS_DIR`, and the client's own configuration directory (`HERMES_HOME`,
