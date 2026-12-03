@@ -28,7 +28,7 @@ export class SequenceMatcher {
   /** The items in b for which isjunk is True. */
   private bjunk: Set<string> = new Set();
   /** Nonjunk items in b treated as junk by the autojunk heuristic (if used). */
-  private bpopular: Set<string> = new Set();
+  bpopular: Set<string> = new Set(); // public, as in Python, and not read inside
   private matchingBlocks: Match[] | null = null;
 
   constructor(isjunk: ((elt: string) => boolean) | null = null, a = "", b = "", autojunk = true) {
