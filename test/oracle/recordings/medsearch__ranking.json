@@ -1,0 +1,369 @@
+{
+ "075a2d45b2c355114e976583": {
+  "value": 1
+ },
+ "07d7be79dc1072af51801d9a": {
+  "value": 0.10034333188799373
+ },
+ "0a8b4122ea790ea5d9bbe928": {
+  "value": "[{\"abstract\": \"CGM improved HbA1c.\", \"authors\": [\"A Author\"], \"citation_count\": 999, \"doi\": \"10.1000/example\", \"journal\": \"Example Journal\", \"language\": \"English\", \"mesh_terms\": [], \"pmcid\": null, \"pmid\": \"123\", \"publication_date\": \"2024-01-01\", \"publication_types\": [\"Systematic Review\"], \"ranking\": {\"base_score\": 0.92611, \"citation_score\": 1.0, \"composite_score\": 0.95936, \"disclaimer\": \"Prioritization heuristic only; not GRADE, risk-of-bias, evidence quality, or a systematic-review conclusion.\", \"evidence_category\": \"I\", \"evidence_score\": 1.0, \"group_relevance\": {\"concept.concept\": 1.0, \"context.context\": 1.0, \"population.population\": 1.0}, \"profile\": \"pcc-general\", \"rank\": 1, \"ranked_as_of\": \"2026-01-15\", \"recency_score\": 0.753699, \"relevance_score\": 1.0, \"version\": \"mdr-v2-grouped\"}, \"source\": \"pubmed\", \"source_id\": \"1\", \"source_rank\": 1, \"title\": \"Medical students use large language models for communication training\", \"url\": \"https://example.org\", \"year\": \"2024\"}, {\"abstract\": \"CGM improved HbA1c.\", \"authors\": [\"A Author\"], \"citation_count\": 10, \"doi\": \"10.1000/example\", \"journal\": \"Example Journal\", \"language\": \"English\", \"mesh_terms\": [], \"pmcid\": null, \"pmid\": \"123\", \"publication_date\": \"2024-01-01\", \"publication_types\": [\"Randomized Controlled Trial\"], \"ranking\": {\"base_score\": 0.650249, \"citation_score\": 0.347131, \"composite_score\": 0.357637, \"disclaimer\": \"Prioritization heuristic only; not GRADE, risk-of-bias, evidence quality, or a systematic-review conclusion.\", \"evidence_category\": \"II\", \"evidence_score\": 0.8, \"group_relevance\": {\"concept.concept\": 0.0, \"context.context\": 0.0, \"population.population\": 0.0}, \"profile\": \"pcc-general\", \"rank\": 2, \"ranked_as_of\": \"2026-01-15\", \"recency_score\": 0.753699, \"relevance_score\": 0.0, \"version\": \"mdr-v2-grouped\"}, \"source\": \"pubmed\", \"source_id\": \"1\", \"source_rank\": 1, \"title\": \"Randomized trial of continuous glucose monitoring in adults with T2DM\", \"url\": \"https://example.org\", \"year\": \"2024\"}, {\"abstract\": \"CGM improved HbA1c.\", \"authors\": [\"A Author\"], \"citation_count\": 1, \"doi\": \"10.1000/example\", \"journal\": \"Example Journal\", \"language\": \"English\", \"mesh_terms\": [], \"pmcid\": null, \"pmid\": \"123\", \"publication_date\": \"2024-2-9\", \"publication_types\": [\"Randomized Controlled Trial\"], \"ranking\": {\"base_score\": 0.579585, \"citation_score\": 0.100343, \"composite_score\": 0.318771, \"disclaimer\": \"Prioritization heuristic only; not GRADE, risk-of-bias, evidence quality, or a systematic-review conclusion.\", \"evidence_category\": \"II\", \"evidence_score\": 0.8, \"group_relevance\": {\"concept.concept\": 0.0, \"context.context\": 0.0, \"population.population\": 0.0}, \"profile\": \"pcc-general\", \"rank\": 3, \"ranked_as_of\": \"2026-01-15\", \"recency_score\": 0.764938, \"relevance_score\": 0.0, \"version\": \"mdr-v2-grouped\"}, \"source\": \"pubmed\", \"source_id\": \"1\", \"source_rank\": 1, \"title\": \"CGM cohort in T2DM\", \"url\": \"https://example.org\", \"year\": \"2024\"}, {\"abstract\": null, \"authors\": [\"A Author\"], \"citation_count\": 0, \"doi\": \"10.1000/example\", \"journal\": \"Example Journal\", \"language\": \"English\", \"mesh_terms\": [], \"pmcid\": null, \"pmid\": \"123\", \"publication_date\": \"unknown\", \"publication_types\": [\"Randomized Controlled Trial\"], \"ranking\": {\"base_score\": 0.47, \"citation_score\": 0.0, \"composite_score\": 0.2585, \"disclaimer\": \"Prioritization heuristic only; not GRADE, risk-of-bias, evidence quality, or a systematic-review conclusion.\", \"evidence_category\": \"II\", \"evidence_score\": 0.8, \"group_relevance\": {\"concept.concept\": 0.0, \"context.context\": 0.0, \"population.population\": 0.0}, \"profile\": \"pcc-general\", \"rank\": 4, \"ranked_as_of\": \"2026-01-15\", \"recency_score\": 0.5, \"relevance_score\": 0.0, \"version\": \"mdr-v2-grouped\"}, \"source\": \"pubmed\", \"source_id\": \"1\", \"source_rank\": 1, \"title\": \"Unrelated letter\", \"url\": \"https://example.org\", \"year\": \"2024\"}]"
+ },
+ "0ed7fcabc9ab9b363b538659": {
+  "value": 0.1
+ },
+ "1047a60239087f30ea4dd53f": {
+  "value": 0.5
+ },
+ "1dcee59c9e30a6e989754d61": {
+  "value": 1
+ },
+ "2933a80b88aaa4d23d157630": {
+  "value": []
+ },
+ "357289b671333910727b3dc0": {
+  "value": 0
+ },
+ "3cb259e493a07e21a010ca46": {
+  "value": [
+   {
+    "source": "pubmed",
+    "source_id": "1",
+    "source_rank": 1,
+    "title": "Randomized trial of continuous glucose monitoring in adults with T2DM",
+    "abstract": "A much longer abstract about a study.",
+    "authors": [
+     "A Author"
+    ],
+    "journal": "Example Journal",
+    "publication_date": "2024-01-01",
+    "year": "2024",
+    "doi": "10.1000/example",
+    "pmid": "999",
+    "pmcid": null,
+    "citation_count": 25,
+    "url": "https://example.org",
+    "publication_types": [
+     "Randomized Controlled Trial"
+    ],
+    "mesh_terms": [],
+    "language": "English",
+    "source_records": [
+     {
+      "source": "pubmed",
+      "source_id": "1",
+      "source_rank": 1,
+      "url": "https://example.org"
+     },
+     {
+      "source": "pubmed",
+      "source_id": "1",
+      "source_rank": 1,
+      "url": "https://example.org"
+     },
+     {
+      "source": "pmc",
+      "source_id": "1",
+      "source_rank": 1,
+      "url": "https://example.org"
+     }
+    ],
+    "sources": [
+     "pubmed",
+     "pmc"
+    ],
+    "canonical_id": "doi:10.1000/example",
+    "native_merge_order": 1
+   }
+  ]
+ },
+ "4272ac78b1933c922193a161": {
+  "value": 1
+ },
+ "54585231afc9f1b8223882f5": {
+  "value": 0
+ },
+ "5ce068be5a2b6cc86c433f21": {
+  "value": [
+   {
+    "source": "pubmed",
+    "source_id": "1",
+    "source_rank": 1,
+    "title": "Randomized trial of continuous glucose monitoring in adults with T2DM",
+    "abstract": "CGM improved HbA1c.",
+    "authors": [
+     "A Author"
+    ],
+    "journal": "Example Journal",
+    "publication_date": "2024-01-01",
+    "year": "2024",
+    "doi": "10.1000/example",
+    "pmid": "123",
+    "pmcid": null,
+    "citation_count": 10,
+    "url": "https://example.org",
+    "publication_types": [
+     "Randomized Controlled Trial"
+    ],
+    "mesh_terms": [],
+    "language": "English",
+    "source_records": [
+     {
+      "source": "pubmed",
+      "source_id": "1",
+      "source_rank": 1,
+      "url": "https://example.org"
+     }
+    ],
+    "sources": [
+     "pubmed"
+    ],
+    "canonical_id": "doi:10.1000/example",
+    "native_merge_order": 1
+   }
+  ]
+ },
+ "66480891dac6c5dda91f25f6": {
+  "value": 0
+ },
+ "6c9c52343ed732929f47af51": {
+  "value": 1
+ },
+ "702180a3035a1c83b9605b79": {
+  "value": 1
+ },
+ "74902e24f8c9cb06885d7abb": {
+  "value": 1
+ },
+ "765627567b335a6615c5d04f": {
+  "value": 0
+ },
+ "797d16b8c896ed1758f64b0f": {
+  "value": [
+   {
+    "source": "pubmed",
+    "source_id": "1",
+    "source_rank": 1,
+    "title": "Randomized trial of continuous glucose monitoring in adults with T2DM",
+    "abstract": "CGM improved HbA1c.",
+    "authors": [
+     "A Author"
+    ],
+    "journal": "Example Journal",
+    "publication_date": "2024-01-01",
+    "year": "2024",
+    "doi": "10.1/first",
+    "pmid": null,
+    "pmcid": null,
+    "citation_count": 10,
+    "url": "https://example.org",
+    "publication_types": [
+     "Randomized Controlled Trial"
+    ],
+    "mesh_terms": [],
+    "language": "English",
+    "source_records": [
+     {
+      "source": "pubmed",
+      "source_id": "1",
+      "source_rank": 1,
+      "url": "https://example.org"
+     }
+    ],
+    "sources": [
+     "pubmed"
+    ],
+    "canonical_id": "doi:10.1/first",
+    "native_merge_order": 1
+   },
+   {
+    "source": "pubmed",
+    "source_id": "1",
+    "source_rank": 1,
+    "title": "Randomized trial of continuous glucose monitoring in adults with T2DM",
+    "abstract": "CGM improved HbA1c.",
+    "authors": [
+     "A Author"
+    ],
+    "journal": "Example Journal",
+    "publication_date": "2024-01-01",
+    "year": "2024",
+    "doi": "10.1/second",
+    "pmid": null,
+    "pmcid": null,
+    "citation_count": 10,
+    "url": "https://example.org",
+    "publication_types": [
+     "Randomized Controlled Trial"
+    ],
+    "mesh_terms": [],
+    "language": "English",
+    "source_records": [
+     {
+      "source": "pubmed",
+      "source_id": "1",
+      "source_rank": 1,
+      "url": "https://example.org"
+     }
+    ],
+    "sources": [
+     "pubmed"
+    ],
+    "canonical_id": "doi:10.1/second",
+    "native_merge_order": 2
+   },
+   {
+    "source": "pubmed",
+    "source_id": "1",
+    "source_rank": 1,
+    "title": "Randomized trial of continuous glucose monitoring in adults with T2DM",
+    "abstract": "CGM improved HbA1c.",
+    "authors": [
+     "A Author"
+    ],
+    "journal": "Example Journal",
+    "publication_date": "2024-01-01",
+    "year": "2024",
+    "doi": null,
+    "pmid": null,
+    "pmcid": null,
+    "citation_count": 10,
+    "url": "https://example.org",
+    "publication_types": [
+     "Randomized Controlled Trial"
+    ],
+    "mesh_terms": [],
+    "language": "English",
+    "source_records": [
+     {
+      "source": "pubmed",
+      "source_id": "1",
+      "source_rank": 1,
+      "url": "https://example.org"
+     }
+    ],
+    "sources": [
+     "pubmed"
+    ],
+    "canonical_id": "record:3:randomized trial of continuous glucose monitoring in adults with t2dm:2024",
+    "native_merge_order": 3
+   }
+  ]
+ },
+ "98fbed90d7695c18567f18b0": {
+  "value": 0.1
+ },
+ "a3cd6c8e4ab8516271eea675": {
+  "value": [
+   {
+    "source": "pubmed",
+    "source_id": "1",
+    "source_rank": 1,
+    "title": "STRASSE trial",
+    "abstract": "CGM improved HbA1c.",
+    "authors": [
+     "A Author"
+    ],
+    "journal": "Example Journal",
+    "publication_date": "2024-01-01",
+    "year": "2024",
+    "doi": "10.1/test",
+    "pmid": "１２３",
+    "pmcid": "PMC42",
+    "citation_count": 10,
+    "url": "https://example.org",
+    "publication_types": [
+     "Randomized Controlled Trial"
+    ],
+    "mesh_terms": [],
+    "language": "English",
+    "source_records": [
+     {
+      "source": "pubmed",
+      "source_id": "1",
+      "source_rank": 1,
+      "url": "https://example.org"
+     },
+     {
+      "source": "pubmed",
+      "source_id": "1",
+      "source_rank": 1,
+      "url": "https://example.org"
+     }
+    ],
+    "sources": [
+     "pubmed"
+    ],
+    "canonical_id": "doi:10.1/test",
+    "native_merge_order": 1
+   }
+  ]
+ },
+ "ab0a1ba090de750b7c876c99": {
+  "value": 0.10034333188799373
+ },
+ "ce6b175e336e01cce3badc5f": {
+  "value": 0.5
+ },
+ "d1ed1f5398cd887040507db2": {
+  "value": 0.3713144507689456
+ },
+ "d2cc121be20fb76af5419369": {
+  "value": 0
+ },
+ "d9564a5defe7b9f1de4dc1ab": {
+  "value": "[{\"abstract\": \"CGM improved HbA1c.\", \"authors\": [\"A Author\"], \"citation_count\": 10, \"doi\": \"10.1000/example\", \"journal\": \"Example Journal\", \"language\": \"English\", \"mesh_terms\": [], \"pmcid\": null, \"pmid\": \"123\", \"publication_date\": \"2024-01-01\", \"publication_types\": [\"Randomized Controlled Trial\"], \"ranking\": {\"base_score\": 0.637357, \"citation_score\": 0.347131, \"composite_score\": 0.800546, \"disclaimer\": \"Prioritization heuristic only; not GRADE, risk-of-bias, evidence quality, or a systematic-review conclusion.\", \"evidence_category\": \"II\", \"evidence_score\": 0.8, \"group_relevance\": {\"intervention.intervention\": 1.0, \"outcome.outcome\": 1.0, \"population.population\": 1.0}, \"profile\": \"pico-clinical-no-journal-bonus\", \"rank\": 1, \"ranked_as_of\": \"2026-01-15\", \"recency_score\": 0.624209, \"relevance_score\": 1.0, \"version\": \"mdr-v2-grouped\"}, \"source\": \"pubmed\", \"source_id\": \"1\", \"source_rank\": 1, \"title\": \"Randomized trial of continuous glucose monitoring in adults with T2DM\", \"url\": \"https://example.org\", \"year\": \"2024\"}, {\"abstract\": \"CGM improved HbA1c.\", \"authors\": [\"A Author\"], \"citation_count\": 1, \"doi\": \"10.1000/example\", \"journal\": \"Example Journal\", \"language\": \"English\", \"mesh_terms\": [], \"pmcid\": null, \"pmid\": \"123\", \"publication_date\": \"2024-2-9\", \"publication_types\": [\"Randomized Controlled Trial\"], \"ranking\": {\"base_score\": 0.601143, \"citation_score\": 0.100343, \"composite_score\": 0.780629, \"disclaimer\": \"Prioritization heuristic only; not GRADE, risk-of-bias, evidence quality, or a systematic-review conclusion.\", \"evidence_category\": \"II\", \"evidence_score\": 0.8, \"group_relevance\": {\"intervention.intervention\": 1.0, \"outcome.outcome\": 1.0, \"population.population\": 1.0}, \"profile\": \"pico-clinical-no-journal-bonus\", \"rank\": 2, \"ranked_as_of\": \"2026-01-15\", \"recency_score\": 0.6398, \"relevance_score\": 1.0, \"version\": \"mdr-v2-grouped\"}, \"source\": \"pubmed\", \"source_id\": \"1\", \"source_rank\": 1, \"title\": \"CGM cohort in T2DM\", \"url\": \"https://example.org\", \"year\": \"2024\"}, {\"abstract\": \"CGM improved HbA1c.\", \"authors\": [\"A Author\"], \"citation_count\": 999, \"doi\": \"10.1000/example\", \"journal\": \"Example Journal\", \"language\": \"English\", \"mesh_terms\": [], \"pmcid\": null, \"pmid\": \"123\", \"publication_date\": \"2024-01-01\", \"publication_types\": [\"Systematic Review\"], \"ranking\": {\"base_score\": 0.823157, \"citation_score\": 1.0, \"composite_score\": 0.722736, \"disclaimer\": \"Prioritization heuristic only; not GRADE, risk-of-bias, evidence quality, or a systematic-review conclusion.\", \"evidence_category\": \"I\", \"evidence_score\": 1.0, \"group_relevance\": {\"intervention.intervention\": 1.0, \"outcome.outcome\": 1.0, \"population.population\": 0.0}, \"profile\": \"pico-clinical-no-journal-bonus\", \"rank\": 3, \"ranked_as_of\": \"2026-01-15\", \"recency_score\": 0.624209, \"relevance_score\": 0.6, \"version\": \"mdr-v2-grouped\"}, \"source\": \"pubmed\", \"source_id\": \"1\", \"source_rank\": 1, \"title\": \"Medical students use large language models for communication training\", \"url\": \"https://example.org\", \"year\": \"2024\"}, {\"abstract\": null, \"authors\": [\"A Author\"], \"citation_count\": 0, \"doi\": \"10.1000/example\", \"journal\": \"Example Journal\", \"language\": \"English\", \"mesh_terms\": [], \"pmcid\": null, \"pmid\": \"123\", \"publication_date\": \"unknown\", \"publication_types\": [\"Randomized Controlled Trial\"], \"ranking\": {\"base_score\": 0.517647, \"citation_score\": 0.0, \"composite_score\": 0.284706, \"disclaimer\": \"Prioritization heuristic only; not GRADE, risk-of-bias, evidence quality, or a systematic-review conclusion.\", \"evidence_category\": \"II\", \"evidence_score\": 0.8, \"group_relevance\": {\"intervention.intervention\": 0.0, \"outcome.outcome\": 0.0, \"population.population\": 0.0}, \"profile\": \"pico-clinical-no-journal-bonus\", \"rank\": 4, \"ranked_as_of\": \"2026-01-15\", \"recency_score\": 0.5, \"relevance_score\": 0.0, \"version\": \"mdr-v2-grouped\"}, \"source\": \"pubmed\", \"source_id\": \"1\", \"source_rank\": 1, \"title\": \"Unrelated letter\", \"url\": \"https://example.org\", \"year\": \"2024\"}]"
+ },
+ "e3255b1427e043d39dd23ef2": {
+  "value": 0.3471308950527417
+ },
+ "e422d6bf8f089709288ea94e": {
+  "value": [
+   {
+    "source": "pubmed",
+    "source_id": "1",
+    "source_rank": 1,
+    "title": "Randomized trial of continuous glucose monitoring in adults with T2DM",
+    "abstract": "CGM improved HbA1c.",
+    "authors": [
+     "A Author"
+    ],
+    "journal": "Example Journal",
+    "publication_date": "2024-01-01",
+    "year": "2024",
+    "doi": null,
+    "pmid": null,
+    "pmcid": null,
+    "citation_count": 10,
+    "url": "https://example.org",
+    "publication_types": [
+     "Randomized Controlled Trial"
+    ],
+    "mesh_terms": [],
+    "language": "English",
+    "source_records": [
+     {
+      "source": "pubmed",
+      "source_id": "1",
+      "source_rank": 1,
+      "url": "https://example.org"
+     },
+     {
+      "source": "pmc",
+      "source_id": "PMC1",
+      "source_rank": 1,
+      "url": "https://example.org"
+     }
+    ],
+    "sources": [
+     "pubmed",
+     "pmc"
+    ],
+    "canonical_id": "record:1:randomized trial of continuous glucose monitoring in adults with t2dm:2024",
+    "native_merge_order": 1
+   }
+  ]
+ },
+ "fe10d89949584cfe3618510e": {
+  "value": 0.5
+ }
+}

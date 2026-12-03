@@ -1,0 +1,154 @@
+{
+ "15f7ca301d748e9cbe1d5ea3": {
+  "value": {
+   "source": "scopus",
+   "source_id": "9",
+   "title": "Scopus",
+   "abstract": null,
+   "authors": [
+    "Creator"
+   ],
+   "journal": null,
+   "publication_date": "2025-12-01",
+   "year": "2025",
+   "doi": "10.1/abc",
+   "pmid": "123",
+   "pmcid": null,
+   "citation_count": 7,
+   "url": "https://example.org",
+   "publication_types": [
+    "Article"
+   ],
+   "mesh_terms": [],
+   "language": null
+  }
+ },
+ "30c0f0f5873db6bf02ac1d23": {
+  "value": {
+   "source": "openalex",
+   "source_id": "W1",
+   "title": "Title",
+   "abstract": "Abstract text",
+   "authors": [
+    "A Author"
+   ],
+   "journal": "Journal",
+   "publication_date": "2026-02-03",
+   "year": "2026",
+   "doi": "10.1/abc",
+   "pmid": "123",
+   "pmcid": "PMC42",
+   "citation_count": 12,
+   "url": "https://example.org",
+   "publication_types": [
+    "article"
+   ],
+   "mesh_terms": [],
+   "language": "en"
+  }
+ },
+ "6e9f80fadf5bb5131c9577de": {
+  "value": {
+   "source": "semantic-scholar",
+   "source_id": "S1",
+   "title": "S2",
+   "abstract": null,
+   "authors": [
+    "Author"
+   ],
+   "journal": "Venue",
+   "publication_date": null,
+   "year": "2020",
+   "doi": "10.1/abc",
+   "pmid": "123",
+   "pmcid": "PMC42",
+   "citation_count": 9,
+   "url": null,
+   "publication_types": [
+    "Review"
+   ],
+   "mesh_terms": [],
+   "language": null
+  }
+ },
+ "8b9c9fd1e0ac52d427004622": {
+  "value": {
+   "source": "scopus",
+   "source_id": "eid1",
+   "title": "",
+   "abstract": null,
+   "authors": [],
+   "journal": null,
+   "publication_date": null,
+   "year": "None",
+   "doi": null,
+   "pmid": null,
+   "pmcid": null,
+   "citation_count": 0,
+   "url": null,
+   "publication_types": [],
+   "mesh_terms": [],
+   "language": null
+  }
+ },
+ "c3eec02a5dcdd2085889fec5": {
+  "value": {
+   "source": "scopus",
+   "source_id": "",
+   "title": "",
+   "abstract": null,
+   "authors": [],
+   "journal": null,
+   "publication_date": null,
+   "year": null,
+   "doi": null,
+   "pmid": null,
+   "pmcid": null,
+   "citation_count": 0,
+   "url": null,
+   "publication_types": [],
+   "mesh_terms": [],
+   "language": null
+  }
+ },
+ "e42d01748265cb6db760e772": {
+  "value": {
+   "source": "openalex",
+   "source_id": "",
+   "title": "",
+   "abstract": null,
+   "authors": [],
+   "journal": null,
+   "publication_date": null,
+   "year": null,
+   "doi": null,
+   "pmid": null,
+   "pmcid": null,
+   "citation_count": 0,
+   "url": null,
+   "publication_types": [],
+   "mesh_terms": [],
+   "language": null
+  }
+ },
+ "e66f2504f38e2935853d4a66": {
+  "value": {
+   "source": "semantic-scholar",
+   "source_id": "",
+   "title": "",
+   "abstract": null,
+   "authors": [],
+   "journal": null,
+   "publication_date": null,
+   "year": null,
+   "doi": null,
+   "pmid": null,
+   "pmcid": null,
+   "citation_count": 0,
+   "url": null,
+   "publication_types": [],
+   "mesh_terms": [],
+   "language": null
+  }
+ }
+}

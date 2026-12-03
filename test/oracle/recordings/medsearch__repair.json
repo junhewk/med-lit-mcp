@@ -1,0 +1,446 @@
+{
+ "0c948f0b0f5481e57b54c7e6": {
+  "value": [
+   [
+    [],
+    [
+     "population/students"
+    ]
+   ],
+   {
+    "schema_version": "2",
+    "framework": "PICO",
+    "question": "Does CGM improve HbA1c in adults with type 2 diabetes?",
+    "components": {
+     "population": {
+      "groups": [
+       {
+        "label": "students",
+        "text": "medical or health-professions students and trainees",
+        "synonyms": [],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     },
+     "intervention": {
+      "groups": [
+       {
+        "label": "CGM",
+        "text": "continuous glucose monitoring",
+        "synonyms": [],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Continuous Glucose Monitoring"
+        ]
+       }
+      ]
+     }
+    },
+    "filters": {
+     "from_date": null,
+     "to_date": null,
+     "languages": [],
+     "publication_types": [],
+     "exclude_preprints": false
+    },
+    "sources": [],
+    "exclude_sources": []
+   }
+  ]
+ },
+ "1148a8214a06fafb422602b0": {
+  "value": [
+   false,
+   false,
+   true,
+   false
+  ]
+ },
+ "12a322031c868a029e04300b": {
+  "value": [
+   false,
+   true,
+   true,
+   false
+  ]
+ },
+ "154d23c56408566d6a11f1e5": {
+  "value": [
+   false,
+   false,
+   true,
+   false
+  ]
+ },
+ "2e5d9debe43fc887e22a11f4": {
+  "value": [
+   false,
+   false,
+   false,
+   true
+  ]
+ },
+ "36d1f515a4040fdd17a31d32": {
+  "value": [
+   false,
+   true,
+   true,
+   false
+  ]
+ },
+ "46fe4242481dbefe2e7acd57": {
+  "value": [
+   [
+    [
+     "population/adults with T2D: moved adults, adult to an age group of its own"
+    ],
+    []
+   ],
+   {
+    "schema_version": "2",
+    "framework": "PICO",
+    "question": "Does CGM improve HbA1c in adults with type 2 diabetes?",
+    "components": {
+     "population": {
+      "groups": [
+       {
+        "label": "adults with T2D",
+        "text": "adults with type 2 diabetes",
+        "synonyms": [
+         "type 2 diabetes",
+         "adult-onset diabetes"
+        ],
+        "candidate_mesh": [
+         "Diabetes Mellitus, Type 2"
+        ],
+        "resolved_mesh": [
+         "Diabetes Mellitus, Type 2"
+        ]
+       },
+       {
+        "label": "age",
+        "text": "adults",
+        "synonyms": [
+         "adult"
+        ],
+        "candidate_mesh": [
+         "Adult"
+        ],
+        "resolved_mesh": [
+         "Adult"
+        ]
+       }
+      ]
+     },
+     "intervention": {
+      "groups": [
+       {
+        "label": "CGM",
+        "text": "continuous glucose monitoring",
+        "synonyms": [],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Continuous Glucose Monitoring"
+        ]
+       }
+      ]
+     }
+    },
+    "filters": {
+     "from_date": null,
+     "to_date": null,
+     "languages": [],
+     "publication_types": [],
+     "exclude_preprints": false
+    },
+    "sources": [],
+    "exclude_sources": []
+   }
+  ]
+ },
+ "554ce9ba4f4a12e39d91eaa1": {
+  "value": [
+   [
+    [
+     "population/age: moved infants, children to an age group of its own"
+    ],
+    []
+   ],
+   {
+    "schema_version": "2",
+    "framework": "PICO",
+    "question": "Does CGM improve HbA1c in adults with type 2 diabetes?",
+    "components": {
+     "population": {
+      "groups": [
+       {
+        "label": "age",
+        "text": "type 2 diabetes",
+        "synonyms": [],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       },
+       {
+        "label": "age 2",
+        "text": "infants",
+        "synonyms": [
+         "children"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     },
+     "intervention": {
+      "groups": [
+       {
+        "label": "CGM",
+        "text": "continuous glucose monitoring",
+        "synonyms": [],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Continuous Glucose Monitoring"
+        ]
+       }
+      ]
+     }
+    },
+    "filters": {
+     "from_date": null,
+     "to_date": null,
+     "languages": [],
+     "publication_types": [],
+     "exclude_preprints": false
+    },
+    "sources": [],
+    "exclude_sources": []
+   }
+  ]
+ },
+ "5ed6768635e982c97732e8f4": {
+  "value": [
+   [
+    [],
+    []
+   ],
+   {
+    "schema_version": "2",
+    "framework": "PICO",
+    "question": "Does CGM improve HbA1c in adults with type 2 diabetes?",
+    "components": {
+     "population": {
+      "groups": [
+       {
+        "label": "patients",
+        "text": "patients",
+        "synonyms": [
+         "clinicians"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     },
+     "intervention": {
+      "groups": [
+       {
+        "label": "CGM",
+        "text": "continuous glucose monitoring",
+        "synonyms": [],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Continuous Glucose Monitoring"
+        ]
+       }
+      ]
+     }
+    },
+    "filters": {
+     "from_date": null,
+     "to_date": null,
+     "languages": [],
+     "publication_types": [],
+     "exclude_preprints": false
+    },
+    "sources": [],
+    "exclude_sources": []
+   }
+  ]
+ },
+ "5fe2b4c8b91e0783662ff15b": {
+  "value": [
+   false,
+   false,
+   false,
+   false
+  ]
+ },
+ "60e2fe853bfe145f2414e8c5": {
+  "value": [
+   [
+    [
+     "intervention/task: left out 'interviews (history-taking practice)', too long to match as a phrase"
+    ],
+    []
+   ],
+   {
+    "schema_version": "2",
+    "framework": "PICO",
+    "question": "Does CGM improve HbA1c in adults with type 2 diabetes?",
+    "components": {
+     "population": {
+      "groups": [
+       {
+        "label": "students",
+        "text": "medical students",
+        "synonyms": [],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     },
+     "intervention": {
+      "groups": [
+       {
+        "label": "task",
+        "text": "history-taking",
+        "synonyms": [
+         "clinical interview"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     }
+    },
+    "filters": {
+     "from_date": null,
+     "to_date": null,
+     "languages": [],
+     "publication_types": [],
+     "exclude_preprints": false
+    },
+    "sources": [],
+    "exclude_sources": []
+   }
+  ]
+ },
+ "915141288d998588ce3bafd8": {
+  "value": [
+   false,
+   false,
+   false,
+   true
+  ]
+ },
+ "9386745a87cca098c87de504": {
+  "value": [
+   true,
+   false,
+   false,
+   false
+  ]
+ },
+ "96c1fd7377cde1cfbdfed7ac": {
+  "value": [
+   true,
+   false,
+   false,
+   false
+  ]
+ },
+ "979c78fd9681ce2b9dbf723c": {
+  "value": [
+   false,
+   true,
+   true,
+   false
+  ]
+ },
+ "a5c10daa9b7712b17ac6ca33": {
+  "value": [
+   [
+    [
+     "population/condition: moved older adults to an age group of its own"
+    ],
+    []
+   ],
+   {
+    "schema_version": "2",
+    "framework": "PICO",
+    "question": "Does CGM improve HbA1c in adults with type 2 diabetes?",
+    "components": {
+     "population": {
+      "groups": [
+       {
+        "label": "condition",
+        "text": "type 2 diabetes",
+        "synonyms": [],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       },
+       {
+        "label": "elderly",
+        "text": "aged",
+        "synonyms": [
+         "older adults"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Aged"
+        ]
+       }
+      ]
+     },
+     "intervention": {
+      "groups": [
+       {
+        "label": "CGM",
+        "text": "continuous glucose monitoring",
+        "synonyms": [],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Continuous Glucose Monitoring"
+        ]
+       }
+      ]
+     }
+    },
+    "filters": {
+     "from_date": null,
+     "to_date": null,
+     "languages": [],
+     "publication_types": [],
+     "exclude_preprints": false
+    },
+    "sources": [],
+    "exclude_sources": []
+   }
+  ]
+ },
+ "b33f24a2107208b2134c2edd": {
+  "value": [
+   false,
+   false,
+   false,
+   false
+  ]
+ },
+ "baace82d3ce6a277f07d6a2f": {
+  "value": [
+   false,
+   true,
+   true,
+   false
+  ]
+ },
+ "ed9061715aa8344dcaab6c9b": {
+  "value": [
+   true,
+   false,
+   false,
+   false
+  ]
+ }
+}

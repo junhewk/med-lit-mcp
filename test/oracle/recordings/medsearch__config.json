@@ -1,0 +1,159 @@
+{
+ "3bb31fdb16dce03494e5ac70": {
+  "value": [
+   {
+    "pubmed": {
+     "configured": false,
+     "required": [
+      "NCBI_EMAIL"
+     ],
+     "optional_configured": false
+    },
+    "pmc": {
+     "configured": false,
+     "required": [
+      "NCBI_EMAIL"
+     ],
+     "optional_configured": false
+    },
+    "openalex": {
+     "configured": true,
+     "required": [],
+     "optional_configured": false
+    },
+    "semantic-scholar": {
+     "configured": true,
+     "required": [],
+     "optional_configured": false
+    },
+    "scopus": {
+     "configured": false,
+     "required": [
+      "SCOPUS_API_KEY"
+     ],
+     "optional_configured": false
+    }
+   },
+   {
+    "ncbi_email_configured": false,
+    "ncbi_api_key_configured": false,
+    "openalex_api_key_configured": false,
+    "semantic_scholar_api_key_configured": false,
+    "scopus_api_key_configured": false,
+    "scopus_insttoken_configured": false
+   },
+   [
+    "pubmed",
+    "pmc",
+    "openalex",
+    "semantic-scholar"
+   ],
+   "a@example.org secret-long-value configured token"
+  ]
+ },
+ "59e3c1e4d30e45aecbd7ad1d": {
+  "value": [
+   {
+    "pubmed": {
+     "configured": true,
+     "required": [
+      "NCBI_EMAIL"
+     ],
+     "optional_configured": false
+    },
+    "pmc": {
+     "configured": true,
+     "required": [
+      "NCBI_EMAIL"
+     ],
+     "optional_configured": false
+    },
+    "openalex": {
+     "configured": true,
+     "required": [],
+     "optional_configured": false
+    },
+    "semantic-scholar": {
+     "configured": true,
+     "required": [],
+     "optional_configured": true
+    },
+    "scopus": {
+     "configured": false,
+     "required": [
+      "SCOPUS_API_KEY"
+     ],
+     "optional_configured": false
+    }
+   },
+   {
+    "ncbi_email_configured": true,
+    "ncbi_api_key_configured": false,
+    "openalex_api_key_configured": false,
+    "semantic_scholar_api_key_configured": true,
+    "scopus_api_key_configured": false,
+    "scopus_insttoken_configured": false
+   },
+   [
+    "pubmed",
+    "pmc",
+    "openalex",
+    "semantic-scholar"
+   ],
+   "[redacted] [redacted] configured token"
+  ]
+ },
+ "ff85360708e17f3f89277e7a": {
+  "value": [
+   {
+    "pubmed": {
+     "configured": false,
+     "required": [
+      "NCBI_EMAIL"
+     ],
+     "optional_configured": false
+    },
+    "pmc": {
+     "configured": false,
+     "required": [
+      "NCBI_EMAIL"
+     ],
+     "optional_configured": false
+    },
+    "openalex": {
+     "configured": true,
+     "required": [],
+     "optional_configured": false
+    },
+    "semantic-scholar": {
+     "configured": true,
+     "required": [],
+     "optional_configured": false
+    },
+    "scopus": {
+     "configured": true,
+     "required": [
+      "SCOPUS_API_KEY"
+     ],
+     "optional_configured": true
+    }
+   },
+   {
+    "ncbi_email_configured": false,
+    "ncbi_api_key_configured": false,
+    "openalex_api_key_configured": false,
+    "semantic_scholar_api_key_configured": false,
+    "scopus_api_key_configured": true,
+    "scopus_insttoken_configured": true
+   },
+   [
+    "pubmed",
+    "pmc",
+    "openalex",
+    "semantic-scholar",
+    "scopus"
+   ],
+   "a@example.org secret-long-value [redacted] token"
+  ]
+ }
+}

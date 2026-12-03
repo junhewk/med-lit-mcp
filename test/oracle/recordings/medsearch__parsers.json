@@ -1,0 +1,360 @@
+{
+ "0c0ba2962ca9f9c152e58341": {
+  "value": []
+ },
+ "0cdd618a75642146461a38c0": {
+  "value": [
+   {
+    "source": "pmc",
+    "source_id": "PMC42",
+    "source_rank": 1,
+    "title": "PMC title",
+    "abstract": "PMC abstract.",
+    "authors": [
+     "J Kim"
+    ],
+    "journal": "PMC Journal",
+    "publication_date": "2026-08-02",
+    "year": "2026",
+    "doi": null,
+    "pmid": "999",
+    "pmcid": "PMC42",
+    "citation_count": 0,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC42/",
+    "publication_types": [],
+    "mesh_terms": [],
+    "language": "en"
+   }
+  ]
+ },
+ "13f18bf5f5c16e3e9ee93d87": {
+  "value": null
+ },
+ "1958e74364515bef5e1a3614": {
+  "value": "PMC42"
+ },
+ "2e16044b67e093571fd9dcfc": {
+  "value": "alpha alpha beta beta"
+ },
+ "3175cea224a2b97a272e3ebc": {
+  "value": "PMC42"
+ },
+ "3a0fa2715b9217c3a3d1ba63": {
+  "value": [
+   {
+    "source": "pubmed",
+    "source_id": "７",
+    "source_rank": 7,
+    "title": null,
+    "abstract": null,
+    "authors": [],
+    "journal": null,
+    "publication_date": "2026-02-09",
+    "year": "2026",
+    "doi": null,
+    "pmid": "７",
+    "pmcid": null,
+    "citation_count": 0,
+    "url": "https://pubmed.ncbi.nlm.nih.gov/７/",
+    "publication_types": [],
+    "mesh_terms": [],
+    "language": null
+   }
+  ]
+ },
+ "3cfb630bcbb3c9a324092c5d": {
+  "value": [
+   {
+    "source": "pubmed",
+    "source_id": "７",
+    "source_rank": 1,
+    "title": null,
+    "abstract": null,
+    "authors": [],
+    "journal": null,
+    "publication_date": "2026-02-09",
+    "year": "2026",
+    "doi": null,
+    "pmid": "７",
+    "pmcid": null,
+    "citation_count": 0,
+    "url": "https://pubmed.ncbi.nlm.nih.gov/７/",
+    "publication_types": [],
+    "mesh_terms": [],
+    "language": null
+   }
+  ]
+ },
+ "3dcf35e37aa619cdd18b88e3": {
+  "value": [
+   {
+    "source": "pubmed",
+    "source_id": "123",
+    "source_rank": 1,
+    "title": "A formatted title",
+    "abstract": "Useful abstract.",
+    "authors": [
+     "Ada Lovelace"
+    ],
+    "journal": "Journal",
+    "publication_date": "2025-01",
+    "year": "2025",
+    "doi": "10.1/abc",
+    "pmid": "123",
+    "pmcid": "PMC7",
+    "citation_count": 0,
+    "url": "https://pubmed.ncbi.nlm.nih.gov/123/",
+    "publication_types": [
+     "Randomized Controlled Trial"
+    ],
+    "mesh_terms": [
+     "Diabetes Mellitus"
+    ],
+    "language": null
+   }
+  ]
+ },
+ "494cd724b26887573b8bfcbc": {
+  "value": [
+   {
+    "source": "pubmed",
+    "source_id": "pubmed-rank-7",
+    "source_rank": 7,
+    "title": "A & B2 tail.",
+    "abstract": null,
+    "authors": [
+     "Study group"
+    ],
+    "journal": null,
+    "publication_date": "2021",
+    "year": "2021",
+    "doi": null,
+    "pmid": null,
+    "pmcid": null,
+    "citation_count": 0,
+    "url": null,
+    "publication_types": [],
+    "mesh_terms": [],
+    "language": "eng"
+   },
+   {
+    "source": "pubmed",
+    "source_id": "HTTPS://DX.DOI.ORG/10.1/UPPER",
+    "source_rank": 8,
+    "title": "",
+    "abstract": null,
+    "authors": [],
+    "journal": null,
+    "publication_date": null,
+    "year": null,
+    "doi": "10.1/upper",
+    "pmid": null,
+    "pmcid": null,
+    "citation_count": 0,
+    "url": null,
+    "publication_types": [],
+    "mesh_terms": [],
+    "language": null
+   }
+  ]
+ },
+ "5a2b7d1875874a751cb7471a": {
+  "value": "10.3/last"
+ },
+ "6d2ba425c3f9714b257fa8c2": {
+  "value": []
+ },
+ "6f175b08dd60f6dd45239cc8": {
+  "value": "10.1/abc"
+ },
+ "82bf20e3eaa76d6a3d6d9811": {
+  "value": null
+ },
+ "b9aa5ad3527b5bbdb7280d85": {
+  "value": "Mixed"
+ },
+ "ba973125cca0ce6aa883074b": {
+  "value": [
+   {
+    "source": "pubmed",
+    "source_id": "42558455",
+    "source_rank": 1,
+    "title": "The actual article",
+    "abstract": null,
+    "authors": [],
+    "journal": null,
+    "publication_date": null,
+    "year": null,
+    "doi": "10.3389/fendo.2026.1884596",
+    "pmid": "42558455",
+    "pmcid": "PMC13437500",
+    "citation_count": 0,
+    "url": "https://pubmed.ncbi.nlm.nih.gov/42558455/",
+    "publication_types": [],
+    "mesh_terms": [],
+    "language": null
+   }
+  ]
+ },
+ "bf1af545ba1dc52cf706f91a": {
+  "value": [
+   {
+    "source": "pmc",
+    "source_id": "pmc-rank-1",
+    "source_rank": 1,
+    "title": "",
+    "abstract": null,
+    "authors": [],
+    "journal": null,
+    "publication_date": null,
+    "year": null,
+    "doi": null,
+    "pmid": null,
+    "pmcid": null,
+    "citation_count": 0,
+    "url": null,
+    "publication_types": [],
+    "mesh_terms": [],
+    "language": null
+   }
+  ]
+ },
+ "bfd385d3ac5e7479c45d58d7": {
+  "value": [
+   {
+    "source": "pubmed",
+    "source_id": "pubmed-rank-1",
+    "source_rank": 1,
+    "title": "A & B2 tail.",
+    "abstract": null,
+    "authors": [
+     "Study group"
+    ],
+    "journal": null,
+    "publication_date": "2021",
+    "year": "2021",
+    "doi": null,
+    "pmid": null,
+    "pmcid": null,
+    "citation_count": 0,
+    "url": null,
+    "publication_types": [],
+    "mesh_terms": [],
+    "language": "eng"
+   },
+   {
+    "source": "pubmed",
+    "source_id": "HTTPS://DX.DOI.ORG/10.1/UPPER",
+    "source_rank": 2,
+    "title": "",
+    "abstract": null,
+    "authors": [],
+    "journal": null,
+    "publication_date": null,
+    "year": null,
+    "doi": "10.1/upper",
+    "pmid": null,
+    "pmcid": null,
+    "citation_count": 0,
+    "url": null,
+    "publication_types": [],
+    "mesh_terms": [],
+    "language": null
+   }
+  ]
+ },
+ "cd3f58f807b79a10474bdf7c": {
+  "value": "Hello world"
+ },
+ "e3bd1c1ddfca8b459ebf1733": {
+  "value": [
+   {
+    "source": "pubmed",
+    "source_id": "123",
+    "source_rank": 7,
+    "title": "A formatted title",
+    "abstract": "Useful abstract.",
+    "authors": [
+     "Ada Lovelace"
+    ],
+    "journal": "Journal",
+    "publication_date": "2025-01",
+    "year": "2025",
+    "doi": "10.1/abc",
+    "pmid": "123",
+    "pmcid": "PMC7",
+    "citation_count": 0,
+    "url": "https://pubmed.ncbi.nlm.nih.gov/123/",
+    "publication_types": [
+     "Randomized Controlled Trial"
+    ],
+    "mesh_terms": [
+     "Diabetes Mellitus"
+    ],
+    "language": null
+   }
+  ]
+ },
+ "f4ec350484db1fdcdc7e1fb7": {
+  "value": [
+   {
+    "source": "pubmed",
+    "source_id": "42558455",
+    "source_rank": 7,
+    "title": "The actual article",
+    "abstract": null,
+    "authors": [],
+    "journal": null,
+    "publication_date": null,
+    "year": null,
+    "doi": "10.3389/fendo.2026.1884596",
+    "pmid": "42558455",
+    "pmcid": "PMC13437500",
+    "citation_count": 0,
+    "url": "https://pubmed.ncbi.nlm.nih.gov/42558455/",
+    "publication_types": [],
+    "mesh_terms": [],
+    "language": null
+   }
+  ]
+ },
+ "f607ef1caebea412c5e5d923": {
+  "value": "123"
+ },
+ "f83e7e4e94fb6c63e456c9e9": {
+  "value": "W1"
+ },
+ "f954a751d876ad9b6860eda5": {
+  "value": null
+ },
+ "fb168ee9edbcc48cf4260a07": {
+  "value": null
+ },
+ "fc64a40468083dd3b8bd4c3c": {
+  "value": [
+   {
+    "source": "pmc",
+    "source_id": "10.1/own",
+    "source_rank": 1,
+    "title": "",
+    "abstract": "Before bold tail",
+    "authors": [
+     "Group authors"
+    ],
+    "journal": null,
+    "publication_date": "2023-12-08",
+    "year": "2023",
+    "doi": "10.1/own",
+    "pmid": null,
+    "pmcid": null,
+    "citation_count": 0,
+    "url": null,
+    "publication_types": [
+     "Research Article"
+    ],
+    "mesh_terms": [],
+    "language": null
+   }
+  ]
+ }
+}
