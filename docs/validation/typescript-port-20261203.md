@@ -20,8 +20,9 @@ how, and what is still different.
   address was a placeholder (`med-lit-differential@example.org`). No real settings, keys or
   reviews were read or written.
 
-Not covered here: Windows, macOS, ChatGPT desktop, Claude Desktop, Hermes Desktop, Scopus (no key)
-and deep mode. The CI matrix has not run yet because the branch has not been pushed.
+macOS is covered by its own section below. Not covered: Windows, ChatGPT desktop, Claude Desktop,
+Hermes Desktop, Scopus (no key) and deep mode. The CI matrix has not run yet because the branch has
+not been pushed.
 
 ## Summary
 
@@ -179,6 +180,85 @@ client.
 - Both reached research_next `done`.
 - These recordings are the second and third cassettes above.
 
+## macOS
+
+MacBook Pro, macOS 15.8.3 (arm64), the same commit copied over as a git bundle into `/tmp`. A
+Claude Code session on that Mac ran the checks from a written brief. Every client CLI ran inside a
+`sandbox-exec` profile that allowed writes only to the test's temporary folders. The Mac's own
+med-lit settings and reviews and its Codex, Claude and Hermes folders were not written.
+
+| Check | Result |
+| --- | --- |
+| Typecheck, lint | clean |
+| Tests, Homebrew Node 26.14.0 and the official Node 22.13.0 | 570 pass, 1 skipped (Windows); 1 failure, fixed after the run (below) |
+| `npm pack`, then `npx --package=<tgz>`: `--version`, `--check`, stdio (42 tools) | works; stdout only JSON-RPC |
+| `scripts/install.sh --dev … --yes --no-register` with macOS's `/bin/bash` 3.2 | exit 0; under a write-deny sandbox, nothing written outside the temporary folders |
+| `.mcpb` built and unpacked, `node server/index.mjs` (also with unfilled `${user_config…}` values) | 42 tools; placeholders read as unset |
+| The six differential runs against Python 0.4.0 | the same as Linux: 0 differences in the five replays, the one expected in compat |
+| Codex 0.173, Claude Code 2.1.335 and Hermes 0.22.4 in temporary homes | 0.4.0 uvx entries replaced, plugins installed (0.5.0, enabled), `remove` works; the `--dev` entry passes `hermes mcp test` (42 tools) and starts under `env -i PATH=/usr/bin:/bin` |
+
+The failing test was `test_a_checkout_runs_its_built_server`. macOS's temporary folder
+`/var/folders/…` is a link to `/private/var/folders/…`. The install script reports the checkout
+path as given, while the test expected the resolved path. The test now makes its folder under the
+resolved temporary path. The script did not change.
+
+What a Mac app started from the Dock sees:
+
+- `launchctl getenv PATH` is empty, so such an app gets launchd's default
+  `/usr/bin:/bin:/usr/sbin:/sbin`.
+- Homebrew's node and npx are in `/opt/homebrew/bin`, and the nodejs.org installer's are in
+  `/usr/local/bin`. Neither folder is on that default PATH.
+- The plugins start plain `npx`, as article-review's plugin does. They work only if the app builds
+  a fuller PATH itself, for example from the login shell. Whether ChatGPT and Codex do is an
+  instructor check.
+- The registrations from `connect` and `setup` do not depend on that. They start an absolute node
+  on npm's `npx-cli.js`, and their `PATH` entry puts Node's folder first. Without that entry, the
+  package's `#!/usr/bin/env node` program fails with `env: node: No such file or directory`.
+
+### A review driven by a model
+
+A Claude Code 2.1.335 session (Opus 5.5) on the Mac ran a full-mode review through the built
+server. It loaded only that server (`--mcp-config` with `--strict-mcp-config`), with temporary
+folders and the placeholder contact. The tester played the researcher. The question was the one
+from the October test: how large language models support shared decision making. The settings
+were 2023 onward, English, 15 records per source, at most 20 screened and 3 full texts.
+
+The model went through every stage the server leads:
+
+- It drafted and checked the question.
+- It waited for approval, then searched PubMed, PMC and OpenAlex: 45 records, 37 after
+  duplicates.
+- It proposed criteria and raised a judgment call (LLM-simulated patients for training).
+- It ranked the titles and screened the top 20: 12 included, 2 excluded and 6 put to the
+  researcher.
+- It fetched 2 PMC full texts. The third article had no full text and fell back to its abstract.
+- It extracted from 3 articles and synthesized 6 entities with subagents.
+- It exported the wiki: 69 entity pages and 3 source pages.
+- It saved a 24 KB report on 15 included articles, with an answer, the strength of the evidence
+  and the limits of the run.
+
+Of all the tool calls, one failed: the expected "No project yet; call create_project …" at the
+start, which 0.4.0 gives as well.
+
+One reading problem, not a port difference: after validate_question, the model said the MeSH
+headings were "not confirmed". The saved question kept both ("Decision Making, Shared", "Large
+Language Models") with no removal note, which is how 0.4.0 leaves confirmed headings. Their
+`resolved_mesh` stays empty until the search runs, and the model read the empty list as a failed
+check.
+
+Hermes Desktop's Node on this Mac is `~/.hermes/tools/node-26.7.0-darwin-arm64/bin` (node, and npx
+beside it). The port's search for it finds that folder. It is used only when npx is not on PATH.
+
+Observations, unchanged in the code:
+
+- `--dev` registers `process.execPath`. With Homebrew that is the versioned
+  `/opt/homebrew/Cellar/node/26.14.0/bin/node`, which `brew upgrade node` removes. Ordinary
+  registrations use `/opt/homebrew/bin/node` and `/opt/homebrew/lib/node_modules/npm/bin/npx-cli.js`,
+  which survive upgrades.
+- A registration's PATH is the whole PATH of the shell `connect` ran in, duplicates included.
+- `connect hermes` says "registered with Hermes" when Hermes saved the entry disabled because its
+  connection test failed. 0.4.0 has the same check (it looks for "Saved").
+
 ## Differences from 0.4.0
 
 - **Logging.** FastMCP logged "Processing request of type …" to stderr on every request; the port
@@ -241,6 +321,8 @@ They were ported unchanged so the versions compare call by call. Fixing them is 
 - A malformed run entry breaks the sort in the update log.
 - A mismatched `RunStore.initialize` can replace question and strategy files before it raises.
 - PubMed/PMC dates with a day but no month look like year-month.
+- `connect hermes` and `setup` report "registered with Hermes" when Hermes saved the entry
+  disabled because its connection test failed; `cli_setup` only looks for "Saved".
 - From the 2026-12-03 class test:
   - the PICO default search requires only population and intervention;
   - `fetch_articles` without uids takes the next pending article;
