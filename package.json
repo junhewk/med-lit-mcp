@@ -44,6 +44,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit --noUnusedLocals --noFallthroughCasesInSwitch",
     "test": "node --import tsx --test --test-concurrency=4 \"test/**/*.test.ts\"",
     "build": "node --import tsx scripts/build.mts",
     "prepack": "node --import tsx scripts/build.mts",

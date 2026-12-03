@@ -1,0 +1,73 @@
+name: ci
+
+on:
+  push:
+    branches: [main, ts-port]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        # 22.13.0 is the oldest Node the package supports (node:sqlite without a flag).
+        node: ["22.13.0", "22", "24"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          # v5 would cache through the packageManager field's pnpm, which corepack enables only in the next step.
+          package-manager-cache: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      - name: Pack, then run the packed command from another folder through npx
+        shell: bash
+        run: |
+          npm pack
+          tarball="$PWD/$(ls med-lit-mcp-*.tgz)"
+          cd "$RUNNER_TEMP"
+          npx -y --package="$tarball" med-lit-mcp --version
+          MED_LIT_CONFIG_DIR="$RUNNER_TEMP/pack-config" MED_LIT_STATE_DIR="$RUNNER_TEMP/pack-state" \
+            npx -y --package="$tarball" med-lit-mcp --check
+      - name: Run the install script from this checkout
+        if: runner.os != 'Windows'
+        env:
+          MED_LIT_CONFIG_DIR: ${{ runner.temp }}/med-lit-config
+          MED_LIT_STATE_DIR: ${{ runner.temp }}/med-lit-state
+        run: scripts/install.sh --dev "$GITHUB_WORKSPACE" --email ci@example.org --yes --no-register
+      - name: Run the install script from this checkout (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          MED_LIT_CONFIG_DIR: ${{ runner.temp }}\med-lit-config
+          MED_LIT_STATE_DIR: ${{ runner.temp }}\med-lit-state
+        run: ./scripts/install-windows.ps1 -Dev "$env:GITHUB_WORKSPACE" -Email ci@example.org -Yes -NoRegister
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Build and validate the Claude Desktop extension
+        run: pnpm build:mcpb dist-extension
+      - uses: actions/upload-artifact@v7
+        with:
+          name: claude-extension
+          path: dist-extension/*.mcpb
