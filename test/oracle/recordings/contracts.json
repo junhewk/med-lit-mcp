@@ -1,0 +1,70 @@
+{
+ "09ce6dfb2b15e76200f81ccd": {
+  "value": "Never extract tools used only to run the study: statistics and survey software (SPSS, Stata, R, GraphPad Prism, NVivo, REDCap, Qualtrics). Extract a PLACE or ORGANIZATION only when the article says something about it, not when it is merely where the study was done or who funded it"
+ },
+ "1979c49b9e1067f0256ce298": {
+  "value": {
+   "extract": [
+    "next_wiki_article",
+    "get_article_page",
+    "record_extraction",
+    "find_entities",
+    "guide"
+   ],
+   "duplicates": [
+    "list_duplicate_candidates",
+    "resolve_duplicates",
+    "merge_entities",
+    "find_entities",
+    "guide"
+   ],
+   "synthesize": [
+    "next_synthesis",
+    "record_synthesis",
+    "find_entities",
+    "guide"
+   ]
+  }
+ },
+ "2000ac34b0106f04729014a7": {
+  "value": "- population: who was studied\n- intervention: what was done, given or evaluated (PICO)\n- comparator: what it was compared against (PICO)\n- outcome: what was measured as a result (PICO)\n- concept: the phenomenon examined (PCC)\n- context: the setting the study took place in"
+ },
+ "26ea8480d5ddc6ee20af3b7e": {
+  "value": "- Work only from the page text next_wiki_article returns; no outside knowledge.\n- Submit each page with record_extraction, passing the header's uid, content_sha256 and page. get_article_page(run_id, uid, page) re-reads a page within the article's allowance; find_entities looks up known entities.\n- Extract 5-18 substantive entities per page. Broad concepts (artificial intelligence, large language models) only when the page substantively depicts them. An empty list is valid for a page with nothing substantive.\n- Never extract publication metadata: years, PMID/PMCID/DOI, licenses, copyright, journal or publisher names, dates, or generic words such as article, paper, study, source.\n- Never extract tools used only to run the study: statistics and survey software (SPSS, Stata, R, GraphPad Prism, NVivo, REDCap, Qualtrics). Extract a PLACE or ORGANIZATION only when the article says something about it, not when it is merely where the study was done or who funded it.\n- name: the canonical name. Expand acronyms except well-known ones (FDA, WHO); \"expansion (ACRONYM)\" records both. Reuse a known_entities name, or pass its id as entity_id.\n- mention: a verbatim span from this page naming the entity. description: 1-2 sentences on how this page depicts it.\n- role: the PICO/PCC element the entity plays in the study this article reports, one of the roles below; omit it for background or discussion mentions.\n- Relationships: source and target must be entities in the same call; relationship is an active verb (evaluates, supports, limits, causes); evidence is a verbatim quote from this page; detail says how it shows up.\n- entity_type: exactly one of the types below.\n\nEntity types (entity_type):\n- CONDITION: diseases, disorders, symptoms, diagnoses and other health states (Simple Graph Builder type CONCEPT)\n- INTERVENTION: treatments, drugs, procedures, surgeries, therapies and programs delivered to people (Simple Graph Builder type METHOD)\n- TECHNOLOGY: AI systems and models, software, devices and platforms (Simple Graph Builder type TOOL)\n- METHOD: study designs, research and analytic methods, assessment instruments and scores (Simple Graph Builder type METHOD)\n- GUIDELINE: laws, regulations, clinical guidelines, reporting standards and policies (Simple Graph Builder type DOCUMENT)\n- DATASET: datasets, databases, registries and benchmarks (Simple Graph Builder type TOOL)\n- CONCEPT: ideas, principles, and ethical, social or professional notions (Simple Graph Builder type CONCEPT)\n- PERSON: named individuals such as researchers, clinicians or public figures (Simple Graph Builder type PERSON)\n- ORGANIZATION: hospitals, universities, companies, agencies and professional bodies (Simple Graph Builder type ORGANIZATION)\n- PLACE: countries, regions, and care or education settings as places (Simple Graph Builder type PLACE)\n\nRoles (role):\n- population: who was studied\n- intervention: what was done, given or evaluated (PICO)\n- comparator: what it was compared against (PICO)\n- outcome: what was measured as a result (PICO)\n- concept: the phenomenon examined (PCC)\n- context: the setting the study took place in"
+ },
+ "2a02271dc47b61527ed46a18": {
+  "value": "- CONDITION: diseases, disorders, symptoms, diagnoses and other health states (Simple Graph Builder type CONCEPT)\n- INTERVENTION: treatments, drugs, procedures, surgeries, therapies and programs delivered to people (Simple Graph Builder type METHOD)\n- TECHNOLOGY: AI systems and models, software, devices and platforms (Simple Graph Builder type TOOL)\n- METHOD: study designs, research and analytic methods, assessment instruments and scores (Simple Graph Builder type METHOD)\n- GUIDELINE: laws, regulations, clinical guidelines, reporting standards and policies (Simple Graph Builder type DOCUMENT)\n- DATASET: datasets, databases, registries and benchmarks (Simple Graph Builder type TOOL)\n- CONCEPT: ideas, principles, and ethical, social or professional notions (Simple Graph Builder type CONCEPT)\n- PERSON: named individuals such as researchers, clinicians or public figures (Simple Graph Builder type PERSON)\n- ORGANIZATION: hospitals, universities, companies, agencies and professional bodies (Simple Graph Builder type ORGANIZATION)\n- PLACE: countries, regions, and care or education settings as places (Simple Graph Builder type PLACE)"
+ },
+ "42522f0e244407fbfe057e4b": {
+  "value": "next_synthesis returns mode \"new\" or \"update\".\n\n- new: write only from the context, in a neutral encyclopedic tone, describing how the gathered\n  articles depict the entity rather than a generic definition. Sections, as '## ' headings: Overview,\n  How Gathered Articles Depict It, Recurring Themes, Tensions and Limitations, Relationships. Use the\n  PICO/PCC roles to say how studies used the entity. Send summary, synthesis, key_aspects and\n  related_entities.\n- update: the page exists (current_synthesis). The mentions are only the evidence added since it was\n  written; removed_sources were withdrawn. Do not rewrite the page: change only the sections the new\n  evidence affects, delete statements citing removed sources, and send just those sections as\n  `sections` ({heading: full new text of the section}). Everything else is kept as it is. Send\n  summary or key_aspects only if they change.\n\nCite sources inline as [uid], only uids from the context; link other entities as [[Name]]. Pass the\nsame entity_id and input_digest to record_synthesis."
+ },
+ "727c042d3f0bd871394d50f5": {
+  "value": "An empty list is valid for a page with nothing substantive"
+ },
+ "abf47d8074e561fcb5424688": {
+  "value": "list_duplicate_candidates shows the pending pairs with an example mention of each.\nMerge only names for the same thing at the same level of abstraction: acronym and expansion,\nspelling or plural variants. Keep generic and specific terms distinct (machine learning vs deep\nlearning; decision aid vs patient decision aid). resolve_duplicates takes merge or distinct per pair;\nmerge_entities can also rename or retype an entity."
+ },
+ "d268204959b8d5b8b69e8b53": {
+  "value": "Never extract publication metadata: years, PMID/PMCID/DOI, licenses, copyright, journal or publisher names, dates, or generic words such as article, paper, study, source"
+ },
+ "d4e2b13d79b1c8d7fcc8b508": {
+  "value": "Extract 5-18 substantive entities from this page with record_extraction, each with an entity_type and, when it has one in this study, a role from the extraction contract (guide('extraction')). Each mention and each relationship's evidence must be copied verbatim from the page. Reuse a known entity's name or pass its id as entity_id. Never extract publication metadata: years, PMID/PMCID/DOI, licenses, copyright, journal or publisher names, dates, or generic words such as article, paper, study, source. Never extract tools used only to run the study: statistics and survey software (SPSS, Stata, R, GraphPad Prism, NVivo, REDCap, Qualtrics). Extract a PLACE or ORGANIZATION only when the article says something about it, not when it is merely where the study was done or who funded it. An empty list is valid for a page with nothing substantive."
+ },
+ "f876ceef6050f6e24a6953b0": {
+  "value": [
+   "Work only from the page text next_wiki_article returns; no outside knowledge.",
+   "Submit each page with record_extraction, passing the header's uid, content_sha256 and page. get_article_page(run_id, uid, page) re-reads a page within the article's allowance; find_entities looks up known entities.",
+   "Extract 5-18 substantive entities per page. Broad concepts (artificial intelligence, large language models) only when the page substantively depicts them. An empty list is valid for a page with nothing substantive.",
+   "Never extract publication metadata: years, PMID/PMCID/DOI, licenses, copyright, journal or publisher names, dates, or generic words such as article, paper, study, source.",
+   "Never extract tools used only to run the study: statistics and survey software (SPSS, Stata, R, GraphPad Prism, NVivo, REDCap, Qualtrics). Extract a PLACE or ORGANIZATION only when the article says something about it, not when it is merely where the study was done or who funded it.",
+   "name: the canonical name. Expand acronyms except well-known ones (FDA, WHO); \"expansion (ACRONYM)\" records both. Reuse a known_entities name, or pass its id as entity_id.",
+   "mention: a verbatim span from this page naming the entity. description: 1-2 sentences on how this page depicts it.",
+   "role: the PICO/PCC element the entity plays in the study this article reports, one of the roles below; omit it for background or discussion mentions.",
+   "Relationships: source and target must be entities in the same call; relationship is an active verb (evaluates, supports, limits, causes); evidence is a verbatim quote from this page; detail says how it shows up.",
+   "entity_type: exactly one of the types below."
+  ]
+ },
+ "fc757b04570c7c6fc17c9598": {
+  "value": "Each mention and each relationship's evidence must be copied verbatim from the page"
+ }
+}
