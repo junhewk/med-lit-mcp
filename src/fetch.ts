@@ -6,7 +6,7 @@ import { type Element, XmlError, fromstring } from "./compat/etree.ts";
 import { JSONDecodeError, dumps, isPyFloat, loads } from "./compat/json.ts";
 import { isFile } from "./compat/paths.ts";
 import {
-  PyException, TimeoutError_, TypeError_, ValueError, errorText, isOSError, pyLen, pySlice, pyStrip, pyTypeName, repr, same,
+  OSError_, PyException, TimeoutError_, TypeError_, ValueError, errorText, isOSError, pyLen, pySlice, pyStrip, pyTypeName, repr, same,
   squash, truthy,
 } from "./compat/py.ts";
 import { quote, urlencode } from "./compat/url.ts";
@@ -32,8 +32,7 @@ let lastNcbiCall = 0.0;
 // Python's errors on this path: urllib raises URLError/HTTPError (OSError), json and decoding
 // raise ValueError subclasses.
 
-/** OSError (compat/py.ts has only some of its subclasses). */
-export class OSError_ extends PyException { override readonly pyType: string = "OSError"; }
+export { OSError_ };
 /** urllib.error.URLError: str() is "<urlopen error reason>". */
 export class URLError extends OSError_ {
   override readonly pyType: string = "URLError";
@@ -50,7 +49,7 @@ export class HTTPError extends URLError {
 class AttributeError_ extends PyException { override readonly pyType: string = "AttributeError"; }
 
 /** except OSError: urllib's errors, timeouts, file system and SQLite errors. */
-const isOsError = (e: unknown): boolean => e instanceof OSError_ || e instanceof TimeoutError_ || isOSError(e);
+const isOsError = (e: unknown): boolean => isOSError(e);
 /** except ValueError: json.JSONDecodeError is one in Python. */
 const isValueError = (e: unknown): boolean => e instanceof ValueError || e instanceof JSONDecodeError;
 

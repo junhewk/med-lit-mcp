@@ -63,6 +63,8 @@ export function useCase(options: { project?: boolean } = {}): Case {
     c.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "med-lit-test-")));
     c.cleanups = [];
     for (const key of Object.keys(process.env)) {
+      // MED_LIT_ORACLE_PYTHON is test infrastructure (test/oracle.ts), not a med-lit setting.
+      if (key === "MED_LIT_ORACLE_PYTHON") continue;
       if (key.startsWith("NCBI_") || key.startsWith("MED_LIT_") || key.startsWith("PI_CODING_AGENT_DIR")) delete process.env[key];
     }
     Object.assign(process.env, {

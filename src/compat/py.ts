@@ -23,9 +23,11 @@ export class ValueError extends PyException { override readonly pyType: string =
 export class IndexError extends PyException { override readonly pyType: string = "IndexError"; }
 export class TypeError_ extends PyException { override readonly pyType: string = "TypeError"; }
 export class RuntimeError extends PyException { override readonly pyType: string = "RuntimeError"; }
-export class PermissionError_ extends PyException { override readonly pyType: string = "PermissionError"; }
-export class FileNotFoundError_ extends PyException { override readonly pyType: string = "FileNotFoundError"; }
-export class TimeoutError_ extends PyException { override readonly pyType: string = "TimeoutError"; }
+/** OSError, and below it the subclasses Python raises on these paths. */
+export class OSError_ extends PyException { override readonly pyType: string = "OSError"; }
+export class PermissionError_ extends OSError_ { override readonly pyType: string = "PermissionError"; }
+export class FileNotFoundError_ extends OSError_ { override readonly pyType: string = "FileNotFoundError"; }
+export class TimeoutError_ extends OSError_ { override readonly pyType: string = "TimeoutError"; }
 export class SystemExit extends PyException {
   override readonly pyType: string = "SystemExit";
   constructor(readonly code: number | string = 0) { super(typeof code === "string" ? code : ""); }
@@ -63,7 +65,7 @@ const ERRNO: Record<string, [number, string]> = {
 
 /** Whether an error is Python's OSError family (file system and process errors). */
 export const isOSError = (e: unknown): boolean =>
-  e instanceof PermissionError_ || e instanceof FileNotFoundError_ || (e instanceof Error && typeof (e as NodeJS.ErrnoException).code === "string" && !(e instanceof PyException));
+  e instanceof OSError_ || (e instanceof Error && typeof (e as NodeJS.ErrnoException).code === "string" && !(e instanceof PyException));
 
 // ---------------------------------------------------------------------------------------------
 // repr()

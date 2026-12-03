@@ -29,7 +29,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { JSONDecodeError, PyFloat, cpCompare } from "./compat/json.ts";
 import { exists } from "./compat/paths.ts";
-import { IndexError, KeyError, PyException, PY_WS, ValueError, deepcopy, pySlice, pySplit, pyStrip, repr, same, squash, truthy } from "./compat/py.ts";
+import { IndexError, KeyError, PY_WS, ValueError, deepcopy, pySlice, pyStrip, repr, same, squash, truthy } from "./compat/py.ts";
 import { enabledStages } from "./config.ts";
 import { cutToFit, encodedSize, fill } from "./limits.ts";
 import { containsVerbatim } from "./matching.ts";

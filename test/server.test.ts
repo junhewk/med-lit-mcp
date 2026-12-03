@@ -111,7 +111,7 @@ describe("ServerToolTests", () => {
     const client = connect();
     const listed = await client.listTools();
     assertCompleteAnnotations(listed);
-    const tools = Object.fromEntries(listed.map(tool => [tool.name, tool]));
+    const tools: Record<string, any> = Object.fromEntries(listed.map(tool => [tool.name, tool]));
     assert.equal(Object.keys(tools).length, 42);
     assert.ok(JSON.stringify(tools.validate_question.inputSchema).includes("semantic-scholar"));
     assert.ok(!JSON.stringify(tools.start_search.inputSchema).includes("components"));

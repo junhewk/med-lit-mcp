@@ -15,9 +15,8 @@ import { performance } from "node:perf_hooks";
 import { htmlUnescape } from "./compat/html.ts";
 import { JSONDecodeError, cpCompare, dumps, loads } from "./compat/json.ts";
 import { globChildFiles, isFile } from "./compat/paths.ts";
-import { defaultFor } from "./compat/pydantic.ts";
 import {
-  IndexError, KeyError, PyException, TypeError_, ValueError, errorText, fromisoformat, isOSError, pySlice, pyStrip, repr, squash, todayIso, truthy,
+  IndexError, KeyError, TypeError_, ValueError, errorText, fromisoformat, isOSError, pySlice, pyStrip, repr, squash, todayIso, truthy,
 } from "./compat/py.ts";
 import { urlencode } from "./compat/url.ts";
 import { COMMAND, ncbiApiKey, ncbiEmail, stateDir } from "./config.ts";
@@ -35,9 +34,8 @@ import { casefold, isDict, pyInt, pyStr } from "./medsearch/semantics.ts";
 import { processAlive, stopProcessTree } from "./platforms.ts";
 import { type Project, newRunDir, runDir } from "./projects.ts";
 import { summary } from "./runs.ts";
-import { type SearchSettings, loadSettings, searchDefaults, yearFilters } from "./settings.ts";
+import { loadSettings, searchDefaults, yearFilters } from "./settings.ts";
 import { MANIFEST_VERSION, RUN_FILE, RUN_ID, atomicJson, atomicText, lockedRun, now, readJson, saveRun } from "./store.ts";
-import settingsSchema from "./surface/settings-schema.json" with { type: "json" };
 
 export const SOURCES = ["pubmed", "pmc", "openalex", "semantic-scholar", "scopus", "europepmc"];
 export const NCBI_SOURCES = new Set(["pubmed", "pmc"]);
