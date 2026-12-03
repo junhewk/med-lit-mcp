@@ -1,7 +1,7 @@
 /**
  * Python's html.unescape: numeric character references as Python decodes them (the HTML 5 rules for
  * invalid ones), and every named reference of html.entities.html5 (2,231 names, with the legacy
- * names that need no semicolon). html5-entities.json is that dict, written by Python 3.11:
+ * names that need no semicolon). html5-entities.json is that dict, written by Python 3.12 (unchanged since 3.3):
  *   python -c "import json, html.entities as e; json.dump(e.html5, open('html5-entities.json', 'w'),
  *     ensure_ascii=False, separators=(',', ':'), sort_keys=True)"
  */

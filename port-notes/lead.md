@@ -40,3 +40,12 @@
   check (compatibility.runtimes.node is ">=22.13.0").
 - connect/remove (test/connect.test.ts, 6 tests): Codex config.toml with a 0.4.0 uvx entry is
   replaced and the rest kept byte for byte; remove leaves the file as before connect; pi likewise.
+- Differential review, Python 0.4.0 vs the port from source (2026-12-03 14:52, cassette of the live
+  recording): 71 calls each (initialize, tools/list, prompts/list, 12 guides, settings, project,
+  question, search of PubMed/PMC/OpenAlex/Semantic Scholar, criteria, triage, 3 screening batches,
+  fetch (2 PMC full texts, 1 abstract only), 3 extractions, 2 syntheses, export, 3 report portions,
+  record_report, status and lists) and 44 files (project and state JSON, search artifacts, source
+  texts, wiki pages, sgb-export.json, report markdown, every SQLite table): 0 differences, 0
+  cassette misses. The PDF path was not exercised by this review (see agent-b's PDF comparison).
+- casefold: agent-b's compat/casefold.ts and dsh's table in matching.ts agree on all 1,112,064 code
+  points; matching.ts now uses the shared one.
