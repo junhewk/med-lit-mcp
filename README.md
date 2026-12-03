@@ -2,10 +2,10 @@
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/junhewk/med-lit-mcp)](https://m8ven.ai/mcp/junhewk/med-lit-mcp?s=readme)
 [![med-lit-mcp MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/junhewk/med-lit-mcp/badges/score.svg)](https://glama.ai/mcp/servers/junhewk/med-lit-mcp)
-[![PyPI](https://img.shields.io/pypi/v/med-lit-mcp)](https://pypi.org/project/med-lit-mcp/)
-[![Python](https://img.shields.io/badge/python-%3E%3D3.11-blue?logo=python)](https://pypi.org/project/med-lit-mcp/)
+[![npm](https://img.shields.io/npm/v/med-lit-mcp)](https://www.npmjs.com/package/med-lit-mcp)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.13-blue?logo=nodedotjs)](https://nodejs.org/)
 [![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)](https://github.com/junhewk/med-lit-mcp/blob/main/LICENSE)
-[![Publish](https://github.com/junhewk/med-lit-mcp/actions/workflows/publish.yml/badge.svg)](https://github.com/junhewk/med-lit-mcp/actions/workflows/publish.yml)
+[![CI](https://github.com/junhewk/med-lit-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/junhewk/med-lit-mcp/actions/workflows/ci.yml)
 
 med-lit-mcp is an MCP server for medical literature reviews. It takes a review through four deliberate stages, **search → screening → fetch → wiki**, and ends with an evidence-linked wiki you can open in Obsidian.
 
@@ -13,23 +13,23 @@ Your MCP client's model does the reading and writing (screening decisions, entit
 
 - **Clients:** Hermes (terminal and Desktop), Claude Code, Claude Desktop, Codex, pi and ChatGPT desktop Work/Codex.
 - **Platforms:** Linux, macOS and Windows.
-- **Requirements:** a contact email (`NCBI_EMAIL`). No embedding endpoint, model API key or build step.
+- **Requirements:** [Node.js](https://nodejs.org/) 22.13 or later and a contact email (`NCBI_EMAIL`). No embedding endpoint, model API key or build step.
 - **Bots:** configure a scheduled literature bot from Hermes, Claude Code or Codex chat; Hermes runs the schedule, screens new articles and adds them to the wiki.
 
 ## Install
 
-The CLI routes need [uv](https://docs.astral.sh/uv/getting-started/installation/). Enter your email and database keys in the form or your own terminal, never in chat.
+Install [Node.js](https://nodejs.org/) 22.13 or later (the LTS from nodejs.org) if you don't have it, and reopen your agent. Enter your email and database keys in the form or your own terminal, never in chat.
 
 | Client | How |
 | --- | --- |
-| Hermes | Run `uvx med-lit-mcp setup --client hermes`, then `/reload-mcp` in Hermes and say **“Set up med-lit.”** Enter email and keys in the private local browser form. Needs [uv](https://docs.astral.sh/uv/getting-started/installation/). |
-| Claude Code | Run `uvx med-lit-mcp setup --client claude-code`, start a new Claude Code session, then say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
-| Codex | Run `uvx med-lit-mcp setup --client codex`, start a new Codex session, then say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
-| pi | Run `uvx med-lit-mcp setup --client pi`, or the [install script](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md). Needs uv. See [med-lit in pi](https://github.com/junhewk/med-lit-mcp/blob/main/docs/pi.md). |
-| ChatGPT desktop Work/Codex (macOS, Windows) | Run the [install script](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#chatgpt-desktop-install-script-and-browser-form) with `--chatgpt` (Windows: `-ChatGPT`), then fill in the browser form |
+| ChatGPT desktop Work/Codex | Add the plugin marketplace `junhewk/med-lit-mcp` and install **med-lit**, start a new chat, then say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
+| Codex | `codex plugin marketplace add junhewk/med-lit-mcp`, then `codex plugin add med-lit@med-lit`. Start a new session and say **“Set up med-lit.”** |
+| Claude Code | `/plugin marketplace add junhewk/med-lit-mcp`, then `/plugin install med-lit@med-lit`. Start a new session and say **“Set up med-lit.”** |
+| Hermes | Run `npx -y med-lit-mcp connect hermes`, then `/reload-mcp` in Hermes and say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
+| pi | Run `npx -y med-lit-mcp setup --client pi`, or the [install script](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md). See [med-lit in pi](https://github.com/junhewk/med-lit-mcp/blob/main/docs/pi.md). |
 | Claude Desktop | Install `med-lit-<version>.mcpb` from the [latest release](https://github.com/junhewk/med-lit-mcp/releases/latest) under **Settings → Extensions**, then switch it on |
 
-The same script installs and updates; use `--client hermes`, `--client claude-code` or `--client codex` (Windows: `-Client`) to connect before configuring privately from chat. Credentials are stored in private local files and are not returned to the chat model. On the same computer and user account, these agents share med-lit's saved settings unless you choose separate configuration directories. See [Setup](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md) for every client, manual registration and updating.
+Codex and Claude Code can also be connected from a terminal with `npx -y med-lit-mcp connect codex` or `connect claude-code`. Credentials are stored in private local files and are not returned to the chat model. On the same computer and user account, these agents share med-lit's saved settings unless you choose separate configuration directories. Coming from 0.4.0 (`uvx med-lit-mcp`)? Your settings, reviews and bots carry over; see [Upgrading from 0.4.0](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#upgrading-from-040-and-earlier). See [Setup](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md) for every client, manual registration and updating.
 
 ## Use
 
@@ -52,6 +52,12 @@ There are three modes:
 The report is written for a reader who did not see the review: a short answer first, then the evidence by theme, how much to trust it, and how the review was done, with numbered references. Each cited study and quoted finding is checked against the stored articles, and the description of the search and screening comes from the review's own record. See [Running a review](https://github.com/junhewk/med-lit-mcp/blob/main/docs/workflow.md#research-modes).
 
 You can also run each stage yourself ("Screen it. Include … exclude …", "Fetch the included articles and build the wiki"). Each review is a self-contained project folder. Open it in Obsidian with *Open folder as vault*.
+
+## What's new in 0.5.0
+
+- **Install with Node.js instead of uv.** med-lit is now an npm package written in TypeScript. Codex, ChatGPT desktop and Claude Code install it as a plugin from the `junhewk/med-lit-mcp` marketplace; Hermes and pi connect with one command, `npx -y med-lit-mcp connect hermes` (or `pi`). The only prerequisite is Node.js 22.13 or later from nodejs.org. The Claude Desktop extension carries the server itself.
+- **Everything else is the same.** The tools, their arguments and results, the prompts, the guides, the review stages and the files on disk are those of 0.4.0. Reviews, settings, keys and bots made with 0.4.0 open as they are. The port was checked against 0.4.0 call by call, on recorded database responses.
+- **`connect` and `remove`.** `npx -y med-lit-mcp connect <agent>` registers med-lit with Hermes, Claude Code, Codex or pi, replacing an earlier registration such as 0.4.0's `uvx med-lit-mcp`; `remove <agent>` takes it out. See [Upgrading from 0.4.0](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#upgrading-from-040-and-earlier).
 
 ## What's new in 0.4.0
 

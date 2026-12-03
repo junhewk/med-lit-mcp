@@ -13,7 +13,7 @@ and limits with `create_bot`. After you approve the proposal, it creates the bot
 Hermes routine. Creating a routine does not run a review immediately. You can also use the terminal:
 
 ```bash
-uvx med-lit-mcp setup bot
+npx -y med-lit-mcp setup bot
 ```
 
 Setup lists the searches that have screening criteria and asks which one to keep running, a name, daily or weekly and at what time, and the per-run limits. It then:
@@ -49,7 +49,7 @@ updating both the saved review state and the Hermes routine. It also versions qu
 changes. A bot that is currently running must finish before its review configuration can change.
 Archiving keeps the review folder, wiki and history.
 
-The terminal alternative, `uvx med-lit-mcp setup bot --edit "SDM watch"`, opens a menu:
+The terminal alternative, `npx -y med-lit-mcp setup bot --edit "SDM watch"`, opens a menu:
 
 | Change | What happens |
 |---|---|

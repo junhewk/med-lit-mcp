@@ -6,7 +6,7 @@ and med-lit never changes them. med-lit adds two things.
 ## 1. The server: `setup --client pi`
 
 ```bash
-uvx med-lit-mcp setup --client pi
+npx -y med-lit-mcp setup --client pi
 ```
 
 Setup writes one entry, `med-lit`, into pi's `mcp.json` in its agent folder (`$PI_CODING_AGENT_DIR`,
@@ -21,10 +21,10 @@ default `~/.pi/agent`) and leaves every other server and setting in the file as 
 ## 2. The package (optional): research policy and fresh workers
 
 ```bash
-pi install git:github.com/junhewk/med-lit-mcp@v0.4.0   # the tag matching your med-lit-mcp version
+pi install git:github.com/junhewk/med-lit-mcp@v0.5.0   # the tag matching your med-lit-mcp version
 ```
 
-The package is one extension. It is not part of the Python package.
+The package is one extension, installed separately from the server.
 
 - **Research policy, in study folders only.** In a folder that holds a med-lit project
   (`.med-lit/project.json`), it adds a short research policy to the system prompt as its own

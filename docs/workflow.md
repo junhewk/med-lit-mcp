@@ -171,7 +171,7 @@ Tool descriptions are kept to a line each, and the detailed rules for each stage
 ## Viewer (optional)
 
 ```bash
-uvx --from med-lit-mcp med-lit-viewer --port 3000
+npx -y med-lit-mcp viewer --port 3000
 ```
 
 The viewer lists the runs of every known project, with screening reasons and evidence, fetched text and each project's wiki pages, and lets researchers record manual screening decisions. It binds to `127.0.0.1`. For remote access, put it behind an authenticated reverse proxy or a private network such as Tailscale.

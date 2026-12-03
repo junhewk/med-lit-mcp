@@ -30,13 +30,14 @@ edit("plugins/med-lit/.codex-plugin/mcp.json", data => {
 });
 fs.writeFileSync(path.join(repo, "src", "version.ts"), `export const VERSION = "${version}";\n`);
 console.log(`src/version.ts: ${version}`);
-const pinned = /med-lit-mcp@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/g;
+// npm pins (med-lit-mcp@0.5.0) and the pi package's git tag (github.com/junhewk/med-lit-mcp@v0.5.0).
+const pinned = /med-lit-mcp@(v?)\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/g;
 for (const file of ["README.md", "docs/setup.md", "docs/installation.md", "docs/bots.md", "docs/pi.md", "scripts/install.sh", "scripts/install-windows.ps1"]) {
   const full = path.join(repo, file);
   if (!fs.existsSync(full)) continue;
   const text = fs.readFileSync(full, "utf8");
   if (pinned.test(text)) {
-    fs.writeFileSync(full, text.replace(pinned, `med-lit-mcp@${version}`));
+    fs.writeFileSync(full, text.replace(pinned, (_, v) => `med-lit-mcp@${v}${version}`));
     console.log(`${file}: ${version}`);
   }
   pinned.lastIndex = 0;

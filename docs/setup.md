@@ -1,29 +1,48 @@
 # Setup
 
-med-lit-mcp is on [PyPI](https://pypi.org/project/med-lit-mcp/) and runs through [`uv`](https://docs.astral.sh/uv/) ([install uv](https://docs.astral.sh/uv/getting-started/installation/) first if you don't have it). Claude Desktop users can skip the terminal entirely.
+med-lit-mcp is on [npm](https://www.npmjs.com/package/med-lit-mcp) and runs on [Node.js](https://nodejs.org/) 22.13 or later. If you don't have Node.js, install the LTS from [nodejs.org](https://nodejs.org/) first, then reopen your agent. Claude Desktop users can skip the terminal entirely.
 
 | Client | Installation | Email, folder and keys |
 | --- | --- | --- |
-| Hermes (terminal or Desktop) | `uvx med-lit-mcp setup --client hermes` | Say “Set up med-lit” in Hermes; private local browser form |
-| Claude Code | `uvx med-lit-mcp setup --client claude-code` | Say “Set up med-lit” in a new Claude Code session; private local browser form |
-| Codex | `uvx med-lit-mcp setup --client codex` | Say “Set up med-lit” in a new Codex session; private local browser form |
-| pi | [Install script or CLI `setup`](#hermes-claude-code-codex-and-pi-install-script) | Terminal prompts |
-| ChatGPT desktop Work/Codex (macOS, Windows) | [Install script with `--chatgpt`](#chatgpt-desktop-install-script-and-browser-form) | Local browser form |
+| ChatGPT desktop Work/Codex | Plugin: add the marketplace `junhewk/med-lit-mcp`, install **med-lit** ([below](#codex-and-chatgpt-desktop-the-plugin)) | Say “Set up med-lit”; private local browser form |
+| Codex | Plugin: `codex plugin marketplace add junhewk/med-lit-mcp`, then `codex plugin add med-lit@med-lit` | Say “Set up med-lit” in a new Codex session; private local browser form |
+| Claude Code | Plugin: `/plugin marketplace add junhewk/med-lit-mcp`, then `/plugin install med-lit@med-lit` | Say “Set up med-lit” in a new Claude Code session; private local browser form |
+| Hermes (terminal or Desktop) | `npx -y med-lit-mcp connect hermes` | Say “Set up med-lit” in Hermes; private local browser form |
+| pi | `npx -y med-lit-mcp setup --client pi`, or the [install script](#hermes-claude-code-codex-and-pi-install-script) | Terminal prompts |
 | Claude Desktop | [`.mcpb` extension](#claude-desktop-no-command-line) | Claude's settings form |
 
-For a development checkout, run `uv run med-lit-mcp setup --dev . --client <name>` from the repository. See [Development](development.md).
+Instead of a plugin, Codex and Claude Code can also be connected from a terminal: `npx -y med-lit-mcp connect codex` or `npx -y med-lit-mcp connect claude-code`. Use one or the other, not both (see [Upgrading from 0.4.0](#upgrading-from-040-and-earlier)).
+
+For a development checkout, build it (`pnpm install && pnpm build`), then run `node server/med-lit-mcp.mjs connect <agent> --dev .` from the repository. See [Development](development.md).
+
+## Codex and ChatGPT desktop: the plugin
+
+1. Install Node.js 22.13 or later (the [nodejs.org](https://nodejs.org/) LTS), then quit and reopen ChatGPT or Codex so it finds Node.
+2. Add the plugin marketplace `junhewk/med-lit-mcp` and install **med-lit**. In the Codex CLI:
+
+   ```bash
+   codex plugin marketplace add junhewk/med-lit-mcp
+   codex plugin add med-lit@med-lit
+   ```
+
+3. Start a new conversation and say:
+
+   > Set up med-lit.
+
+   A short-lived local browser form opens. Enter your contact email, reviews folder and optional database keys there and select **Save settings**, then return to the conversation and say you have finished.
+4. Ask: **“Start a med-lit review. Help me define the question, then wait for my approval before searching.”**
+
+The plugin starts the server with `npx -y med-lit-mcp@<version> mcp`. The first start downloads med-lit from npm, which can take a minute; later starts use npm's cache. The plugin allows 180 seconds for the server to start and 600 seconds for a tool call. Local computer access is needed: hosted Chat and mobile do not run the local server.
 
 ## Hermes, Claude Code and Codex: connect first, configure privately
 
 ```bash
-uvx med-lit-mcp setup --client hermes
-uvx med-lit-mcp setup --client claude-code
-uvx med-lit-mcp setup --client codex
+npx -y med-lit-mcp connect hermes
+npx -y med-lit-mcp connect claude-code
+npx -y med-lit-mcp connect codex
 ```
 
-Run the command for your agent. It registers the MCP server without asking for an email or keys.
-The install scripts support the same `--client` choices (Windows: `-Client`). Start a new conversation
-in your agent; Hermes also supports `/reload-mcp` in an existing session. Then say:
+Run the command for your agent (or install the plugin, above). It registers the MCP server without asking for an email or keys, replacing an earlier med-lit registration. `setup --client hermes`, `setup --client claude-code` and `setup --client codex` do the same, but ask before replacing one; the install scripts support the same `--client` choices (Windows: `-Client`). Start a new conversation in your agent; Hermes also supports `/reload-mcp` in an existing session. Then say:
 
 > Set up med-lit.
 
@@ -38,17 +57,19 @@ The form opens on the machine running the MCP server. With SSH or a headless ser
 terminal on that machine instead:
 
 ```bash
-uvx med-lit-mcp setup --terminal --no-register
+npx -y med-lit-mcp setup --terminal --no-register
 ```
 
 For a browser form launched directly from your terminal, use `setup --ui --client hermes`,
 `setup --ui --client claude-code` or `setup --ui --client codex`. Registration happens before the form opens.
 `--terminal` retains the earlier terminal prompts, and explicit `--email`/`--projects-dir` arguments
 retain scripted setup. Keep private values out of agent-run command arguments and chat messages.
-The one-time connection, uv prerequisite and local server remain necessary. Each agent needs its own
+The one-time connection, Node.js prerequisite and local server remain necessary. Each agent needs its own
 MCP registration. On the same machine and user account they share med-lit's saved email and keys,
 unless `MED_LIT_CONFIG_DIR` points to different directories. Client configuration contains only
 launch metadata and routing settings, never your email or database credentials.
+
+`npx -y med-lit-mcp remove <agent>` takes the registration out again (`hermes`, `claude-code`, `codex` or `pi`). It keeps your saved settings, keys, reviews and bots.
 
 Review defaults and scheduled bot settings can then be changed in conversation: “Use 35 records per
 source for new reviews” or “Keep this review updated every Monday at 9 AM.” Scheduled bots still
@@ -63,40 +84,44 @@ bash install.sh                                              # macOS, Linux
 powershell -ExecutionPolicy Bypass -File .\install-windows.ps1   # Windows
 ```
 
-The same command installs and updates. The script needs uv: if uv is missing, it prints the command that installs it. It then runs the newest release's `med-lit-mcp setup` and checks the saved configuration. Options: `--client NAME` (repeatable: `hermes`, `claude-code`, `codex`, `pi`; default: every one found), `--email`, `--projects-dir`, `--yes`, `--no-register`, `--terminal` (PowerShell: `-Client`, `-Email`, `-ProjectsDir`, `-Yes`, `-NoRegister`, `-Terminal`). The scripts only run `setup`, which you can also run yourself:
+The same command installs and updates. The script needs Node.js 22.13 or later with npx: if it is missing, the script says where to get it. It then runs the release it names (`npx -y med-lit-mcp@0.5.0 setup`) and checks the saved configuration. Options: `--client NAME` (repeatable: `hermes`, `claude-code`, `codex`, `pi`; default: every one found), `--email`, `--projects-dir`, `--yes`, `--no-register`, `--terminal` (PowerShell: `-Client`, `-Email`, `-ProjectsDir`, `-Yes`, `-NoRegister`, `-Terminal`). The scripts only run `setup`, which you can also run yourself:
 
 ```bash
-uvx med-lit-mcp setup
+npx -y med-lit-mcp setup
 ```
 
 Terminal setup asks for your contact email (needed for PubMed and Unpaywall), a folder for your reviews (default `~/med-lit`), optionally API keys, and optionally your default [review settings](configuration.md#review-settings), including how many articles a Hermes bot screens per run. Each key is typed with hidden input, tested against its provider right away, and saved in `~/.config/med-lit-mcp/keys.json` with restricted file permissions. Keys never go into the chat or into the clients' configuration files. An explicit `--client hermes`, `--client claude-code` or `--client codex` uses the connect-first flow above; `--terminal` opts into terminal prompts.
 
-Setup then registers med-lit with every Hermes, Claude Code, Codex and pi CLI it finds on the machine. For pi it writes only the `med-lit` entry of pi's `mcp.json`; the optional pi package is installed with `pi install` ([med-lit in pi](pi.md)). Hermes Desktop uses the same Hermes configuration, so this registers it too, even when the Desktop's `hermes` command is not on your `PATH`; start a new chat (or `/reload-mcp`) to load the tools. Hermes Desktop ships its own uv, so without uv of your own you can run `~/.hermes/bin/uvx med-lit-mcp setup`. Either way med-lit runs in its own uv environment, separate from Hermes's Python.
+Setup then registers med-lit with every Hermes, Claude Code, Codex and pi CLI it finds on the machine. For pi it writes only the `med-lit` entry of pi's `mcp.json`; the optional pi package is installed with `pi install` ([med-lit in pi](pi.md)). Hermes Desktop uses the same Hermes configuration, so this registers it too, even when the Desktop's `hermes` command is not on your `PATH`; start a new chat (or `/reload-mcp`) to load the tools. Hermes Desktop ships its own Node.js under `~/.hermes/tools`: without Node.js of your own, run the command with that folder's `npx`, and med-lit registers the same Node.js for Hermes to start it with.
 
 Manage keys later without rerunning setup:
 
 ```bash
-uvx med-lit-mcp keys              # which keys are set, and from where
-uvx med-lit-mcp keys set scopus   # add or replace one (ncbi, openalex, semantic-scholar, scopus, scopus-insttoken)
-uvx med-lit-mcp keys test         # check every key against its provider
-uvx med-lit-mcp keys remove openalex
+npx -y med-lit-mcp keys              # which keys are set, and from where
+npx -y med-lit-mcp keys set scopus   # add or replace one (ncbi, openalex, semantic-scholar, scopus, scopus-insttoken)
+npx -y med-lit-mcp keys test         # check every key against its provider
+npx -y med-lit-mcp keys remove openalex
 ```
 
-For unattended use: `uvx med-lit-mcp setup --email you@example.org --yes` accepts the defaults, skips the key questions and registers with every client found; `--client hermes`, `--client claude-code`, `--client codex` or `--client pi` limits it to one. `--yes` also accepts replacing an existing registration.
+For unattended use: `npx -y med-lit-mcp setup --email you@example.org --yes` accepts the defaults, skips the key questions and registers with every client found; `--client hermes`, `--client claude-code`, `--client codex` or `--client pi` limits it to one. `--yes` also accepts replacing an existing registration.
+
+### How clients start med-lit
+
+Registration writes `npx -y med-lit-mcp@<version> mcp` with absolute paths: the Node.js executable and npm's npx script beside it, and Node's folder at the front of the server's `PATH`. Desktop apps started from the Dock or the Start menu often have a short `PATH` without Node's folder, and npm's launchers need `node` on it. The plugins write plain `npx` instead, since a plugin cannot know where Node.js is installed.
 
 ### Codex
 
 ```bash
-uvx med-lit-mcp setup --client codex
+npx -y med-lit-mcp connect codex
 ```
 
-Setup writes only the `med-lit` entry in `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`), preserving other settings and comments. It uses an absolute launcher path, a 180-second startup timeout and a 600-second tool timeout. An identical connection is kept; a different connection requires a replacement choice. Restart the client or start a new session, then use `/mcp` to check the connection. The ChatGPT desktop app and Codex CLI share this native configuration on the same host. [Official MCP documentation](https://learn.chatgpt.com/docs/extend/mcp)
+This writes only the `med-lit` entry in `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`), preserving other settings and comments, with a 180-second startup timeout and a 600-second tool timeout. Restart the client or start a new session, then use `/mcp` to check the connection. The ChatGPT desktop app and Codex CLI share this native configuration on the same host. An entry here takes the place of the plugin's server of the same name. [Official MCP documentation](https://learn.chatgpt.com/docs/extend/mcp)
 
 ## ChatGPT desktop: install script and browser form
 
-This flow targets **desktop Work/Codex with local computer access** on macOS and Windows. Hosted Chat and mobile do not run the local server.
+The plugin (above) is the simpler route. Without it, the install script registers the same native connection Codex uses and opens the settings form. This flow targets **desktop Work/Codex with local computer access** on macOS and Windows.
 
-1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if you do not have it.
+1. Install Node.js 22.13 or later from [nodejs.org](https://nodejs.org/) if you do not have it.
 2. Download the install script for your system (see above) and run it with the ChatGPT option:
 
    ```bash
@@ -114,7 +139,7 @@ Run the script again to change settings, repair the connection or update med-lit
 - Keys stay in private local files and are entered in the form, never in a conversation.
 - The form expires after 15 minutes of inactivity. Cancelling before Save changes no settings.
 
-The form registers the same native MCP connection Codex uses. It needs neither a setup plugin nor the standalone Codex CLI. See [Installation and release](installation.md).
+The form needs neither a setup plugin nor the standalone Codex CLI. See [Installation and release](installation.md).
 
 ## Claude Desktop (no command line)
 
@@ -124,40 +149,54 @@ The form registers the same native MCP connection Codex uses. It needs neither a
 4. **Switch the extension on.** Its switch shows "Disabled" until you turn it on.
 5. In a chat, ask Claude to start a new review.
 
-Claude Desktop installs Python and the server's dependencies itself. To change a setting or add a key later, open the extension in **Settings → Extensions**.
+The extension carries the server itself and runs it with the Node.js built into Claude Desktop. To change a setting or add a key later, open the extension in **Settings → Extensions**.
 
 ## Registering by hand
 
 ### Hermes, Claude Code or Codex
 
-`setup` runs these for you. To register by hand, first save your settings without registering (`uvx med-lit-mcp setup --no-register`), then:
+`connect` and `setup` run these for you. To register by hand, first save your settings without registering (`npx -y med-lit-mcp setup --no-register`), then:
 
 ```bash
-hermes mcp add med-lit --command uvx --connect-timeout 180 --args med-lit-mcp
-claude mcp add med-lit --scope user -- uvx med-lit-mcp
-codex mcp add med-lit -- uvx med-lit-mcp
+hermes mcp add med-lit --command npx --connect-timeout 180 --args -y med-lit-mcp@0.5.0 mcp
+claude mcp add med-lit --scope user -- npx -y med-lit-mcp@0.5.0 mcp
+codex mcp add med-lit -- npx -y med-lit-mcp@0.5.0 mcp
 ```
 
-For manual Codex registration, use the absolute path to `uvx` if the desktop app has a minimal `PATH`, and set `startup_timeout_sec = 180` and `tool_timeout_sec = 600` in `[mcp_servers.med-lit]`. Native `setup --client codex` does this for you.
+For manual Codex registration, use the absolute path to `npx` if the desktop app has a minimal `PATH` (and add Node's folder to the server's `PATH`), and set `startup_timeout_sec = 180` and `tool_timeout_sec = 600` in `[mcp_servers.med-lit]`. `connect codex` does this for you.
 
 In Hermes, `--env` must come before `--args`, because `--args` takes everything after it. Hermes passes an MCP server only basics such as `PATH` and `HOME` plus the variables given with `--env`; med-lit reads its settings and keys from `~/.config/med-lit-mcp/`, so none need to be passed.
 
 ### Claude Desktop
 
-Instead of the extension, you can add the server to `claude_desktop_config.json`: `~/Library/Application Support/Claude/` on macOS, `~/.config/Claude/` on Linux. Desktop starts servers with a minimal `PATH`, so use the absolute path printed by `which uvx`.
+Instead of the extension, you can add the server to `claude_desktop_config.json`: `~/Library/Application Support/Claude/` on macOS, `~/.config/Claude/` on Linux. Desktop starts servers with a minimal `PATH`, so use the absolute path printed by `which npx` and put Node's folder on the server's `PATH`.
 
 ```json
 {
   "mcpServers": {
     "med-lit": {
-      "command": "/Users/you/.local/bin/uvx",
-      "args": ["med-lit-mcp"],
-      "env": {"NCBI_EMAIL": "you@example.org"}
+      "command": "/usr/local/bin/npx",
+      "args": ["-y", "med-lit-mcp@0.5.0", "mcp"],
+      "env": {"PATH": "/usr/local/bin:/usr/bin:/bin", "NCBI_EMAIL": "you@example.org"}
     }
   }
 }
 ```
 
+## Upgrading from 0.4.0 and earlier
+
+Until 0.4.0 med-lit was a Python package that clients started with `uvx med-lit-mcp`. From 0.5.0 it is an npm package. Your saved email, keys, reviews folder, projects and bots are in the same files and are read as they are: nothing needs to be exported or migrated. What changes is how each client starts the server.
+
+| Client | Do this once |
+| --- | --- |
+| Codex, ChatGPT desktop | Install the plugin (above), then `npx -y med-lit-mcp remove codex`: an existing `med-lit` entry in Codex's `config.toml` (written by 0.4.0's setup or its ChatGPT form) would otherwise take the plugin's place. Or keep a native entry: `npx -y med-lit-mcp connect codex`, or the install script with `--chatgpt`, which asks before replacing the old registration. |
+| Claude Code | `npx -y med-lit-mcp connect claude-code` replaces the old registration. To use the plugin instead, run `npx -y med-lit-mcp remove claude-code` before installing it, so the tools are not listed twice. |
+| Hermes | `npx -y med-lit-mcp connect hermes`, then `/reload-mcp`. Open each bot once with `npx -y med-lit-mcp setup bot --edit "<name>"` and choose done: this gives its scheduled job the new launch command and instructions. |
+| pi | `npx -y med-lit-mcp connect pi`. |
+| Claude Desktop | Install the new `.mcpb`; it replaces the old extension. |
+
+Do not run 0.4.0 and 0.5.0 on the same reviews at the same time: their review locks do not see each other. Once every client is connected again, uv is no longer needed for med-lit.
+
 ## Updating
 
-Run the install script again, then restart the client (in Hermes, `/reload-mcp`; in pi, a new session or `/reload`). The script runs the newest release, so the `uvx med-lit-mcp` that clients start is that release from then on. Without the script, `uvx med-lit-mcp@latest --check` does the same. The ChatGPT form registers its own release; after an update it asks before replacing that registration. Saved settings and reviews are kept. Bots use the same cached version from their next run. After an update, open each bot once with `uvx med-lit-mcp setup bot --edit "<name>"` (then choose done): this refreshes its scheduled job's instructions to the new version.
+Plugins pin a release: update the plugin from its marketplace (`codex plugin marketplace upgrade`, or `/plugin marketplace update` in Claude Code) and start a new session. For a client connected from the terminal, connect it again with the newest release, `npx -y med-lit-mcp@latest connect <agent>`, or run the install script again; then restart the client (in Hermes, `/reload-mcp`; in pi, a new session or `/reload`). The ChatGPT form registers its own release; after an update it asks before replacing that registration. Saved settings and reviews are kept. After an update, open each bot once with `npx -y med-lit-mcp setup bot --edit "<name>"` (then choose done): this refreshes its scheduled job's launch command and instructions to the new version.
