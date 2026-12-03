@@ -1,0 +1,1083 @@
+{
+ "desired": {
+  "command": "/opt/node/bin/node",
+  "args": [
+   "/opt/node/lib/node_modules/npm/bin/npx-cli.js",
+   "-y",
+   "med-lit-mcp@0.5.0",
+   "mcp"
+  ],
+  "startup_timeout_sec": 180,
+  "tool_timeout_sec": 600,
+  "env": {
+   "MED_LIT_CLIENT": "codex",
+   "MED_LIT_LAUNCH_COMMAND": "[\"/opt/node/bin/node\", \"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]",
+   "MED_LIT_CONFIG_DIR": "C:\\Users\\\"q\"\\é한\tx\u0001",
+   "PATH": "/opt/node/bin:/usr/bin"
+  }
+ },
+ "cases": [
+  {
+   "name": "empty",
+   "input": "",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "empty",
+   "input": "",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "empty",
+   "input": "",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "other",
+   "input": "# Keep this comment\nmodel = \"example\"\n\n[mcp_servers.other]\ncommand = \"other\" # Keep this too\n",
+   "replace": false,
+   "text": "# Keep this comment\nmodel = \"example\"\n\n[mcp_servers.other]\ncommand = \"other\" # Keep this too\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "other",
+   "input": "# Keep this comment\nmodel = \"example\"\n\n[mcp_servers.other]\ncommand = \"other\" # Keep this too\n",
+   "replace": true,
+   "text": "# Keep this comment\nmodel = \"example\"\n\n[mcp_servers.other]\ncommand = \"other\" # Keep this too\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "other",
+   "input": "# Keep this comment\nmodel = \"example\"\n\n[mcp_servers.other]\ncommand = \"other\" # Keep this too\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "no_newline",
+   "input": "model = \"x\"",
+   "replace": false,
+   "text": "model = \"x\"\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "no_newline",
+   "input": "model = \"x\"",
+   "replace": true,
+   "text": "model = \"x\"\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "no_newline",
+   "input": "model = \"x\"",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "explicit",
+   "input": "[mcp_servers]\n\n[mcp_servers.other]\ncommand = \"o\"\n\n[profiles.x]\nmodel = \"y\"\n",
+   "replace": false,
+   "text": "[mcp_servers]\n\n[mcp_servers.other]\ncommand = \"o\"\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[profiles.x]\nmodel = \"y\"\n"
+  },
+  {
+   "name": "explicit",
+   "input": "[mcp_servers]\n\n[mcp_servers.other]\ncommand = \"o\"\n\n[profiles.x]\nmodel = \"y\"\n",
+   "replace": true,
+   "text": "[mcp_servers]\n\n[mcp_servers.other]\ncommand = \"o\"\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[profiles.x]\nmodel = \"y\"\n"
+  },
+  {
+   "name": "explicit",
+   "input": "[mcp_servers]\n\n[mcp_servers.other]\ncommand = \"o\"\n\n[profiles.x]\nmodel = \"y\"\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "explicit_empty_eof",
+   "input": "a = 1\n[mcp_servers]\n",
+   "replace": false,
+   "text": "a = 1\n[mcp_servers]\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "explicit_empty_eof",
+   "input": "a = 1\n[mcp_servers]\n",
+   "replace": true,
+   "text": "a = 1\n[mcp_servers]\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "explicit_empty_eof",
+   "input": "a = 1\n[mcp_servers]\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "explicit_empty_mid",
+   "input": "[mcp_servers]\n[profiles]\nx = 1\n",
+   "replace": false,
+   "text": "[mcp_servers]\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[profiles]\nx = 1\n"
+  },
+  {
+   "name": "explicit_empty_mid",
+   "input": "[mcp_servers]\n[profiles]\nx = 1\n",
+   "replace": true,
+   "text": "[mcp_servers]\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[profiles]\nx = 1\n"
+  },
+  {
+   "name": "explicit_empty_mid",
+   "input": "[mcp_servers]\n[profiles]\nx = 1\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "explicit_blank_mid",
+   "input": "[mcp_servers]\n\n[profiles]\nx = 1\n",
+   "replace": false,
+   "text": "[mcp_servers]\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[profiles]\nx = 1\n"
+  },
+  {
+   "name": "explicit_blank_mid",
+   "input": "[mcp_servers]\n\n[profiles]\nx = 1\n",
+   "replace": true,
+   "text": "[mcp_servers]\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[profiles]\nx = 1\n"
+  },
+  {
+   "name": "explicit_blank_mid",
+   "input": "[mcp_servers]\n\n[profiles]\nx = 1\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "implicit_then_other",
+   "input": "[mcp_servers.other]\ncommand = \"o\"\n[profiles.x]\nmodel = \"y\"\n",
+   "replace": false,
+   "text": "[mcp_servers.other]\ncommand = \"o\"\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[profiles.x]\nmodel = \"y\"\n"
+  },
+  {
+   "name": "implicit_then_other",
+   "input": "[mcp_servers.other]\ncommand = \"o\"\n[profiles.x]\nmodel = \"y\"\n",
+   "replace": true,
+   "text": "[mcp_servers.other]\ncommand = \"o\"\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[profiles.x]\nmodel = \"y\"\n"
+  },
+  {
+   "name": "implicit_then_other",
+   "input": "[mcp_servers.other]\ncommand = \"o\"\n[profiles.x]\nmodel = \"y\"\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "implicit_blank_then_other",
+   "input": "[mcp_servers.other]\ncommand = \"o\"\n\n# about profiles\n[profiles.x]\nmodel = \"y\"\n",
+   "replace": false,
+   "text": "[mcp_servers.other]\ncommand = \"o\"\n\n# about profiles\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[profiles.x]\nmodel = \"y\"\n"
+  },
+  {
+   "name": "implicit_blank_then_other",
+   "input": "[mcp_servers.other]\ncommand = \"o\"\n\n# about profiles\n[profiles.x]\nmodel = \"y\"\n",
+   "replace": true,
+   "text": "[mcp_servers.other]\ncommand = \"o\"\n\n# about profiles\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[profiles.x]\nmodel = \"y\"\n"
+  },
+  {
+   "name": "implicit_blank_then_other",
+   "input": "[mcp_servers.other]\ncommand = \"o\"\n\n# about profiles\n[profiles.x]\nmodel = \"y\"\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "after_tables",
+   "input": "model = \"m\"\n\n[profiles.x]\nmodel = \"y\"\n",
+   "replace": false,
+   "text": "model = \"m\"\n\n[profiles.x]\nmodel = \"y\"\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "after_tables",
+   "input": "model = \"m\"\n\n[profiles.x]\nmodel = \"y\"\n",
+   "replace": true,
+   "text": "model = \"m\"\n\n[profiles.x]\nmodel = \"y\"\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "after_tables",
+   "input": "model = \"m\"\n\n[profiles.x]\nmodel = \"y\"\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "comment_eof",
+   "input": "model = \"m\"\n# trailing",
+   "replace": false,
+   "text": "model = \"m\"\n# trailing\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "comment_eof",
+   "input": "model = \"m\"\n# trailing",
+   "replace": true,
+   "text": "model = \"m\"\n# trailing\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "comment_eof",
+   "input": "model = \"m\"\n# trailing",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "comment_end",
+   "input": "model = \"m\"\n# trailing\n",
+   "replace": false,
+   "text": "model = \"m\"\n# trailing\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "comment_end",
+   "input": "model = \"m\"\n# trailing\n",
+   "replace": true,
+   "text": "model = \"m\"\n# trailing\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "comment_end",
+   "input": "model = \"m\"\n# trailing\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "blank_end",
+   "input": "model = \"m\"\n\n\n",
+   "replace": false,
+   "text": "model = \"m\"\n\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "blank_end",
+   "input": "model = \"m\"\n\n\n",
+   "replace": true,
+   "text": "model = \"m\"\n\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "blank_end",
+   "input": "model = \"m\"\n\n\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "spaces_end",
+   "input": "model = \"m\"\n   \n",
+   "replace": false,
+   "text": "model = \"m\"\n   \n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "spaces_end",
+   "input": "model = \"m\"\n   \n",
+   "replace": true,
+   "text": "model = \"m\"\n   \n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "spaces_end",
+   "input": "model = \"m\"\n   \n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "crlf",
+   "input": "model = \"x\"\r\n\r\n[mcp_servers.other]\r\ncommand = \"o\"\r\n",
+   "replace": false,
+   "text": "model = \"x\"\r\n\r\n[mcp_servers.other]\r\ncommand = \"o\"\r\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "crlf",
+   "input": "model = \"x\"\r\n\r\n[mcp_servers.other]\r\ncommand = \"o\"\r\n",
+   "replace": true,
+   "text": "model = \"x\"\r\n\r\n[mcp_servers.other]\r\ncommand = \"o\"\r\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "crlf",
+   "input": "model = \"x\"\r\n\r\n[mcp_servers.other]\r\ncommand = \"o\"\r\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "out_of_order",
+   "input": "[mcp_servers.a]\nx = 1\n\n[profiles]\ny = 2\n\n[mcp_servers.b]\nz = 3\n",
+   "replace": false,
+   "text": "[mcp_servers.a]\nx = 1\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[profiles]\ny = 2\n\n[mcp_servers.b]\nz = 3\n"
+  },
+  {
+   "name": "out_of_order",
+   "input": "[mcp_servers.a]\nx = 1\n\n[profiles]\ny = 2\n\n[mcp_servers.b]\nz = 3\n",
+   "replace": true,
+   "text": "[mcp_servers.a]\nx = 1\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[profiles]\ny = 2\n\n[mcp_servers.b]\nz = 3\n"
+  },
+  {
+   "name": "out_of_order",
+   "input": "[mcp_servers.a]\nx = 1\n\n[profiles]\ny = 2\n\n[mcp_servers.b]\nz = 3\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "nested_other",
+   "input": "[mcp_servers.other]\ncommand = \"o\"\n\n[mcp_servers.other.env]\nA = \"1\"\n",
+   "replace": false,
+   "text": "[mcp_servers.other]\ncommand = \"o\"\n\n[mcp_servers.other.env]\nA = \"1\"\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "nested_other",
+   "input": "[mcp_servers.other]\ncommand = \"o\"\n\n[mcp_servers.other.env]\nA = \"1\"\n",
+   "replace": true,
+   "text": "[mcp_servers.other]\ncommand = \"o\"\n\n[mcp_servers.other.env]\nA = \"1\"\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "nested_other",
+   "input": "[mcp_servers.other]\ncommand = \"o\"\n\n[mcp_servers.other.env]\nA = \"1\"\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "nested_other_noblank",
+   "input": "[mcp_servers.other]\ncommand = \"o\"\n[mcp_servers.other.env]\nA = \"1\"\n[z]\nq = 1\n",
+   "replace": false,
+   "text": "[mcp_servers.other]\ncommand = \"o\"\n[mcp_servers.other.env]\nA = \"1\"\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[z]\nq = 1\n"
+  },
+  {
+   "name": "nested_other_noblank",
+   "input": "[mcp_servers.other]\ncommand = \"o\"\n[mcp_servers.other.env]\nA = \"1\"\n[z]\nq = 1\n",
+   "replace": true,
+   "text": "[mcp_servers.other]\ncommand = \"o\"\n[mcp_servers.other.env]\nA = \"1\"\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[z]\nq = 1\n"
+  },
+  {
+   "name": "nested_other_noblank",
+   "input": "[mcp_servers.other]\ncommand = \"o\"\n[mcp_servers.other.env]\nA = \"1\"\n[z]\nq = 1\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "policy",
+   "input": "[mcp_servers.med-lit]\ncommand=\"/opt/node/bin/node\"\nargs=[\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled_tools=[\"guide\"]\n",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand=\"/opt/node/bin/node\"\nargs=[\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled_tools=[\"guide\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "policy",
+   "input": "[mcp_servers.med-lit]\ncommand=\"/opt/node/bin/node\"\nargs=[\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled_tools=[\"guide\"]\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand=\"/opt/node/bin/node\"\nargs=[\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled_tools=[\"guide\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "policy",
+   "input": "[mcp_servers.med-lit]\ncommand=\"/opt/node/bin/node\"\nargs=[\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled_tools=[\"guide\"]\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "policy_mid",
+   "input": "[mcp_servers.med-lit]\ncommand=\"/opt/node/bin/node\"\nargs=[\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled_tools=[\"guide\"]\n\n[other]\nx = 1\n",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand=\"/opt/node/bin/node\"\nargs=[\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled_tools=[\"guide\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[other]\nx = 1\n"
+  },
+  {
+   "name": "policy_mid",
+   "input": "[mcp_servers.med-lit]\ncommand=\"/opt/node/bin/node\"\nargs=[\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled_tools=[\"guide\"]\n\n[other]\nx = 1\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand=\"/opt/node/bin/node\"\nargs=[\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled_tools=[\"guide\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[other]\nx = 1\n"
+  },
+  {
+   "name": "policy_mid",
+   "input": "[mcp_servers.med-lit]\ncommand=\"/opt/node/bin/node\"\nargs=[\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled_tools=[\"guide\"]\n\n[other]\nx = 1\n",
+   "remove": true,
+   "text": "[other]\nx = 1\n"
+  },
+  {
+   "name": "policy_eof",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "policy_eof",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "policy_eof",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "url",
+   "input": "[mcp_servers.med-lit]\nurl = \"https://example.org/mcp\"\n",
+   "replace": false,
+   "conflict": true
+  },
+  {
+   "name": "url",
+   "input": "[mcp_servers.med-lit]\nurl = \"https://example.org/mcp\"\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "url",
+   "input": "[mcp_servers.med-lit]\nurl = \"https://example.org/mcp\"\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "url_mid",
+   "input": "a = 1\n\n[mcp_servers.med-lit]\nurl = \"https://example.org/mcp\"\n\n[mcp_servers.med-lit.env]\nX = \"1\"\n\n[z]\nq = 2\n",
+   "replace": false,
+   "conflict": true
+  },
+  {
+   "name": "url_mid",
+   "input": "a = 1\n\n[mcp_servers.med-lit]\nurl = \"https://example.org/mcp\"\n\n[mcp_servers.med-lit.env]\nX = \"1\"\n\n[z]\nq = 2\n",
+   "replace": true,
+   "text": "a = 1\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[z]\nq = 2\n"
+  },
+  {
+   "name": "url_mid",
+   "input": "a = 1\n\n[mcp_servers.med-lit]\nurl = \"https://example.org/mcp\"\n\n[mcp_servers.med-lit.env]\nX = \"1\"\n\n[z]\nq = 2\n",
+   "remove": true,
+   "text": "a = 1\n\n[z]\nq = 2\n"
+  },
+  {
+   "name": "url_blank",
+   "input": "a = 1\n\n[mcp_servers.med-lit]\nurl = \"https://example.org/mcp\"\n\n[z]\nq = 2\n",
+   "replace": false,
+   "conflict": true
+  },
+  {
+   "name": "url_blank",
+   "input": "a = 1\n\n[mcp_servers.med-lit]\nurl = \"https://example.org/mcp\"\n\n[z]\nq = 2\n",
+   "replace": true,
+   "text": "a = 1\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[z]\nq = 2\n"
+  },
+  {
+   "name": "url_blank",
+   "input": "a = 1\n\n[mcp_servers.med-lit]\nurl = \"https://example.org/mcp\"\n\n[z]\nq = 2\n",
+   "remove": true,
+   "text": "a = 1\n\n[z]\nq = 2\n"
+  },
+  {
+   "name": "url_sibling",
+   "input": "[mcp_servers.med-lit]\nurl = \"u\"\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "replace": false,
+   "conflict": true
+  },
+  {
+   "name": "url_sibling",
+   "input": "[mcp_servers.med-lit]\nurl = \"u\"\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[mcp_servers.zzz]\ncommand = \"z\"\n"
+  },
+  {
+   "name": "url_sibling",
+   "input": "[mcp_servers.med-lit]\nurl = \"u\"\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "remove": true,
+   "text": "[mcp_servers.zzz]\ncommand = \"z\"\n"
+  },
+  {
+   "name": "url_sibling_blank",
+   "input": "[mcp_servers.med-lit]\nurl = \"u\"\n\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "replace": false,
+   "conflict": true
+  },
+  {
+   "name": "url_sibling_blank",
+   "input": "[mcp_servers.med-lit]\nurl = \"u\"\n\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[mcp_servers.zzz]\ncommand = \"z\"\n"
+  },
+  {
+   "name": "url_sibling_blank",
+   "input": "[mcp_servers.med-lit]\nurl = \"u\"\n\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "remove": true,
+   "text": "[mcp_servers.zzz]\ncommand = \"z\"\n"
+  },
+  {
+   "name": "url_child_sibling",
+   "input": "[mcp_servers.med-lit]\nurl = \"u\"\n[mcp_servers.med-lit.env]\nX = \"1\"\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "replace": false,
+   "conflict": true
+  },
+  {
+   "name": "url_child_sibling",
+   "input": "[mcp_servers.med-lit]\nurl = \"u\"\n[mcp_servers.med-lit.env]\nX = \"1\"\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[mcp_servers.zzz]\ncommand = \"z\"\n"
+  },
+  {
+   "name": "url_child_sibling",
+   "input": "[mcp_servers.med-lit]\nurl = \"u\"\n[mcp_servers.med-lit.env]\nX = \"1\"\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "remove": true,
+   "text": "[mcp_servers.zzz]\ncommand = \"z\"\n"
+  },
+  {
+   "name": "header_comment",
+   "input": "x = 1\n  [mcp_servers.med-lit]  # mine\nurl = 'x'\n# body comment\n\n[z]\n",
+   "replace": false,
+   "conflict": true
+  },
+  {
+   "name": "header_comment",
+   "input": "x = 1\n  [mcp_servers.med-lit]  # mine\nurl = 'x'\n# body comment\n\n[z]\n",
+   "replace": true,
+   "text": "x = 1\n  [mcp_servers.med-lit]  # mine\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[z]\n"
+  },
+  {
+   "name": "header_comment",
+   "input": "x = 1\n  [mcp_servers.med-lit]  # mine\nurl = 'x'\n# body comment\n\n[z]\n",
+   "remove": true,
+   "text": "x = 1\n[z]\n"
+  },
+  {
+   "name": "quoted_header",
+   "input": "[mcp_servers.\"med-lit\"]\nurl = \"u\"\n",
+   "replace": false,
+   "conflict": true
+  },
+  {
+   "name": "quoted_header",
+   "input": "[mcp_servers.\"med-lit\"]\nurl = \"u\"\n",
+   "replace": true,
+   "text": "[mcp_servers.\"med-lit\"]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.\"med-lit\".env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "quoted_header",
+   "input": "[mcp_servers.\"med-lit\"]\nurl = \"u\"\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "comments_in_body",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\" # the node\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n# a note\n\n# another\n[z]\nq = 1\n",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\" # the node\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n# a note\n\n# another\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[z]\nq = 1\n"
+  },
+  {
+   "name": "comments_in_body",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\" # the node\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n# a note\n\n# another\n[z]\nq = 1\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\" # the node\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n# a note\n\n# another\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[z]\nq = 1\n"
+  },
+  {
+   "name": "comments_in_body",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\" # the node\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n# a note\n\n# another\n[z]\nq = 1\n",
+   "remove": true,
+   "text": "[z]\nq = 1\n"
+  },
+  {
+   "name": "timeouts_differ",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec  =  60   # slow\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[z]\nq = 1\n",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec  =  180   # slow\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[z]\nq = 1\n"
+  },
+  {
+   "name": "timeouts_differ",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec  =  60   # slow\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[z]\nq = 1\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec  =  180   # slow\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[z]\nq = 1\n"
+  },
+  {
+   "name": "timeouts_differ",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec  =  60   # slow\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[z]\nq = 1\n",
+   "remove": true,
+   "text": "[z]\nq = 1\n"
+  },
+  {
+   "name": "all_same",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n",
+   "replace": false,
+   "same": true
+  },
+  {
+   "name": "all_same",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n",
+   "replace": true,
+   "same": true
+  },
+  {
+   "name": "all_same",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "env_differs",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\n",
+   "replace": false,
+   "conflict": true
+  },
+  {
+   "name": "env_differs",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "env_differs",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "env_equal_timeouts_missing",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "env_equal_timeouts_missing",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "env_equal_timeouts_missing",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "env_equal_timeouts_missing_blank",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[z]\n",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[z]\n"
+  },
+  {
+   "name": "env_equal_timeouts_missing_blank",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[z]\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[z]\n"
+  },
+  {
+   "name": "env_equal_timeouts_missing_blank",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[z]\n",
+   "remove": true,
+   "text": "[z]\n"
+  },
+  {
+   "name": "env_equal_child_after",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 1\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[mcp_servers.med-lit.tools.guide]\napproval = \"never\"\n",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[mcp_servers.med-lit.tools.guide]\napproval = \"never\"\n"
+  },
+  {
+   "name": "env_equal_child_after",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 1\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[mcp_servers.med-lit.tools.guide]\napproval = \"never\"\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n[mcp_servers.med-lit.tools.guide]\napproval = \"never\"\n"
+  },
+  {
+   "name": "env_equal_child_after",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 1\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[mcp_servers.med-lit.tools.guide]\napproval = \"never\"\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "env_equal_sibling",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\ntool_timeout_sec = 1\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\ntool_timeout_sec = 600\nstartup_timeout_sec = 180\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[mcp_servers.zzz]\ncommand = \"z\"\n"
+  },
+  {
+   "name": "env_equal_sibling",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\ntool_timeout_sec = 1\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\ntool_timeout_sec = 600\nstartup_timeout_sec = 180\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[mcp_servers.zzz]\ncommand = \"z\"\n"
+  },
+  {
+   "name": "env_equal_sibling",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\ntool_timeout_sec = 1\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "remove": true,
+   "text": "[mcp_servers.zzz]\ncommand = \"z\"\n"
+  },
+  {
+   "name": "multiline_args",
+   "input": "[mcp_servers.med-lit]\ncommand = '/opt/node/bin/node'\nargs = [\n  \"/opt/node/lib/node_modules/npm/bin/npx-cli.js\",\n  \"-y\",\n  \"med-lit-mcp@0.5.0\",\n  \"mcp\",\n]\n\ttool_timeout_sec = 5\n",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n\ttool_timeout_sec = 600\nstartup_timeout_sec = 180\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "multiline_args",
+   "input": "[mcp_servers.med-lit]\ncommand = '/opt/node/bin/node'\nargs = [\n  \"/opt/node/lib/node_modules/npm/bin/npx-cli.js\",\n  \"-y\",\n  \"med-lit-mcp@0.5.0\",\n  \"mcp\",\n]\n\ttool_timeout_sec = 5\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n\ttool_timeout_sec = 600\nstartup_timeout_sec = 180\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "multiline_args",
+   "input": "[mcp_servers.med-lit]\ncommand = '/opt/node/bin/node'\nargs = [\n  \"/opt/node/lib/node_modules/npm/bin/npx-cli.js\",\n  \"-y\",\n  \"med-lit-mcp@0.5.0\",\n  \"mcp\",\n]\n\ttool_timeout_sec = 5\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "enabled_false",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled = false\n",
+   "replace": false,
+   "conflict": true
+  },
+  {
+   "name": "enabled_false",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled = false\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "enabled_false",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled = false\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "enabled_true",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled = true\n",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled = true\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "enabled_true",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled = true\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled = true\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "enabled_true",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenabled = true\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "env_vars",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenv_vars = [\"X\"]\n",
+   "replace": false,
+   "conflict": true
+  },
+  {
+   "name": "env_vars",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenv_vars = [\"X\"]\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "env_vars",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenv_vars = [\"X\"]\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "sibling_missing_env",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[mcp_servers.zzz]\ncommand = \"z\"\n"
+  },
+  {
+   "name": "sibling_missing_env",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n[mcp_servers.zzz]\ncommand = \"z\"\n"
+  },
+  {
+   "name": "sibling_missing_env",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n[mcp_servers.zzz]\ncommand = \"z\"\n",
+   "remove": true,
+   "text": "[mcp_servers.zzz]\ncommand = \"z\"\n"
+  },
+  {
+   "name": "inline_env",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenv = { MED_LIT_CLIENT = \"x\" }\n",
+   "replace": false,
+   "conflict": true
+  },
+  {
+   "name": "inline_env",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenv = { MED_LIT_CLIENT = \"x\" }\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "inline_env",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nenv = { MED_LIT_CLIENT = \"x\" }\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "inline_servers",
+   "input": "mcp_servers = { other = { command = \"o\" } }\n",
+   "replace": false,
+   "text": "mcp_servers = { other = { command = \"o\" }, med-lit = {command = \"/opt/node/bin/node\",args = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"],startup_timeout_sec = 180,tool_timeout_sec = 600,env = {MED_LIT_CLIENT = \"codex\",MED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\",MED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\",PATH = \"/opt/node/bin:/usr/bin\"}}}\n"
+  },
+  {
+   "name": "inline_servers",
+   "input": "mcp_servers = { other = { command = \"o\" } }\n",
+   "replace": true,
+   "text": "mcp_servers = { other = { command = \"o\" }, med-lit = {command = \"/opt/node/bin/node\",args = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"],startup_timeout_sec = 180,tool_timeout_sec = 600,env = {MED_LIT_CLIENT = \"codex\",MED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\",MED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\",PATH = \"/opt/node/bin:/usr/bin\"}}}\n"
+  },
+  {
+   "name": "inline_servers",
+   "input": "mcp_servers = { other = { command = \"o\" } }\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "dotted_root",
+   "input": "mcp_servers.other.command = \"o\"\n",
+   "replace": false,
+   "text": "mcp_servers.other.command = \"o\"\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "dotted_root",
+   "input": "mcp_servers.other.command = \"o\"\n",
+   "replace": true,
+   "text": "mcp_servers.other.command = \"o\"\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "dotted_root",
+   "input": "mcp_servers.other.command = \"o\"\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "servers_scalar",
+   "input": "mcp_servers = 5\n",
+   "replace": false,
+   "error": "The client MCP configuration is invalid; the file was not changed."
+  },
+  {
+   "name": "servers_scalar",
+   "input": "mcp_servers = 5\n",
+   "replace": true,
+   "error": "The client MCP configuration is invalid; the file was not changed."
+  },
+  {
+   "name": "servers_scalar",
+   "input": "mcp_servers = 5\n",
+   "remove": true,
+   "exception": "TypeError: argument of type 'Integer' is not iterable"
+  },
+  {
+   "name": "medlit_scalar",
+   "input": "[mcp_servers]\nmed-lit = 5\n",
+   "replace": false,
+   "error": "The existing med-lit configuration is invalid; the file was not changed."
+  },
+  {
+   "name": "medlit_scalar",
+   "input": "[mcp_servers]\nmed-lit = 5\n",
+   "replace": true,
+   "error": "The existing med-lit configuration is invalid; the file was not changed."
+  },
+  {
+   "name": "medlit_scalar",
+   "input": "[mcp_servers]\nmed-lit = 5\n",
+   "remove": true,
+   "text": "[mcp_servers]\n"
+  },
+  {
+   "name": "aot",
+   "input": "[[mcp_servers]]\nname = \"x\"\n",
+   "replace": false,
+   "error": "The client MCP configuration is invalid; the file was not changed."
+  },
+  {
+   "name": "aot",
+   "input": "[[mcp_servers]]\nname = \"x\"\n",
+   "replace": true,
+   "error": "The client MCP configuration is invalid; the file was not changed."
+  },
+  {
+   "name": "aot",
+   "input": "[[mcp_servers]]\nname = \"x\"\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "invalid",
+   "input": "invalid = [\n",
+   "replace": false,
+   "error": "Codex configuration is invalid. Fix it before retrying; the file was not changed."
+  },
+  {
+   "name": "invalid",
+   "input": "invalid = [\n",
+   "replace": true,
+   "error": "Codex configuration is invalid. Fix it before retrying; the file was not changed."
+  },
+  {
+   "name": "invalid",
+   "input": "invalid = [\n",
+   "remove": true,
+   "skip": true
+  },
+  {
+   "name": "duplicate",
+   "input": "[a]\nx = 1\n[a]\ny = 2\n",
+   "replace": false,
+   "error": "Codex configuration is invalid. Fix it before retrying; the file was not changed."
+  },
+  {
+   "name": "duplicate",
+   "input": "[a]\nx = 1\n[a]\ny = 2\n",
+   "replace": true,
+   "error": "Codex configuration is invalid. Fix it before retrying; the file was not changed."
+  },
+  {
+   "name": "duplicate",
+   "input": "[a]\nx = 1\n[a]\ny = 2\n",
+   "remove": true,
+   "skip": true
+  },
+  {
+   "name": "implicit_medlit",
+   "input": "[mcp_servers.med-lit.env]\nX = \"1\"\n",
+   "replace": false,
+   "conflict": true
+  },
+  {
+   "name": "implicit_medlit",
+   "input": "[mcp_servers.med-lit.env]\nX = \"1\"\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "implicit_medlit",
+   "input": "[mcp_servers.med-lit.env]\nX = \"1\"\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "multiline_string_lookalike",
+   "input": "text = \"\"\"\n[mcp_servers.med-lit]\n\"\"\"\n",
+   "replace": false,
+   "text": "text = \"\"\"\n[mcp_servers.med-lit]\n\"\"\"\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "multiline_string_lookalike",
+   "input": "text = \"\"\"\n[mcp_servers.med-lit]\n\"\"\"\n",
+   "replace": true,
+   "text": "text = \"\"\"\n[mcp_servers.med-lit]\n\"\"\"\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "multiline_string_lookalike",
+   "input": "text = \"\"\"\n[mcp_servers.med-lit]\n\"\"\"\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "array_lookalike",
+   "input": "grid = [\n  [1, 2],\n  [3],\n]\n",
+   "replace": false,
+   "text": "grid = [\n  [1, 2],\n  [3],\n]\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "array_lookalike",
+   "input": "grid = [\n  [1, 2],\n  [3],\n]\n",
+   "replace": true,
+   "text": "grid = [\n  [1, 2],\n  [3],\n]\n\n[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "array_lookalike",
+   "input": "grid = [\n  [1, 2],\n  [3],\n]\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "spaced_header_update",
+   "input": "[ mcp_servers . \"med-lit\" ]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n",
+   "replace": false,
+   "text": "[ mcp_servers . \"med-lit\" ]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[ mcp_servers . \"med-lit\" .env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "spaced_header_update",
+   "input": "[ mcp_servers . \"med-lit\" ]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n",
+   "replace": true,
+   "text": "[ mcp_servers . \"med-lit\" ]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[ mcp_servers . \"med-lit\" .env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "spaced_header_update",
+   "input": "[ mcp_servers . \"med-lit\" ]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "spaced_header_add",
+   "input": "[ mcp_servers . other ]\ncommand = \"o\"\n",
+   "replace": false,
+   "text": "[ mcp_servers . other ]\ncommand = \"o\"\n\n[ mcp_servers .med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[ mcp_servers .med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "spaced_header_add",
+   "input": "[ mcp_servers . other ]\ncommand = \"o\"\n",
+   "replace": true,
+   "text": "[ mcp_servers . other ]\ncommand = \"o\"\n\n[ mcp_servers .med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[ mcp_servers .med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "spaced_header_add",
+   "input": "[ mcp_servers . other ]\ncommand = \"o\"\n",
+   "remove": true,
+   "absent": true
+  },
+  {
+   "name": "spaced_header_replace",
+   "input": "[ mcp_servers . \"med-lit\" ]  # x\nurl = \"u\"\n",
+   "replace": false,
+   "conflict": true
+  },
+  {
+   "name": "spaced_header_replace",
+   "input": "[ mcp_servers . \"med-lit\" ]  # x\nurl = \"u\"\n",
+   "replace": true,
+   "text": "[ mcp_servers . \"med-lit\" ]  # x\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[ mcp_servers . \"med-lit\" .env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "spaced_header_replace",
+   "input": "[ mcp_servers . \"med-lit\" ]  # x\nurl = \"u\"\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "quoted_env_update",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n[mcp_servers.med-lit.\"env\"]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.\"env\"]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "quoted_env_update",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n[mcp_servers.med-lit.\"env\"]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.\"env\"]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "quoted_env_update",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\n[mcp_servers.med-lit.\"env\"]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "env_blank_update",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n"
+  },
+  {
+   "name": "env_blank_update",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n"
+  },
+  {
+   "name": "env_blank_update",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"\nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\nstartup_timeout_sec = 180\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n\n",
+   "remove": true,
+   "text": ""
+  },
+  {
+   "name": "trailing_ws_kv",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"   \nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\t# a\n",
+   "replace": false,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"   \nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\t# a\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "trailing_ws_kv",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"   \nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\t# a\n",
+   "replace": true,
+   "text": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"   \nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\t# a\nstartup_timeout_sec = 180\ntool_timeout_sec = 600\n\n[mcp_servers.med-lit.env]\nMED_LIT_CLIENT = \"codex\"\nMED_LIT_LAUNCH_COMMAND = \"[\\\"/opt/node/bin/node\\\", \\\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\\\", \\\"-y\\\", \\\"med-lit-mcp@0.5.0\\\", \\\"mcp\\\"]\"\nMED_LIT_CONFIG_DIR = \"C:\\\\Users\\\\\\\"q\\\"\\\\é한\\tx\\u0001\"\nPATH = \"/opt/node/bin:/usr/bin\"\n"
+  },
+  {
+   "name": "trailing_ws_kv",
+   "input": "[mcp_servers.med-lit]\ncommand = \"/opt/node/bin/node\"   \nargs = [\"/opt/node/lib/node_modules/npm/bin/npx-cli.js\", \"-y\", \"med-lit-mcp@0.5.0\", \"mcp\"]\t# a\n",
+   "remove": true,
+   "text": ""
+  }
+ ]
+}

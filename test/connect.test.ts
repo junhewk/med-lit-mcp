@@ -6,22 +6,15 @@ import { describe, test } from "node:test";
 import * as setup from "../src/cli_setup.ts";
 import { main } from "../src/connect.ts";
 import { VERSION } from "../src/version.ts";
+import { capture } from "./capture.ts";
 import { patch, useCase } from "./helpers.ts";
 
 const c = useCase({ project: false });
 
 /** Run main, capturing what it prints. */
 async function run(...argv: string[]): Promise<{ code: number; out: string; err: string }> {
-  let out = "", err = "";
-  const write = { out: process.stdout.write, err: process.stderr.write };
-  process.stdout.write = ((chunk: string) => { out += chunk; return true; }) as typeof process.stdout.write;
-  process.stderr.write = ((chunk: string) => { err += chunk; return true; }) as typeof process.stderr.write;
-  try {
-    return { code: await main(argv), out, err };
-  } finally {
-    process.stdout.write = write.out;
-    process.stderr.write = write.err;
-  }
+  const { value, out, err } = await capture(() => main(argv));
+  return { code: value, out, err };
 }
 
 /** A fake npx on a fake PATH: a plain file is enough, since connect only writes its path. */
