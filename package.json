@@ -1,15 +1,78 @@
 {
-  "name": "med-lit-pi",
-  "version": "0.4.0",
-  "private": true,
-  "description": "med-lit for pi: the research policy in med-lit study folders and fresh workers for wiki tasks. The MCP server itself is the Python package med-lit-mcp.",
-  "keywords": ["pi-package"],
+  "name": "med-lit-mcp",
+  "version": "0.5.0",
+  "description": "MCP server for staged, auditable medical literature review that builds an evidence-linked wiki",
   "license": "SEE LICENSE IN LICENSE",
+  "author": "Junhewk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/junhewk/med-lit-mcp.git"
+  },
+  "homepage": "https://github.com/junhewk/med-lit-mcp#readme",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "medical-literature",
+    "systematic-review",
+    "pubmed",
+    "obsidian",
+    "claude-code",
+    "codex",
+    "hermes",
+    "pi-package"
+  ],
+  "type": "module",
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "med-lit-mcp": "server/med-lit-mcp.mjs",
+    "med-lit-viewer": "server/med-lit-viewer.mjs"
+  },
+  "files": [
+    "server/",
+    "integrations/pi/",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
   "pi": {
-    "extensions": ["./integrations/pi/med-lit.ts"]
+    "extensions": [
+      "./integrations/pi/med-lit.ts"
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test --test-concurrency=4 \"test/**/*.test.ts\"",
+    "build": "node --import tsx scripts/build.mts",
+    "prepack": "node --import tsx scripts/build.mts",
+    "version:set": "node --import tsx scripts/version.mts"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",
     "typebox": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    },
+    "typebox": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "esbuild": "0.28.2",
+    "fast-xml-parser": "5.11.2",
+    "pdfjs-dist": "6.4.299",
+    "smol-toml": "1.9.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  },
+  "pnpm": {
+    "ignoredOptionalDependencies": [
+      "@napi-rs/canvas"
+    ]
   }
 }

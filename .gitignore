@@ -31,3 +31,10 @@ Thumbs.db
 # Logs and temporary files
 *.log
 tmp/
+
+# Node
+node_modules/
+server/
+dist-npm/
+*.tgz
+.private-patterns

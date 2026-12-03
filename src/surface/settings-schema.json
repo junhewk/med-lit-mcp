@@ -1,0 +1,286 @@
+{
+  "$defs": {
+    "BotSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "lookback_days": {
+          "default": 90,
+          "description": "Publication-date look-back of each run (open-ended to the future)",
+          "maximum": 3650,
+          "minimum": 1,
+          "title": "Lookback Days",
+          "type": "integer"
+        },
+        "max_new_articles": {
+          "default": 5,
+          "description": "New articles screened per run, 1-20 (one session); the best-triaged are kept, the rest wait for later runs",
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Max New Articles",
+          "type": "integer"
+        },
+        "max_syntheses": {
+          "default": 100,
+          "description": "Safety limit on entity pages written or updated in one run; normally every due page is written",
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Max Syntheses",
+          "type": "integer"
+        }
+      },
+      "title": "BotSettings",
+      "type": "object"
+    },
+    "FetchSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "anyOf": [
+            {
+              "maximum": 5000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Most included articles to fetch per run, in ranked order",
+          "title": "Limit"
+        },
+        "mode": {
+          "default": "full_text",
+          "description": "abstract_only skips PMC and Unpaywall",
+          "enum": [
+            "full_text",
+            "abstract_only"
+          ],
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "title": "FetchSettings",
+      "type": "object"
+    },
+    "ResearchSettings": {
+      "additionalProperties": false,
+      "description": "How an interactive review runs from question to report (research_next follows it).",
+      "properties": {
+        "mode": {
+          "anyOf": [
+            {
+              "enum": [
+                "basic",
+                "full",
+                "deep"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "basic: screen titles and abstracts, then report from the abstracts; full: also fetch full text and build the evidence wiki, then report from the full text; deep: full mode in rounds, searching again until the evidence is enough or research.deep_rounds is reached. None = not chosen yet",
+          "title": "Mode"
+        },
+        "max_screened": {
+          "anyOf": [
+            {
+              "maximum": 5000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Stop screening once this many articles are screened (best-triaged first); None = screen all",
+          "title": "Max Screened"
+        },
+        "deep_rounds": {
+          "default": 3,
+          "description": "Deep mode: rounds in all, the first search included",
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Deep Rounds",
+          "type": "integer"
+        },
+        "round_articles": {
+          "default": 20,
+          "description": "Deep mode: new articles each later round keeps from its search (the best-triaged; one session)",
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Round Articles",
+          "type": "integer"
+        }
+      },
+      "title": "ResearchSettings",
+      "type": "object"
+    },
+    "SearchSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "sources": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "pubmed",
+                  "pmc",
+                  "openalex",
+                  "semantic-scholar",
+                  "europepmc",
+                  "scopus"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "None = pubmed, pmc, openalex (+ semantic-scholar/scopus when their keys are set)",
+          "title": "Sources"
+        },
+        "per_source": {
+          "default": 20,
+          "description": "Records requested from each source",
+          "maximum": 200,
+          "minimum": 1,
+          "title": "Per Source",
+          "type": "integer"
+        },
+        "years": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Publication years: '2020-', '2010-2020' or 'all'; None = the last three years",
+          "title": "Years"
+        },
+        "preprint_allow": {
+          "default": false,
+          "description": "Keep preprints (medRxiv, arXiv, …) in results",
+          "title": "Preprint Allow",
+          "type": "boolean"
+        },
+        "languages": {
+          "description": "e.g. ['english']; empty = any",
+          "items": {
+            "type": "string"
+          },
+          "title": "Languages",
+          "type": "array"
+        },
+        "publication_types": {
+          "description": "e.g. ['review']; empty = any",
+          "items": {
+            "type": "string"
+          },
+          "title": "Publication Types",
+          "type": "array"
+        }
+      },
+      "title": "SearchSettings",
+      "type": "object"
+    },
+    "WikiSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "max_pages": {
+          "anyOf": [
+            {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 3,
+          "description": "Pages (about 12,000 characters each) read per article",
+          "title": "Max Pages"
+        },
+        "min_sources": {
+          "default": 2,
+          "description": "Source articles an entity needs before it gets a synthesis page",
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Min Sources",
+          "type": "integer"
+        },
+        "tasks_per_conversation": {
+          "default": 5,
+          "description": "For clients without subagents: wiki tasks per conversation",
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Tasks Per Conversation",
+          "type": "integer"
+        }
+      },
+      "title": "WikiSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "mode": {
+      "default": "interactive",
+      "enum": [
+        "interactive",
+        "bot"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "search": {
+      "$ref": "#/$defs/SearchSettings"
+    },
+    "fetch": {
+      "$ref": "#/$defs/FetchSettings"
+    },
+    "wiki": {
+      "$ref": "#/$defs/WikiSettings"
+    },
+    "research": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ResearchSettings"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "bot": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BotSettings"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "title": "ProjectSettings",
+  "type": "object"
+}
