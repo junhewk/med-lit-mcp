@@ -65,9 +65,10 @@ class Client {
   }
 }
 
-/** One review through one server; returns every exchange and the files it wrote. */
-async function review(label: "python" | "typescript", cassette: string, mode: "record" | "replay", bundle: boolean) {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `med-lit-diff-${label}-`)));
+type Label = "python" | "typescript";
+
+/** A server of either implementation whose folders all lie under root. */
+function server(label: Label, root: string, cassette: string, mode: "record" | "replay", bundle: boolean): Client {
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH, HOME: path.join(root, "home"), USERPROFILE: path.join(root, "home"), LANG: "C.UTF-8",
     MED_LIT_STATE_DIR: path.join(root, "state"), MED_LIT_CONFIG_DIR: path.join(root, "config"),
@@ -86,14 +87,17 @@ async function review(label: "python" | "typescript", cassette: string, mode: "r
       ? [process.execPath, path.join(repo, "server", "med-lit-mcp.mjs"), "mcp"]
       : [process.execPath, "--import", "tsx", path.join(repo, "src", "main.ts"), "mcp"];
   }
-  const client = new Client(command, env, root);
+  return new Client(command, env, root);
+}
+
+/** Log every exchange; `call` returns a tool's structured result, or its error text. */
+function recorder(client: Client) {
   const log: Exchange[] = [];
   const raw = async (method: string, params: unknown) => {
     const response = await client.request(method, params);
     log.push({ call: method, args: params, result: response.result ?? response.error });
     return response;
   };
-  /** A tool call: its structured result, or the text of an error (logged either way). */
   const call = async (name: string, args: Record<string, unknown> = {}): Promise<any> => {
     const response = await client.request("tools/call", { name, arguments: args });
     const result = response.result;
@@ -105,6 +109,14 @@ async function review(label: "python" | "typescript", cassette: string, mode: "r
     }
     return result.content;
   };
+  return { log, raw, call };
+}
+
+/** One review through one server; returns every exchange and the files it wrote. */
+async function review(label: Label, cassette: string, mode: "record" | "replay", bundle: boolean) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `med-lit-diff-${label}-`)));
+  const client = server(label, root, cassette, mode, bundle);
+  const { log, raw, call } = recorder(client);
 
   await raw("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "med-lit-diff", version: "1" } });
   client.notify("notifications/initialized");
@@ -311,26 +323,45 @@ function normalizer(root: string) {
   };
 }
 
-async function main(): Promise<void> {
-  const [mode, cassetteArg, outArg] = process.argv.slice(2);
-  if (!mode || !cassetteArg || (mode === "compare" && !outArg)) {
-    console.error("usage: run.mts record <cassette> | compare <cassette> <out> [--bundle]");
-    process.exit(2);
+/**
+ * A review Python made, opened by one server: the calls a researcher makes on returning to it.
+ * Both servers open the same root in turn (paths in the registry are absolute), restored between.
+ */
+async function reopen(label: Label, root: string, cassette: string, bundle: boolean) {
+  const client = server(label, root, cassette, "replay", bundle);
+  const { log, raw, call } = recorder(client);
+  await raw("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "med-lit-diff", version: "1" } });
+  client.notify("notifications/initialized");
+  const projects = await call("list_projects", {});
+  const runs = await call("list_runs", { project: "Differential review" });
+  const runId: string = runs[0].run_id;
+  await call("get_run_status", { run_id: runId });
+  await call("research_next", { run_id: runId });
+  await call("list_articles", { run_id: runId, limit: 200 });
+  await call("list_articles", { run_id: runId, decision: "include" });
+  await call("project_settings", { project: "Differential review" });
+  await call("wiki_tasks", { run_id: runId });
+  await call("next_wiki_article", { run_id: runId });
+  await call("next_synthesis", { run_id: runId });
+  await call("list_duplicate_candidates", { project: "Differential review" });
+  await call("find_entities", { query: "language", project: "Differential review" });
+  for (let offset = 0; offset < 100;) {
+    const portion = await call("next_report", { run_id: runId, offset });
+    const next = /offset=(\d+)/.exec(String(portion.next ?? ""));
+    if (portion.error || !portion.remaining || !next) break;
+    offset = Number(next[1]);
   }
-  const cassette = path.resolve(cassetteArg);
-  fs.mkdirSync(cassette, { recursive: true });
-  if (mode === "record") {
-    const result = await review("python", cassette, "record", false);
-    fs.writeFileSync(`${cassette}.log.json`, JSON.stringify(result.log, null, 1));
-    console.log(JSON.stringify({ recorded: cassette, calls: result.log.length, files: Object.keys(result.files).length, root: result.root }));
-    return;
-  }
-  const out = path.resolve(outArg);
-  fs.mkdirSync(out, { recursive: true });
-  for (const name of fs.readdirSync(cassette)) if (name.startsWith("misses")) fs.rmSync(path.join(cassette, name));
-  const bundle = process.argv.includes("--bundle");
-  const python = await review("python", cassette, "replay", false);
-  const typescript = await review("typescript", cassette, "replay", bundle);
+  await call("export_wiki", { project: "Differential review" });
+  await call("med_lit_settings", {});
+  await raw("prompts/get", { name: "build_wiki", arguments: { run_id: runId } });
+  await client.close();
+  return { log, files: collect(root), root, projects };
+}
+
+type Side = { log: Exchange[]; files: Record<string, unknown>; root: string };
+
+/** Write both sides normalized and every difference; returns the count. */
+function compare(python: Side, typescript: Side, out: string): { calls: number[]; files: number; differences: number } {
   const normal = { python: normalizer(python.root), typescript: normalizer(typescript.root) };
   const differences: string[] = [];
   const steps = Math.max(python.log.length, typescript.log.length);
@@ -349,11 +380,46 @@ async function main(): Promise<void> {
     const b = name in right ? normal.typescript(right[name]) : "(missing)";
     if (a !== b) differences.push(`file ${name}:\n--- python\n${a}\n+++ typescript\n${b}\n`);
   }
+  fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, "python.json"), normal.python({ log: python.log, files: left }));
   fs.writeFileSync(path.join(out, "typescript.json"), normal.typescript({ log: typescript.log, files: right }));
   fs.writeFileSync(path.join(out, "differences.txt"), differences.join("\n"));
-  const misses = fs.readdirSync(cassette).filter(name => name.startsWith("misses"));
-  console.log(JSON.stringify({ calls: [python.log.length, typescript.log.length], files: names.length, differences: differences.length, misses }));
+  return { calls: [python.log.length, typescript.log.length], files: names.length, differences: differences.length };
+}
+
+async function main(): Promise<void> {
+  const [mode, cassetteArg, outArg] = process.argv.slice(2);
+  if (!mode || !cassetteArg || (mode !== "record" && !outArg)) {
+    console.error("usage: run.mts record <cassette> | compare <cassette> <out> [--bundle] | compat <cassette> <out> [--bundle]");
+    process.exit(2);
+  }
+  const cassette = path.resolve(cassetteArg);
+  fs.mkdirSync(cassette, { recursive: true });
+  if (mode === "record") {
+    const result = await review("python", cassette, "record", false);
+    fs.writeFileSync(`${cassette}.log.json`, JSON.stringify(result.log, null, 1));
+    console.log(JSON.stringify({ recorded: cassette, calls: result.log.length, files: Object.keys(result.files).length, root: result.root }));
+    return;
+  }
+  const out = path.resolve(outArg);
+  for (const name of fs.readdirSync(cassette)) if (name.startsWith("misses")) fs.rmSync(path.join(cassette, name));
+  const bundle = process.argv.includes("--bundle");
+  const misses = () => fs.readdirSync(cassette).filter(name => name.startsWith("misses"));
+  if (mode === "compat") {
+    // Python makes the review; then each server reopens the same state, restored in between.
+    const made = await review("python", cassette, "replay", false);
+    const snapshot = `${made.root}.snapshot`;
+    fs.cpSync(made.root, snapshot, { recursive: true });
+    const python = await reopen("python", made.root, cassette, false);
+    fs.rmSync(made.root, { recursive: true, force: true });
+    fs.cpSync(snapshot, made.root, { recursive: true });
+    const typescript = await reopen("typescript", made.root, cassette, bundle);
+    console.log(JSON.stringify({ ...compare(python, typescript, out), misses: misses() }));
+    return;
+  }
+  const python = await review("python", cassette, "replay", false);
+  const typescript = await review("typescript", cassette, "replay", bundle);
+  console.log(JSON.stringify({ ...compare(python, typescript, out), misses: misses() }));
 }
 
 await main();
