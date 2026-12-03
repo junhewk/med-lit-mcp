@@ -136,17 +136,37 @@ export function pyRound(x: number, ndigits = 0): number {
   const v = Number(x);
   if (!Number.isFinite(v)) return pyFloat(v);
   const scale = 10 ** ndigits;
-  const t = v * scale;
   let result: number;
-  if (Number.isInteger(t * 2) && !Number.isInteger(t) && t / scale === v) {
-    const floor = Math.floor(t);
+  if (exactTie(v, ndigits)) {
+    const floor = Math.floor(v * scale);
     result = (floor % 2 === 0 ? floor : floor + 1) / scale;
   } else {
     result = Number(v.toFixed(ndigits));
   }
-  if (Object.is(result, -0)) result = -0;
+  // Python keeps the sign of a value rounded to zero: round(-0.5) is -0.0.
+  if (result === 0 && (v < 0 || Object.is(v, -0))) result = -0;
   // round(x) with no ndigits returns an int; with ndigits a float.
   return ndigits === 0 && arguments.length < 2 ? result : pyFloat(result);
+}
+
+/**
+ * Whether v * 10**ndigits lies exactly halfway between two integers, judged on v's exact binary
+ * value (v = m * 2**e): 2.675 is 2.67499999… and no tie, although 2.675 * 100 rounds to 267.5.
+ */
+function exactTie(v: number, ndigits: number): boolean {
+  if (ndigits < 0 || v === 0) return false;
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, Math.abs(v));
+  const bits = view.getBigUint64(0);
+  const exponent = Number((bits >> 52n) & 0x7ffn);
+  let mantissa = bits & 0xfffffffffffffn;
+  let e: number;
+  if (exponent === 0) e = -1074;
+  else { mantissa |= 1n << 52n; e = exponent - 1075; }
+  if (e >= 0) return false;
+  const scaled = mantissa * 10n ** BigInt(ndigits);
+  const denominator = 1n << BigInt(-e);
+  return scaled % denominator !== 0n && (scaled * 2n) % denominator === 0n;
 }
 
 /** Python's // on numbers (floor division). */
