@@ -59,6 +59,9 @@ export function summary(manifest: any): Record<string, any> {
   for (const status of ["include", "exclude", "uncertain"]) selection[status] = screened.filter(e => get(e, "decision") === status).length;
   selection.pending = items.length - screened.length;
   const count = (key: string, state: string) => items.filter(item => item[key] === state).length;
+  const wiki: Record<string, number> = Object.fromEntries(WIKI_STATES.map(state => [state, count("wiki", state)]));
+  // wiki.full_text_only: abstract-only articles the wiki leaves out (shown only when there are any).
+  if (count("wiki", "skipped")) wiki.skipped = count("wiki", "skipped");
   return {
     run_id: need(manifest, "run_id"),
     search_status: need(manifest, "search_status"),
@@ -75,7 +78,7 @@ export function summary(manifest: any): Record<string, any> {
     skipped_preprints: get(manifest, "skipped_preprints", []).length,
     skipped_no_identifier: get(manifest, "skipped_no_identifier", []).length,
     fetch: Object.fromEntries(FETCH_STATES.map(state => [state, count("fetch", state)])),
-    wiki: Object.fromEntries(WIKI_STATES.map(state => [state, count("wiki", state)])),
+    wiki,
   };
 }
 

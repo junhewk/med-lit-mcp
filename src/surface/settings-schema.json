@@ -227,6 +227,12 @@
           "minimum": 1,
           "title": "Tasks Per Conversation",
           "type": "integer"
+        },
+        "full_text_only": {
+          "default": false,
+          "description": "Build the wiki only from articles read in full; abstract-only articles are left out",
+          "title": "Full Text Only",
+          "type": "boolean"
         }
       },
       "title": "WikiSettings",

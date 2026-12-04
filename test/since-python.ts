@@ -8,7 +8,14 @@
  * - wiki_tasks says how a new conversation resumes, and in a review that the report follows the wiki.
  * - An entity page nests its synthesis's sections under '## Synthesis' ('### Overview', ...).
  * - A source page carries the article's full text.
+ * - add_full_text stores a PDF found outside the fetch's sources (a tool Python does not have), and
+ *   the fetch guide and step point to it.
+ * - wiki.full_text_only builds the wiki from articles read in full only (a setting Python does not
+ *   have; with it off, as in every comparison, nothing else changes).
  */
+
+/** Tools Python 0.4.0 does not have: compared with Python only in the tool count. */
+export const NEW_TOOLS = ["add_full_text"];
 
 /** research_next's confirm values, in pydantic's refusal of any other. */
 export function sinceArguments(text: string): string {
@@ -34,12 +41,22 @@ are marked skipped and listed in skipped_over_limit; report them. fetch.mode abs
     `Articles the researcher included with review_article are fetched first, then the search's relevance
 ranking. With a project fetch.limit, articles beyond it are marked skipped and listed in
 skipped_over_limit; report them. Raising or removing the limit fetches them on the next call.
-fetch.mode abstract_only skips full text.`,
+fetch.mode abstract_only skips full text.
+When you or the researcher find an open-access PDF of an abstract_only or failed article elsewhere,
+store it with add_full_text(run_id, uid, url=...); for a site that refuses automated downloads, the
+researcher downloads it and you pass path= (with url= where it is published). Give first_page and
+last_page when the PDF holds more than the article. Never read such a copy yourself in place of
+med-lit: the wiki and the report use only text med-lit stores.`,
   ]],
   wiki: [[
     `the next step. The rules are also in guide "extraction", "duplicates" and "synthesis".`,
     `the next step. When it says export, call export_wiki; in a review, then call research_next(run_id):
 the report comes next. The rules are also in guide "extraction", "duplicates" and "synthesis".`,
+  ], [
+    `a per-call max_pages cannot exceed it.`,
+    `a per-call max_pages cannot exceed it.
+With the project's wiki.full_text_only, the wiki is built only from articles read in full: what was
+extracted from abstracts leaves the graph, and pages that cited it come back for an update.`,
   ]],
 };
 

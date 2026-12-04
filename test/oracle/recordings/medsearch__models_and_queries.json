@@ -1049,6 +1049,14 @@
   "error": "ValidationError",
   "message": "limit_per_source must be a positive integer or 'all'"
  },
+ "32bda4cf650626888506df21": {
+  "error": "TypeError",
+  "message": "'int' object is not iterable"
+ },
+ "33aba534886b4e35c31ed46a": {
+  "error": "ValidationError",
+  "message": "mode must be quick or review"
+ },
  "37f5f1984ff66bd0e00c3dd1": {
   "error": "ValidationError",
   "message": "precision variant is unavailable for pubmed"
@@ -2767,6 +2775,105 @@
    ]
   }
  },
+ "8e3827cb9e024fa06a476dc1": {
+  "value": {
+   "schema_version": "2",
+   "tool_version": "0.5.2",
+   "mode": "review",
+   "created_at": "2026-08-08T00:00:00+00:00",
+   "question": {
+    "schema_version": "2",
+    "framework": "PICO",
+    "question": "Does CGM improve HbA1c in adults with type 2 diabetes?",
+    "components": {
+     "population": {
+      "groups": [
+       {
+        "label": "population",
+        "text": "adults with type 2 diabetes",
+        "synonyms": [
+         "T2DM"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Diabetes Mellitus, Type 2"
+        ]
+       }
+      ]
+     },
+     "intervention": {
+      "groups": [
+       {
+        "label": "intervention",
+        "text": "continuous glucose monitoring",
+        "synonyms": [
+         "CGM"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Continuous Glucose Monitoring"
+        ]
+       }
+      ]
+     },
+     "comparison": {
+      "groups": [
+       {
+        "label": "comparison",
+        "text": "self-monitoring",
+        "synonyms": [
+         "SMBG"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     },
+     "outcome": {
+      "groups": [
+       {
+        "label": "outcome",
+        "text": "glycated hemoglobin",
+        "synonyms": [
+         "HbA1c"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     }
+    },
+    "filters": {
+     "from_date": "2020-01-01",
+     "to_date": "2026-08-08",
+     "languages": [
+      "English"
+     ],
+     "publication_types": [
+      "Randomized Controlled Trial"
+     ],
+     "exclude_preprints": false
+    },
+    "sources": [],
+    "exclude_sources": []
+   },
+   "limit_per_source": 20,
+   "strategies": {
+    "pubmed": {
+     "source": "pubmed",
+     "query": "term",
+     "precision_query": null,
+     "selected_variant": "sensitivity",
+     "request_parameters": {},
+     "warnings": [],
+     "degradations": []
+    }
+   },
+   "warnings": [
+    "Comparison/outcome/context components are retained as optional precision additions and are not required by the default high-recall query."
+   ]
+  }
+ },
  "913fead4a0e61ebe51637ee2": {
   "error": "TypeError",
   "message": "'int' object is not iterable"
@@ -2775,9 +2882,17 @@
   "error": "ValueError",
   "message": "dictionary update sequence element #0 has length 1; 2 is required"
  },
+ "9779a1df524509ed9796e1a7": {
+  "error": "ValidationError",
+  "message": "limit_per_source must be a positive integer or 'all'"
+ },
  "9907d5f03420044a37c3cae6": {
   "error": "ValidationError",
   "message": "unsupported strategy schema_version"
+ },
+ "9923b606153f0545927de9db": {
+  "error": "ValidationError",
+  "message": "limit_per_source must be a positive integer or 'all'"
  },
  "9c08e92d4a18fc8164d64cbe": {
   "error": "ValidationError",
@@ -3018,9 +3133,17 @@
   "error": "ValidationError",
   "message": "strategies.pubmed.degradations[0] must be an object"
  },
+ "ae17584bd3448371b26c3214": {
+  "error": "ValidationError",
+  "message": "at least one source strategy is required"
+ },
  "b070a5130fe2676549a599c0": {
   "error": "ValidationError",
   "message": "group.label is required"
+ },
+ "b3899f846adce5b59883acd6": {
+  "error": "ValidationError",
+  "message": "v0.1 run directories cannot be resumed by v0.2; re-plan the v1 question"
  },
  "b4775bab733ce001ed2e7517": {
   "error": "ValidationError",

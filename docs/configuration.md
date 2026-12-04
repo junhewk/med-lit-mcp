@@ -39,7 +39,8 @@ Each review keeps its own settings in `med-lit.settings.json`, a visible file at
 | `fetch.mode` | `"full_text"` | `"abstract_only"` skips PMC and Unpaywall. |
 | `wiki.max_pages` | 3 | Pages (about 12,000 characters each) read from each article for the wiki. The reader, `get_article_page` and `record_extraction` all keep to it; a per-call `max_pages` can only ask for fewer. |
 | `wiki.min_sources` | 2 | Source articles an entity needs before it gets a synthesis page; others stay as stubs. |
-| `wiki.tasks_per_conversation` | 5 | For clients without subagents (Claude Desktop): wiki tasks done in one conversation before the agent asks you to continue in a new one. |
+| `wiki.tasks_per_conversation` | 5 | For clients without subagents (Claude Desktop, ChatGPT): wiki tasks done in one conversation before the agent asks you to continue in a new one. |
+| `wiki.full_text_only` | `false` | Build the wiki only from articles read in full. Evidence already extracted from abstracts leaves the wiki, and the export leaves abstract-only articles out; see [Wiki](workflow.md#wiki). |
 | `research.mode` | `null` | `"basic"` (titles and abstracts, a report from the abstracts), `"full"` (also full text and the wiki) or `"deep"` (full mode in rounds until the evidence is enough). `research_next` asks for it first. See [research modes](workflow.md#research-modes). |
 | `research.max_screened` | `null` | Stop screening once this many articles are screened, best-triaged first, and write the report from those. It is checked between sessions of 20. `null` screens all, asking after each session (basic and full). Deep mode ignores it: each round keeps `research.round_articles` and screens them all. |
 | `research.deep_rounds` | 3 | Deep mode: rounds in all, the first search included (1–10). |

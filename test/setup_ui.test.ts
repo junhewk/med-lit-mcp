@@ -87,7 +87,7 @@ describe("SetupUITests", () => {
     keys.setKey(keys.BY_NAME.scopus, "existing-secret");
     const result = await request("/api/save", values({ keys: { scopus: { action: "keep" } } }));
     assert.equal(result.connected, true, JSON.stringify(result));
-    assert.equal(result.tools, 42);
+    assert.equal(result.tools, 43);
     assert.ok(server.succeeded);
     assert.ok(await server.finished.wait(1));
     assert.equal(keys.readKeys().SCOPUS_API_KEY, "existing-secret");
@@ -175,7 +175,7 @@ describe("SetupUITests", () => {
 
   test("test_native_handshake", { timeout: 200_000 }, async () => {
     const result = await checkConnection(selfCommand("mcp"));
-    assert.deepEqual(result, { connected: true, tools: 42 });
+    assert.deepEqual(result, { connected: true, tools: 43 });
   });
 
   test("test_folder_selection_and_cancel_leave_settings_unchanged", async () => {

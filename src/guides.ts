@@ -189,7 +189,12 @@ retry_abstract_only=true and retry_failed=true try those articles again (each on
 Articles the researcher included with review_article are fetched first, then the search's relevance
 ranking. With a project fetch.limit, articles beyond it are marked skipped and listed in
 skipped_over_limit; report them. Raising or removing the limit fetches them on the next call.
-fetch.mode abstract_only skips full text.`,
+fetch.mode abstract_only skips full text.
+When you or the researcher find an open-access PDF of an abstract_only or failed article elsewhere,
+store it with add_full_text(run_id, uid, url=...); for a site that refuses automated downloads, the
+researcher downloads it and you pass path= (with url= where it is published). Give first_page and
+last_page when the PDF holds more than the article. Never read such a copy yourself in place of
+med-lit: the wiki and the report use only text med-lit stores.`,
   wiki: `# Building the wiki
 
 Call wiki_tasks(run_id). It returns the current step (extract, duplicates, synthesize, export) as
@@ -199,7 +204,9 @@ one after another, with only those tools; otherwise do the tasks yourself in ord
 in portions (remaining_tasks): call wiki_tasks again when the tasks are done, for the rest and then
 the next step. When it says export, call export_wiki; in a review, then call research_next(run_id):
 the report comes next. The rules are also in guide "extraction", "duplicates" and "synthesis".
-An article's pages are read up to the project's wiki.max_pages; a per-call max_pages cannot exceed it.`,
+An article's pages are read up to the project's wiki.max_pages; a per-call max_pages cannot exceed it.
+With the project's wiki.full_text_only, the wiki is built only from articles read in full: what was
+extracted from abstracts leaves the graph, and pages that cited it come back for an update.`,
   extraction: "# Extracting entities and relationships from a page\n\n" + extractionContract(),
   duplicates: "# Resolving possible duplicates\n\n" + DUPLICATES_CONTRACT,
   synthesis: "# Writing and updating an entity page\n\n" + SYNTHESIS_CONTRACT,

@@ -152,11 +152,32 @@ function article(conn: Connection, uid: string): Row {
 
 const pagesOf = (row: Row): string[] => paginate(str(truthy(row.title) ? row.title : row.uid), str(row.full_text));
 
-function fetchedUids(manifest: any): string[] {
+/** wiki.full_text_only: the wiki is built only from articles read in full. */
+export const fullTextOnly = (project: Project): boolean => loadSettings(project.root).wiki.full_text_only === true;
+
+/** Included articles the wiki is built from: fetched ones, or with onlyFullText those read in full. */
+function fetchedUids(manifest: any, onlyFullText = false): string[] {
   const revision = get(manifest, "selection_revision");
+  const kinds = onlyFullText ? ["full_text"] : ["full_text", "abstract_only"];
   return Object.entries<any>(need(manifest, "articles"))
-    .filter(([, item]) => isEligible(item, revision) && ["full_text", "abstract_only"].includes(need(item, "fetch")))
+    .filter(([, item]) => isEligible(item, revision) && kinds.includes(need(item, "fetch")))
     .map(([uid]) => uid);
+}
+
+/** The error when a run has no article for the wiki. */
+function noArticles(onlyFullText: boolean): string {
+  return onlyFullText
+    ? "No included article has full text, and this project's wiki.full_text_only builds the wiki from full text only"
+    : "No fetched included articles; run fetch_articles first";
+}
+
+/** The error for an article the wiki does not take, saying why when it is the full-text setting. */
+function notInWiki(manifest: any, uid: string, onlyFullText: boolean): ValueError {
+  const item = get(need(manifest, "articles"), uid);
+  if (onlyFullText && get(item, "fetch") === "abstract_only") {
+    return new ValueError(`${uid} has only an abstract, and this project's wiki.full_text_only leaves such articles out of the wiki`);
+  }
+  return new ValueError(`${uid} is not a fetched, included article in this run`);
 }
 
 function markStale(conn: Connection, entityIds: Iterable<number>): void {
@@ -195,25 +216,58 @@ function resetIfChanged(conn: Connection, row: Row): void {
  */
 export function withdrawArticle(conn: Connection, uid: string, minSources: number): Set<number> {
   return transaction(conn, () => {
-    const touched = new Set<number>([...conn.execute("SELECT entity_id FROM kg_mentions WHERE article_uid=?", [uid])].map(r => r.entity_id));
-    conn.execute("DELETE FROM kg_mentions WHERE article_uid=?", [uid]);
-    conn.execute("DELETE FROM kg_relationship_evidence WHERE article_uid=?", [uid]);
-    conn.execute(
-      "DELETE FROM kg_relationships WHERE id NOT IN (SELECT DISTINCT relationship_id FROM kg_relationship_evidence)",
-    );
-    conn.execute("DELETE FROM kg_extraction_pages WHERE article_uid=?", [uid]);
+    const touched = dropGraph(conn, uid, minSources);
     conn.execute("DELETE FROM articles WHERE uid=?", [uid]);
-    markStale(conn, touched);
-    if (touched.size) {
-      const marks = marksFor(touched.size);
-      conn.execute(
-        `DELETE FROM kg_syntheses WHERE entity_id IN (${marks}) AND entity_id IN
-                    (SELECT entity_id FROM kg_entity_stats WHERE source_count < ?)`,
-        [...touched, minSources],
-      );
-    }
     return touched;
   });
+}
+
+/**
+ * Take an article's mentions, relationship evidence and extraction pages out of the graph (inside
+ * a transaction). Entity pages that cited it are marked for an update, which lists it among the
+ * removed sources; pages left with too few sources lose their synthesis.
+ */
+function dropGraph(conn: Connection, uid: string, minSources: number): Set<number> {
+  const touched = new Set<number>([...conn.execute("SELECT entity_id FROM kg_mentions WHERE article_uid=?", [uid])].map(r => r.entity_id));
+  conn.execute("DELETE FROM kg_mentions WHERE article_uid=?", [uid]);
+  conn.execute("DELETE FROM kg_relationship_evidence WHERE article_uid=?", [uid]);
+  conn.execute(
+    "DELETE FROM kg_relationships WHERE id NOT IN (SELECT DISTINCT relationship_id FROM kg_relationship_evidence)",
+  );
+  conn.execute("DELETE FROM kg_extraction_pages WHERE article_uid=?", [uid]);
+  markStale(conn, touched);
+  if (touched.size) {
+    const marks = marksFor(touched.size);
+    conn.execute(
+      `DELETE FROM kg_syntheses WHERE entity_id IN (${marks}) AND entity_id IN
+                  (SELECT entity_id FROM kg_entity_stats WHERE source_count < ?)`,
+      [...touched, minSources],
+    );
+  }
+  return touched;
+}
+
+/**
+ * wiki.full_text_only: take what was extracted from abstract-only articles out of the graph, so
+ * entity pages and the export rest only on articles read in full. The articles stay stored: with
+ * the setting off they are extracted again, and full text added later brings them in.
+ */
+export function leaveOutAbstracts(conn: Connection, minSources: number): string[] {
+  const uids: string[] = conn.execute(
+    `SELECT uid FROM articles a WHERE content_type='abstract_only'
+       AND (kg_sha256 IS NOT NULL OR kg_page_count IS NOT NULL
+            OR EXISTS (SELECT 1 FROM kg_extraction_pages p WHERE p.article_uid = a.uid)
+            OR EXISTS (SELECT 1 FROM kg_mentions m WHERE m.article_uid = a.uid))
+       ORDER BY uid`,
+  ).fetchall().map(r => r.uid);
+  if (!uids.length) return uids;
+  transaction(conn, () => {
+    for (const uid of uids) {
+      dropGraph(conn, uid, minSources);
+      conn.execute("UPDATE articles SET kg_sha256=NULL, kg_page_count=NULL, kg_completed_at=NULL WHERE uid=?", [uid]);
+    }
+  });
+  return uids;
 }
 
 function cap(row: Row, maxPages: number | null): number {
@@ -336,14 +390,17 @@ export async function nextArticle(runId: string, maxPages: number | null = null,
 function nextArticleNow(runId: string, maxPages: number | null, uid: string | null): [Record<string, any>, string[]] {
   const [project] = locate(runId);
   const manifest = loadManifest(runId);
-  const runUids = fetchedUids(manifest);
-  if (!runUids.length) throw new ValueError("No fetched included articles; run fetch_articles first");
-  if (uid !== null && !runUids.includes(uid)) throw new ValueError(`${uid} is not a fetched, included article in this run`);
+  const settings = loadSettings(project.root).wiki;
+  const onlyFullText = settings.full_text_only === true;
+  const runUids = fetchedUids(manifest, onlyFullText);
+  if (!runUids.length) throw new ValueError(noArticles(onlyFullText));
+  if (uid !== null && !runUids.includes(uid)) throw notInWiki(manifest, uid, onlyFullText);
   const uids = uid !== null ? [uid] : runUids;
   const requested = maxPages;
-  maxPages = loadSettings(project.root).wiki.max_pages;
+  maxPages = settings.max_pages;
   const finished: string[] = [];
   return database(project.db, conn => {
+    if (onlyFullText) leaveOutAbstracts(conn, settings.min_sources);
     const pending: [Row, number, number[]][] = [];
     for (const candidate of uids) {
       let row = conn.execute("SELECT * FROM articles WHERE uid=?", [candidate]).fetchone();
@@ -379,8 +436,9 @@ function nextArticleNow(runId: string, maxPages: number | null, uid: string | nu
 export function getPage(runId: string, uid: string, page: number): Record<string, any> {
   const [project] = locate(runId);
   const manifest = loadManifest(runId);
-  const uids = fetchedUids(manifest);
-  if (!uids.includes(uid)) throw new ValueError(`${uid} is not a fetched, included article in this run`);
+  const onlyFullText = fullTextOnly(project);
+  const uids = fetchedUids(manifest, onlyFullText);
+  if (!uids.includes(uid)) throw notInWiki(manifest, uid, onlyFullText);
   return database(project.db, conn => {
     const row = article(conn, uid);
     const pages = pagesOf(row);
@@ -508,8 +566,9 @@ export async function recordExtraction(
 ): Promise<Record<string, any>> {
   const client = options.client ?? null;
   const [project, dir] = locate(runId);
+  const onlyFullText = fullTextOnly(project);
   return lockedRun(dir, manifest => {
-    if (!fetchedUids(manifest).includes(uid)) throw new ValueError(`${uid} is not a fetched, included article in this run`);
+    if (!fetchedUids(manifest, onlyFullText).includes(uid)) throw notInWiki(manifest, uid, onlyFullText);
     return database(project.db, conn => {
       const row = article(conn, uid);
       if (row.content_sha256 !== contentSha256) throw new ValueError("Article text changed; call next_wiki_article again");
@@ -759,7 +818,7 @@ export function listDuplicateCandidates(project: Project, runId: string | null =
     ).fetchall();
     let allowed: Set<number> | null = null;
     if (runId) {
-      const uids = fetchedUids(loadManifest(runId));
+      const uids = fetchedUids(loadManifest(runId), fullTextOnly(project));
       const marks = marksFor(uids.length);
       allowed = new Set(conn.execute(`SELECT DISTINCT entity_id FROM kg_mentions WHERE article_uid IN (${marks})`, uids).fetchall().map(r => r.entity_id));
     }
@@ -1013,12 +1072,13 @@ export const UPDATE_PAGE = (
 
 export async function nextSynthesis(project: Project, runId: string | null = null, minSources: number | null = null): Promise<Record<string, any>> {
   const sources = truthy(minSources) ? (minSources as number) : loadSettings(project.root).wiki.min_sources;
+  const onlyFullText = fullTextOnly(project);
   let uids: string[] | null = null;
   if (runId) {
     const [owner, dir] = locate(runId);
     if (owner.id !== project.id) throw new ValueError(`Run ${runId} belongs to project '${owner.name}'`);
     uids = await lockedRun(dir, manifest => {
-      const fetched = fetchedUids(manifest);
+      const fetched = fetchedUids(manifest, onlyFullText);
       if (!same(get(manifest, "wiki_min_sources"), sources)) {
         manifest.wiki_min_sources = sources;
         saveRun(dir, manifest);
@@ -1031,6 +1091,7 @@ export async function nextSynthesis(project: Project, runId: string | null = nul
     return { done: true, note: "This bot run reached its safety limit on entity pages (bot.max_syntheses); the rest wait for the next run" };
   }
   return databaseAsync(project.db, async conn => {
+    if (onlyFullText) leaveOutAbstracts(conn, sources);
     const [queue, blocked] = synthesisQueue(conn, uids, sources);
     if (!queue.length) {
       if (runId) await finishArticles(runId);
@@ -1207,8 +1268,24 @@ export async function finishArticles(runId: string): Promise<void> {
   const changed = await lockedRun(dir, manifest => database(project.db, conn => {
     const configured = get(manifest, "wiki_min_sources");
     const minSources = Math.trunc(Number(truthy(configured) ? configured : loadSettings(project.root).wiki.min_sources));
+    const onlyFullText = fullTextOnly(project);
+    // wiki.full_text_only: abstract-only articles are "skipped" for the wiki, and back to "pending"
+    // once the setting is off or their full text arrives (fetching it sets "pending" itself).
+    let scoped = false;
+    const revision = get(manifest, "selection_revision");
+    for (const item of Object.values<any>(need(manifest, "articles"))) {
+      const leftOut = onlyFullText && isEligible(item, revision) && get(item, "fetch") === "abstract_only";
+      if (leftOut && item.wiki !== "skipped") {
+        item.wiki = "skipped";
+        delete item.wiki_completed_at;
+        scoped = true;
+      } else if (!leftOut && item.wiki === "skipped") {
+        item.wiki = "pending";
+        scoped = true;
+      }
+    }
     let anyChanged = false;
-    for (const uid of fetchedUids(manifest)) {
+    for (const uid of fetchedUids(manifest, onlyFullText)) {
       const item = manifest.articles[uid];
       if (item.wiki !== "kg_complete") continue;
       const waiting = conn.execute(
@@ -1224,7 +1301,7 @@ export async function finishArticles(runId: string): Promise<void> {
         anyChanged = true;
       }
     }
-    if (anyChanged) saveRun(dir, manifest);
+    if (anyChanged || scoped) saveRun(dir, manifest);
     return anyChanged;
   }));
   if (changed) {
@@ -1247,15 +1324,17 @@ function scope(kind: string): string {
 export function workPlan(runId: string, maxSyntheses: number | null = null): Record<string, any> {
   const [project] = locate(runId);
   const manifest = loadManifest(runId);
-  const uids = fetchedUids(manifest);
-  if (!uids.length) throw new ValueError("No fetched included articles; run fetch_articles first");
   const projectSettings = loadSettings(project.root);
   const settings = projectSettings.wiki;
+  const onlyFullText = settings.full_text_only === true;
+  const uids = fetchedUids(manifest, onlyFullText);
+  if (!uids.length) throw new ValueError(noArticles(onlyFullText));
   // In a review research_next leads: after the wiki, the report.
   const review = project.mode !== "bot" && truthy(projectSettings.research?.mode);
   const configured = get(manifest, "wiki_min_sources");
   const minSources = Math.trunc(Number(truthy(configured) ? configured : settings.min_sources));
   const [articles, pendingDuplicates, queue] = database(project.db, conn => {
+    if (onlyFullText) leaveOutAbstracts(conn, minSources);
     const found: [string, string, number][] = [];
     for (const uid of uids) {
       const row = conn.execute("SELECT * FROM articles WHERE uid=?", [uid]).fetchone();
@@ -1324,10 +1403,12 @@ export function workPlan(runId: string, maxSyntheses: number | null = null): Rec
     ));
     step = "synthesize";
   } else {
+    const leftOut = onlyFullText ? fetchedUids(manifest).length - uids.length : 0;
     return {
       step: "export",
       tasks: [],
       next: `Call export_wiki(project=${name}); the wiki is the folder ${project.root}.`
+        + (leftOut ? ` ${leftOut} included article(s) with only an abstract are left out of it (wiki.full_text_only); say so.` : "")
         + (review ? ` The review is not finished: then call research_next(run_id='${runId}'), which leads to the report.` : ""),
     };
   }

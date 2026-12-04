@@ -84,7 +84,7 @@ bash install.sh                                              # macOS, Linux
 powershell -ExecutionPolicy Bypass -File .\install-windows.ps1   # Windows
 ```
 
-The same command installs and updates. The script needs Node.js 22.13 or later with npx: if it is missing, the script says where to get it. It then runs the release it names (`npx -y med-lit-mcp@0.5.1 setup`) and checks the saved configuration. Options: `--client NAME` (repeatable: `hermes`, `claude-code`, `codex`, `pi`; default: every one found), `--email`, `--projects-dir`, `--yes`, `--no-register`, `--terminal` (PowerShell: `-Client`, `-Email`, `-ProjectsDir`, `-Yes`, `-NoRegister`, `-Terminal`). The scripts only run `setup`, which you can also run yourself:
+The same command installs and updates. The script needs Node.js 22.13 or later with npx: if it is missing, the script says where to get it. It then runs the release it names (`npx -y med-lit-mcp@0.5.2 setup`) and checks the saved configuration. Options: `--client NAME` (repeatable: `hermes`, `claude-code`, `codex`, `pi`; default: every one found), `--email`, `--projects-dir`, `--yes`, `--no-register`, `--terminal` (PowerShell: `-Client`, `-Email`, `-ProjectsDir`, `-Yes`, `-NoRegister`, `-Terminal`). The scripts only run `setup`, which you can also run yourself:
 
 ```bash
 npx -y med-lit-mcp setup
@@ -160,9 +160,9 @@ In Claude Desktop, use the extension rather than the med-lit plugin (**Customize
 `connect` and `setup` run these for you. To register by hand, first save your settings without registering (`npx -y med-lit-mcp setup --no-register`), then:
 
 ```bash
-hermes mcp add med-lit --command npx --connect-timeout 180 --args -y med-lit-mcp@0.5.1 mcp
-claude mcp add med-lit --scope user -- npx -y med-lit-mcp@0.5.1 mcp
-codex mcp add med-lit -- npx -y med-lit-mcp@0.5.1 mcp
+hermes mcp add med-lit --command npx --connect-timeout 180 --args -y med-lit-mcp@0.5.2 mcp
+claude mcp add med-lit --scope user -- npx -y med-lit-mcp@0.5.2 mcp
+codex mcp add med-lit -- npx -y med-lit-mcp@0.5.2 mcp
 ```
 
 For manual Codex registration, use the absolute path to `npx` if the desktop app has a minimal `PATH` (and add Node's folder to the server's `PATH`), and set `startup_timeout_sec = 180` and `tool_timeout_sec = 600` in `[mcp_servers.med-lit]`. `connect codex` does this for you.
@@ -178,7 +178,7 @@ Instead of the extension, you can add the server to `claude_desktop_config.json`
   "mcpServers": {
     "med-lit": {
       "command": "/usr/local/bin/npx",
-      "args": ["-y", "med-lit-mcp@0.5.1", "mcp"],
+      "args": ["-y", "med-lit-mcp@0.5.2", "mcp"],
       "env": {"PATH": "/usr/local/bin:/usr/bin:/bin", "NCBI_EMAIL": "you@example.org"}
     }
   }

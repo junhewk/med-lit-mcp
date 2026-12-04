@@ -11,6 +11,8 @@ import { ValueError, isOSError, pyLen } from "../src/compat/py.ts";
 import { encodedSize, responseBytes } from "../src/limits.ts";
 import { ENTITY_TYPES, MENTION_ROLES } from "../src/ontology.ts";
 import { runDir } from "../src/projects.ts";
+import { summary } from "../src/runs.ts";
+import * as settings from "../src/settings.ts";
 import { MIGRATIONS, RUN_FILE, database, readJson } from "../src/store.ts";
 import * as wiki from "../src/wiki.ts";
 import * as wikiExport from "../src/wiki_export.ts";
@@ -133,6 +135,52 @@ describe("WikiTests", () => {
     const body = "## Overview\n\n" + "Chatbots helped [pubmed:1] and [pubmed:2]. ".repeat(6);
     await wiki.recordSynthesis(c.project, context.id, context.input_digest, "Chatbots.", body, ["support"], []);
     assert.equal(wiki.workPlan(runId).step, "export");
+  });
+
+  test("full_text_only_takes_abstract_evidence_out_of_the_wiki_and_back", async () => {
+    const change = (changes: Record<string, unknown>) =>
+      settings.writeSettings(c.project.root, settings.applyChanges(settings.loadSettings(c.project.root), changes));
+    const manifest = () => readJson(path.join(runDir(runId), RUN_FILE));
+    const sources = () => fs.readdirSync(path.join(c.project.root, "sources")).filter(name => name.endsWith(".md"));
+    change({ "wiki.min_sources": 1 });
+    await extract("pubmed:1", [entity("chatbot", "The chatbot")]);
+    await extract("pubmed:2", [entity("chatbot", "cardiology")]);
+    const first = await wiki.nextSynthesis(c.project, runId);
+    const body = "## Overview\n\n" + "Chatbots helped [pubmed:1] and [pubmed:2]. ".repeat(6);
+    await wiki.recordSynthesis(c.project, first.id, first.input_digest, "Chatbots.", body, ["support"], []);
+    await wikiExport.exportWiki(c.project);
+    assert.equal(sources().length, 2);
+
+    // On: the abstract's mentions leave the graph, and the page that cited it is due for an update.
+    change({ "wiki.full_text_only": true });
+    let plan = wiki.workPlan(runId);
+    assert.equal(scalar("SELECT COUNT(*) FROM kg_mentions WHERE article_uid='pubmed:2'"), 0);
+    assert.equal(scalar("SELECT COUNT(*) FROM kg_extraction_pages WHERE article_uid='pubmed:2'"), 0);
+    assert.equal(plan.step, "synthesize");
+    const update = await wiki.nextSynthesis(c.project, runId);
+    assert.deepEqual([update.mode, update.removed_sources, update.sources.map((s: Dict) => s.uid)], ["update", ["pubmed:2"], ["pubmed:1"]]);
+    await wiki.recordSynthesis(c.project, update.id, update.input_digest, "Chatbots.", "## Overview\n\n" + "Chatbots helped [pubmed:1]. ".repeat(8), ["support"], []);
+    plan = wiki.workPlan(runId);
+    assert.equal(plan.step, "export");
+    assert.ok(plan.next.includes("1 included article(s) with only an abstract are left out of it (wiki.full_text_only)"), plan.next);
+    await raisesValue(() => wiki.nextArticle(runId, null, "pubmed:2"), /only an abstract.*wiki\.full_text_only/);
+    const exported = await wikiExport.exportWiki(c.project);
+    assert.equal(exported.source_pages, 1);
+    assert.deepEqual(sources().length, 1);
+    assert.ok(fs.readFileSync(path.join(c.project.root, "index.md"), "utf8").includes("Built from articles read in full only: 1 stored article(s) with only an abstract are left out."));
+    const graph = JSON.parse(fs.readFileSync(exported.graph, "utf8"));
+    assert.deepEqual(graph.articles.map((a: Dict) => a.uid), ["pubmed:1"]);
+    assert.equal(manifest().articles["pubmed:2"].wiki, "skipped");
+    assert.equal(summary(manifest()).wiki.skipped, 1);
+
+    // Off again: the abstract is extracted afresh.
+    change({ "wiki.full_text_only": false });
+    plan = wiki.workPlan(runId);
+    assert.equal(plan.step, "extract");
+    assert.ok(plan.tasks[0].includes("article pubmed:2"));
+    await wikiExport.exportWiki(c.project);
+    assert.equal(manifest().articles["pubmed:2"].wiki, "pending");
+    assert.ok(!("skipped" in summary(manifest()).wiki));
   });
 
   test("test_next_article_can_be_scoped_to_one_article", async () => {

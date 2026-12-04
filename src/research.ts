@@ -460,7 +460,7 @@ export async function researchNext(name: string | null = null, runId: string | n
         ...base,
         ...stepOf(
           "fetch",
-          `Call fetch_articles(run_id='${runId}') until remaining is 0, then research_next(run_id='${runId}'). Report articles that have only an abstract.`,
+          `Call fetch_articles(run_id='${runId}') until remaining is 0, then research_next(run_id='${runId}'). Report articles that have only an abstract; an open-access PDF of one found elsewhere goes in with add_full_text (guide('fetch')).`,
           { to_fetch: queued.length },
         ),
       };

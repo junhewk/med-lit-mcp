@@ -5,7 +5,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "med-lit-mcp@0.5.1",
+        "med-lit-mcp@0.5.2",
         "mcp"
       ],
       "startup_timeout_sec": 180,

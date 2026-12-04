@@ -112,7 +112,7 @@ describe("ServerToolTests", () => {
     const listed = await client.listTools();
     assertCompleteAnnotations(listed);
     const tools: Record<string, any> = Object.fromEntries(listed.map(tool => [tool.name, tool]));
-    assert.equal(Object.keys(tools).length, 42);
+    assert.equal(Object.keys(tools).length, 43);
     assert.ok(JSON.stringify(tools.validate_question.inputSchema).includes("semantic-scholar"));
     assert.ok(!JSON.stringify(tools.start_search.inputSchema).includes("components"));
     // Clients that load tools on demand find tools by name: every tool is named in the
@@ -260,7 +260,7 @@ describe("StdioTests", () => {
         assert.equal(initialized.serverInfo.version, VERSION);
         const listed = await request("tools/list");
         assertCompleteAnnotations(listed.tools);
-        assert.equal(listed.tools.length, 42);
+        assert.equal(listed.tools.length, 43);
         const result = await request("tools/call", { name: "list_projects", arguments: {} });
         assert.equal(result.isError, false);
       });
@@ -284,7 +284,7 @@ describe("StdioTests", () => {
     } finally {
       fs.rmSync(data, { recursive: true, force: true });
     }
-    assert.equal(names.size, 28);
+    assert.equal(names.size, 29);
     assert.ok(names.has("create_project"));
     assert.ok(names.has("fetch_articles"));
     assert.ok(!names.has("next_wiki_article"));
@@ -314,7 +314,7 @@ describe("StdioTests", () => {
       });
       assert.equal(completed.status, 0, completed.stderr);
       const report = JSON.parse(completed.stdout);
-      assert.deepEqual([report.database_schema, report.ncbi_email, report.tools], [2, false, 42]);
+      assert.deepEqual([report.database_schema, report.ncbi_email, report.tools], [2, false, 43]);
       assert.deepEqual(report.projects, []);
       assert.deepEqual(report.stages, ["search", "screening", "fetch", "wiki"]);
       assert.ok(completed.stderr.includes("NCBI_EMAIL"));

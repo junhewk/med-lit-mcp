@@ -1,7 +1,7 @@
 {
   "python_version": "0.4.0",
   "name": "med-lit",
-  "instructions": "med-lit runs an auditable medical literature review: project -> search -> screening -> (fetch -> wiki)\n-> report. For a researcher's question, research_next leads the whole review: call it, do what its\n`do` says, and call it again. When a step has ask_researcher=true, show the researcher what it lists,\nask, and stop until they answer. Two modes: basic (titles and abstracts, a report from the abstracts)\nfull (also full text and the evidence wiki) and deep (full mode in rounds that search again until\nthe evidence is enough). Only verbatim quotes count as evidence; uncertain\nscreening decisions are the researcher's. State lives on disk: check research_next or get_run_status\nrather than chat history.\n\nFirst-time setup: call med_lit_settings(action='status'). If unconfigured, open its private form with\nmed_lit_settings(action='open'); ask the researcher to complete it and wait. Never ask for email or\nAPI keys in chat, read credential files, capture the form, or return private values to the model.\nThe form sends settings directly to med-lit. Call status again when the researcher has finished.\n\nTools by stage (if your client loads tools on demand, look them up by these names):\n- research: research_next (the next step of a review); next_report + record_report (the report that\n  answers the question, written after screening); record_evaluation (deep mode: is a round's evidence enough)\n- projects: list_projects, create_project, open_project, project_settings (show the review's settings\n  when presenting the search question; change them only as the researcher asks)\n- setup: med_lit_settings (private form or boolean configuration status), review_defaults (defaults\n  for new reviews or bots; no credentials)\n- search: validate_question -> start_search(question_id); resume_search; add_skipped_articles (only\n  when the researcher asks for articles skipped for having no DOI or PMID)\n- screening: set_screening_criteria, next_triage_batch + record_triage_scores (rank titles first),\n  next_screening_batch, record_screening_decisions (20 articles per session), review_article\n- fetch: fetch_articles\n- wiki: wiki_tasks (start here and follow it), export_wiki\n- status: get_run_status, list_runs, list_articles\n- bot (scheduled jobs of bot projects only; follow the job's prompt): bot_start, bot_next, bot_finish.\n- bot management (normal researcher chats only): bot_sources lists tried searches; create_bot copies\n  one into a scheduled bot; manage_bot shows or updates its schedule, settings, question and criteria,\n  pauses, resumes or archives it. Preview changes with confirmed=false, show the proposal and wait\n  for approval before confirmed=true. Scheduled bots cannot manage themselves or other bots.\n  In normal chat, decide a bot's uncertain articles with review_article.\n- rules: guide(topic) with workflow, research, question, screening, fetch, wiki, report, evaluation,\n  extraction, duplicates, synthesis or ontology. Read guide(\"workflow\") first, and the stage's guide before starting it.\n",
+  "instructions": "med-lit runs an auditable medical literature review: project -> search -> screening -> (fetch -> wiki)\n-> report. For a researcher's question, research_next leads the whole review: call it, do what its\n`do` says, and call it again. When a step has ask_researcher=true, show the researcher what it lists,\nask, and stop until they answer. Two modes: basic (titles and abstracts, a report from the abstracts)\nfull (also full text and the evidence wiki) and deep (full mode in rounds that search again until\nthe evidence is enough). Only verbatim quotes count as evidence; uncertain\nscreening decisions are the researcher's. State lives on disk: check research_next or get_run_status\nrather than chat history.\nEverything the review produces comes from these tools. When the researcher asks for something they\ncannot do, say so and offer the closest option (a project setting, add_full_text); never build a\nwiki, report or evidence outside med-lit, or present such work as the review's.\n\nFirst-time setup: call med_lit_settings(action='status'). If unconfigured, open its private form with\nmed_lit_settings(action='open'); ask the researcher to complete it and wait. Never ask for email or\nAPI keys in chat, read credential files, capture the form, or return private values to the model.\nThe form sends settings directly to med-lit. Call status again when the researcher has finished.\n\nTools by stage (if your client loads tools on demand, look them up by these names):\n- research: research_next (the next step of a review); next_report + record_report (the report that\n  answers the question, written after screening); record_evaluation (deep mode: is a round's evidence enough)\n- projects: list_projects, create_project, open_project, project_settings (show the review's settings\n  when presenting the search question; change them only as the researcher asks)\n- setup: med_lit_settings (private form or boolean configuration status), review_defaults (defaults\n  for new reviews or bots; no credentials)\n- search: validate_question -> start_search(question_id); resume_search; add_skipped_articles (only\n  when the researcher asks for articles skipped for having no DOI or PMID)\n- screening: set_screening_criteria, next_triage_batch + record_triage_scores (rank titles first),\n  next_screening_batch, record_screening_decisions (20 articles per session), review_article\n- fetch: fetch_articles; add_full_text (a PDF found elsewhere, or one the researcher downloaded)\n- wiki: wiki_tasks (start here and follow it), export_wiki\n- status: get_run_status, list_runs, list_articles\n- bot (scheduled jobs of bot projects only; follow the job's prompt): bot_start, bot_next, bot_finish.\n- bot management (normal researcher chats only): bot_sources lists tried searches; create_bot copies\n  one into a scheduled bot; manage_bot shows or updates its schedule, settings, question and criteria,\n  pauses, resumes or archives it. Preview changes with confirmed=false, show the proposal and wait\n  for approval before confirmed=true. Scheduled bots cannot manage themselves or other bots.\n  In normal chat, decide a bot's uncertain articles with review_article.\n- rules: guide(topic) with workflow, research, question, screening, fetch, wiki, report, evaluation,\n  extraction, duplicates, synthesis or ontology. Read guide(\"workflow\") first, and the stage's guide before starting it.\n",
   "tools": [
     {
       "name": "med_lit_settings",
@@ -2227,6 +2227,102 @@
       }
     },
     {
+      "name": "add_full_text",
+      "description": "Store an included article's full text from a PDF found outside fetch_articles' sources: an\n    open-access url, or a path to a PDF already downloaded to this computer (for sites that refuse\n    automated downloads; give url too, as where it is published). The text must name the article's\n    title or DOI unless the researcher confirms it is the article. Rules: guide(\"fetch\").",
+      "inputSchema": {
+        "properties": {
+          "run_id": {
+            "description": "Run ID from start_search",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "uid": {
+            "description": "The included article",
+            "title": "Uid",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Where the PDF is published (downloaded unless path is given)",
+            "title": "Url"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Absolute path to a PDF already downloaded to this computer",
+            "title": "Path"
+          },
+          "first_page": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "First PDF page of the article, when the PDF holds more (an issue or a collection)",
+            "title": "First Page"
+          },
+          "last_page": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Last PDF page of the article",
+            "title": "Last Page"
+          },
+          "confirmed": {
+            "default": false,
+            "description": "The researcher confirmed this PDF is the article, though its text names neither title nor DOI",
+            "title": "Confirmed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "run_id",
+          "uid"
+        ],
+        "title": "add_full_textArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "add_full_textDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
       "name": "next_report",
       "description": "Get what the report is written from: the question, the search and screening facts, and the\n    included articles' evidence, in portions (repeat while remaining > 0). Reads only (may create the\n    project database). Rules: guide(\"report\").",
       "inputSchema": {
@@ -4174,7 +4270,8 @@
       "record_evaluation"
     ],
     "fetch": [
-      "fetch_articles"
+      "fetch_articles",
+      "add_full_text"
     ],
     "wiki": [
       "wiki_tasks",

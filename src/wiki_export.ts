@@ -19,8 +19,17 @@ import { quote } from "./compat/url.ts";
 import { nameKey } from "./matching.ts";
 import { ONTOLOGY_VERSION, graphType } from "./ontology.ts";
 import type { Project } from "./projects.ts";
+import { loadSettings } from "./settings.ts";
 import { type Connection, RUN_FILE, atomicJson, atomicText, database, now, readJson, transaction } from "./store.ts";
 import { VERSION } from "./version.ts";
+
+/**
+ * The stored articles the wiki shows: all of them, or with wiki.full_text_only those read in full
+ * (a WHERE clause for the articles table).
+ */
+function shownArticles(project: Project): string {
+  return loadSettings(project.root).wiki.full_text_only === true ? " WHERE content_type='full_text'" : "";
+}
 
 export const GENERATOR = "generator: med-lit-mcp";
 export const GRAPH_FILE = "sgb-export.json";
@@ -395,7 +404,8 @@ export function renderIndex(project: Project, conn: Connection): string {
   const stubs = conn.execute(
     "SELECT COUNT(*) FROM kg_entities e WHERE NOT EXISTS (SELECT 1 FROM kg_syntheses y WHERE y.entity_id = e.id)",
   ).scalar();
-  const sources = conn.execute("SELECT COUNT(*) FROM articles").scalar();
+  const shown = shownArticles(project);
+  const sources = conn.execute(`SELECT COUNT(*) FROM articles${shown}`).scalar();
   const lines: string[] = [
     frontMatter({ type: "index", project: project.name, ontology: `med-lit/${ONTOLOGY_VERSION}` }),
     `# ${project.name}`,
@@ -404,6 +414,13 @@ export function renderIndex(project: Project, conn: Connection): string {
       + `${sources} source articles. See [the update log](log.md).`,
     "",
   ];
+  if (shown) {
+    const leftOut = conn.execute("SELECT COUNT(*) FROM articles WHERE content_type!='full_text'").scalar();
+    lines.push(
+      `Built from articles read in full only: ${leftOut} stored article(s) with only an abstract are left out.`,
+      "",
+    );
+  }
   let current: string | null = null;
   for (const row of rows) {
     if (row.entity_type !== current) {
@@ -475,7 +492,7 @@ function writePages(project: Project, conn: Connection, options: { onlyMissing: 
   const root = project.root;
   type Render = (conn: Connection, key: any) => [string, string];
   const rows: [string, any, any, Render][] = conn.execute(LIVE_ENTITIES).fetchall().map(r => ["entities", r.id, r.page_name, renderEntity]);
-  rows.push(...conn.execute("SELECT uid, page_name FROM articles ORDER BY uid").fetchall().map(r => ["sources", r.uid, r.page_name, renderSource] as [string, any, any, Render]));
+  rows.push(...conn.execute(`SELECT uid, page_name FROM articles${shownArticles(project)} ORDER BY uid`).fetchall().map(r => ["sources", r.uid, r.page_name, renderSource] as [string, any, any, Render]));
   const pages: Record<string, Map<any, string | null>> = { entities: new Map(), sources: new Map() };
   const notOverwritten: string[] = [];
   for (const [folder, key, pageName, render] of rows) {
@@ -517,7 +534,7 @@ export function renderGraph(
     aliases: aliases.get(row.id) ?? [],
     page: entityPages.get(row.id) ?? null,
   }));
-  const articles = conn.execute("SELECT uid, title, doi, pub_date, content_type FROM articles ORDER BY uid").fetchall().map(row => ({
+  const articles = conn.execute(`SELECT uid, title, doi, pub_date, content_type FROM articles${shownArticles(project)} ORDER BY uid`).fetchall().map(row => ({
     uid: row.uid,
     title: row.title,
     doi: row.doi,
@@ -626,7 +643,10 @@ function globMarkdown(dir: string): string[] {
 }
 
 export async function exportWiki(project: Project): Promise<Record<string, any>> {
-  const { finishArticles } = await import("./wiki.ts");
+  const { finishArticles, leaveOutAbstracts } = await import("./wiki.ts");
+  const wikiSettings = loadSettings(project.root).wiki;
+  // Before the runs are finished, so entity pages that cited an abstract are due for an update.
+  if (wikiSettings.full_text_only === true) database(project.db, conn => leaveOutAbstracts(conn, wikiSettings.min_sources));
   for (const file of globChildFiles(project.runs, RUN_FILE)) {
     try {
       const manifest = readJson(file);

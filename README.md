@@ -53,6 +53,20 @@ The report is written for a reader who did not see the review: a short answer fi
 
 You can also run each stage yourself ("Screen it. Include … exclude …", "Fetch the included articles and build the wiki"). Each review is a self-contained project folder. Open it in Obsidian with *Open folder as vault*.
 
+**Full text from elsewhere.** When med-lit finds only an abstract but you know of a free PDF, ask the agent to add it. It stores the PDF from its address, or from a copy you downloaded in your browser when the site blocks automated downloads (`add_full_text`); for an issue or a collection, only the article's pages. To build the wiki only from articles read in full, ask for the project setting `wiki.full_text_only`. The report still covers every included article.
+
+**Long reviews in Claude Desktop and ChatGPT.** Clients that cannot hand work to subagents pause the wiki after a few tasks (`wiki.tasks_per_conversation`, 5 by default) and say how to go on: open a new conversation and say *Continue med-lit run \<run id\>*. Everything is saved in the project folder. Do the same after reinstalling or updating the plugin, since an old conversation may no longer reach med-lit.
+
+## What's new in 0.5.2
+
+From the ChatGPT review finished on 0.5.1, where the agent worked around two things med-lit could not do:
+
+- **Add a full text med-lit could not find.** `add_full_text` stores an included article's PDF from its URL, or from a copy you downloaded in your browser for sites that refuse automated downloads; for an issue or a collection, only the article's pages. The text must name the article's title or DOI unless you confirm it is the article.
+- **A wiki from full text only.** With the project setting `wiki.full_text_only`, the wiki is built only from articles read in full: evidence already taken from abstracts leaves it, and the pages that cited it are updated.
+- **The review stays in med-lit.** When you ask for something med-lit cannot do, the agent is told to say so and offer the closest option, not to build a wiki or report on its own.
+
+See the [validation record](https://github.com/junhewk/med-lit-mcp/blob/main/docs/validation/typescript-port-20261203.md#the-chatgpt-review-finished-on-051-and-what-052-changes).
+
 ## What's new in 0.5.1
 
 Fixes from full reviews in Claude Desktop and ChatGPT desktop Work:

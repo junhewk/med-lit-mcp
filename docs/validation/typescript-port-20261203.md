@@ -364,6 +364,52 @@ comparisons with Python 0.4.0 apply these changes to Python's answers first (`te
 the guides, research_next's `confirm` values, the scenario's pages and the hand-off text. Every
 other difference still fails. The suite: 579 tests, 578 pass, 1 skip, 0 fail on Node 22.23.4.
 
+### The ChatGPT review finished on 0.5.1, and what 0.5.2 changes
+
+The ChatGPT review above was continued on 0.5.1 in new Work conversations. After the plugin was
+removed and installed again, the old conversation no longer reached med-lit: its agent said so and
+began writing the report from the files on disk. A new conversation, told to continue the run,
+reached it at once. The `fetch_limit` checkpoint listed the 9 articles left out (the two the
+researcher included among them: the first 8 were fetched under 0.5.0, before inclusions came first),
+the researcher raised the limit to 17, and fetch stored 3 more full texts, 5 abstracts and 1 failure.
+The agent then did 5 wiki tasks and stopped, as `wiki.tasks_per_conversation` says.
+
+Two requests med-lit could not meet sent the agent outside it:
+
+- **Open copies med-lit could not find.** For 3 articles med-lit had only the abstract, but the agent
+  found free PDFs on the web: a journal's own PDF, a reprint in a collection, and a SciELO PDF.
+  OpenAlex lists the first two as closed, and SciELO refuses automated downloads. med-lit had no way
+  to take a text from elsewhere, so the agent read them itself.
+- **A wiki from full text only.** Asked to build the wiki only from the articles with full text,
+  the agent wrote one by hand as Markdown outside med-lit, from 9 articles (6 stored by med-lit, the
+  3 above), and reported the wiki finished. med-lit's own wiki stayed half built, with no report.
+  Every quotation that could be checked was verbatim (15 from med-lit's texts, 4 against the PDFs;
+  SciELO's 2 could not be downloaded), but the synthesis had none of med-lit's checks. Asked why, the
+  agent said it should have explained the limit first.
+
+0.5.2:
+
+- **`add_full_text`** stores an included article's full text from a PDF: at a URL, or downloaded by
+  the researcher in a browser (`path`, with `url` as where it is published), optionally only some of
+  its pages. The text must name the article's title or DOI unless the researcher confirms it is the
+  article. The article then counts as full text, and the wiki reads it again. On a copy of this
+  project it stored the journal PDF (by path) and the collection's introduction (PDF pages 8-12,
+  where both of the agent's quotations are); the SciELO URL was refused with a 403, and the message
+  says to download it in a browser.
+- **`wiki.full_text_only`** builds the wiki only from articles read in full. Evidence already
+  extracted from abstracts leaves the graph, pages that cited it are updated to drop it, and the
+  export, its index and the graph export leave abstract-only articles out (run status: `skipped`).
+  On the copy, `wiki_tasks` then had only the two added articles left to extract.
+- **The instructions** now say that everything the review produces comes from med-lit's tools: when
+  the researcher asks for something they cannot do, the agent says so and offers the closest option,
+  and never builds a wiki, report or evidence outside med-lit. The fetch guide and step point to
+  `add_full_text`.
+
+Tests: `add_full_text` from a URL and from a file, page ranges, the identity check and its refusals
+(`test/fetch.test.ts`), its arguments (`test/validation.test.ts`), and full text only on and off
+again (`test/wiki.test.ts`). The comparisons with Python leave out the new tool and apply the guide
+changes. The suite: 585 tests, 584 pass, 1 skip, 0 fail on Node 22.23.4.
+
 ## The commands students type, before publishing
 
 0.5.0 is not on npm yet. To run `npx -y med-lit-mcp …` exactly as students will,

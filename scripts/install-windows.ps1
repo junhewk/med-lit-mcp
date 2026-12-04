@@ -115,7 +115,7 @@ if ($Dev) {
     $runnerArgs = @((Join-Path $Dev 'server\med-lit-mcp.mjs'))
 } else {
     $runner = $npx.Source
-    $runnerArgs = @('-y', 'med-lit-mcp@0.5.1')
+    $runnerArgs = @('-y', 'med-lit-mcp@0.5.2')
 }
 
 try {

@@ -2,7 +2,7 @@
  * Tool arguments are accepted, coerced and refused exactly as Python 0.4.0's FastMCP and pydantic
  * did: the same validated values (defaults filled, in field order) and the same error text, for
  * every tool and argument, over a spread of odd values; research_next's confirm has gained a value
- * since (test/since-python.ts).
+ * since, and add_full_text is new (test/since-python.ts).
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -12,7 +12,7 @@ import { definition } from "../src/server.ts";
 import surface from "../src/surface/surface.json" with { type: "json" };
 import { QUESTION } from "./helpers.ts";
 import { pyCall } from "./oracle.ts";
-import { sinceArguments } from "./since-python.ts";
+import { NEW_TOOLS, sinceArguments } from "./since-python.ts";
 
 const RUN = "0123456789abcdef0123456789abcdef";
 const def = definition();
@@ -60,7 +60,7 @@ type Case = { tool: string; arguments: Record<string, unknown> };
 
 function cases(): Case[] {
   const out: Case[] = [];
-  for (const tool of surface.tools) {
+  for (const tool of surface.tools.filter(tool => !NEW_TOOLS.includes(tool.name))) {
     const base = baseline(tool.name);
     out.push({ tool: tool.name, arguments: base });
     out.push({ tool: tool.name, arguments: { ...base, not_an_argument: 1 } });
@@ -144,4 +144,15 @@ test("tool arguments validate as in Python", () => {
     if (actual !== expected) differences.push(`${JSON.stringify(c).slice(0, 300)}\n  python: ${expected.slice(0, 600)}\n  ts:     ${actual.slice(0, 600)}`);
   });
   assert.equal(differences.length, 0, `${differences.length} of ${all.length} differ:\n${differences.slice(0, 40).join("\n")}`);
+});
+
+test("add_full_text arguments: defaults filled, odd values refused", () => {
+  const check = (args: Record<string, unknown>) => tsAnswer({ tool: "add_full_text", arguments: args }) as any;
+  assert.deepEqual(check({ run_id: RUN, uid: "pubmed:1", url: "https://x.example/a.pdf" }).ok, {
+    run_id: RUN, uid: "pubmed:1", url: "https://x.example/a.pdf", path: null, first_page: null, last_page: null, confirmed: false,
+  });
+  assert.match(check({ run_id: RUN }).error, /uid\n  Field required/);
+  assert.match(check({ run_id: "x", uid: "pubmed:1" }).error, /String should match pattern/);
+  assert.match(check({ run_id: RUN, uid: "pubmed:1", first_page: 0 }).error, /greater than or equal to 1/);
+  assert.match(check({ run_id: RUN, uid: "pubmed:1", confirmed: "maybe" }).error, /valid boolean/);
 });

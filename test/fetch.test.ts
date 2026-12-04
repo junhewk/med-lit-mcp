@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import * as fetch from "../src/fetch.ts";
 import { ValueError } from "../src/compat/py.ts";
 import { runDir } from "../src/projects.ts";
@@ -239,4 +239,73 @@ test("port_unpaywall_request_and_answers", async () => {
   assert.deepEqual(await lookup("10.1/gone"), []);
   fakeHttp(() => { throw new fetch.HTTPError(500, "Internal Server Error"); });
   await assert.rejects(lookup("10.1/error"), /HTTP Error 500: Internal Server Error/);
+});
+
+describe("add_full_text", () => {
+  const TITLE = "Communication training with language models";
+  /** A PDF with about 2,500 characters of article text, its title on the given page (1-based; 0 for none). */
+  const articlePdf = (titlePage = 1, pages = 2): Buffer => tinyPdf(Array.from({ length: pages }, (_, p) => [
+    ...(p + 1 === titlePage ? [TITLE] : []),
+    ...Array.from({ length: 30 }, (_, n) => `Page ${p + 1} line ${n}: students practised consultations with a simulated patient chatbot.`),
+  ]));
+  const stored = (runId: string) => readJson(path.join(runDir(runId), RUN_FILE)).articles["pubmed:123"];
+  const refused = (pattern: RegExp) => (error: unknown) => error instanceof ValueError && pattern.test(error.message);
+
+  test("stores_a_pdf_from_a_url_as_full_text", async () => {
+    const runId = makeRun(c);
+    await fetch.fetchBatch(runId); // the abstract first, as in a review
+    assert.equal(stored(runId).fetch, "abstract_only");
+    const calls = fakeHttp(() => articlePdf());
+    const result = await fetch.addFullText(runId, "pubmed:123", { url: "https://journal.example/a.pdf" });
+    assert.deepEqual(calls, ["https://journal.example/a.pdf"]);
+    assert.deepEqual([result.fetch, result.fetch_method, result.pages, result.wiki], ["full_text", "added_pdf_url", [1, 2], "pending"]);
+    const item = stored(runId);
+    assert.deepEqual([item.fetch, item.source_url, item.fetch_details.via, item.fetch_details.confirmed_by_researcher], ["full_text", "https://journal.example/a.pdf", "add_full_text", false]);
+    const text = fs.readFileSync(path.join(runDir(runId), item.text_file), "utf8");
+    assert.ok(text.startsWith(TITLE) && text.includes("Page 2 line 29"));
+    const row = database(c.project.db, conn => conn.execute("SELECT content_type, fetch_method, content_sha256 FROM articles WHERE uid='pubmed:123'").fetchone()!);
+    assert.deepEqual([row.content_type, row.fetch_method, row.content_sha256], ["full_text", "added_pdf_url", item.content_sha256]);
+  });
+
+  test("reads_a_downloaded_pdf_and_only_the_articles_pages", async () => {
+    const runId = makeRun(c);
+    const file = path.join(c.root, "issue.pdf");
+    fs.writeFileSync(file, articlePdf(2, 3));
+    const result = await fetch.addFullText(runId, "pubmed:123", { path: file, url: "https://journal.example/issue", firstPage: 2, lastPage: 3 });
+    assert.deepEqual([result.fetch_method, result.pages, result.source_url], ["added_pdf_file", [2, 3], "https://journal.example/issue"]);
+    const item = stored(runId);
+    assert.equal(item.fetch_details.file, "issue.pdf");
+    const text = fs.readFileSync(path.join(runDir(runId), item.text_file), "utf8");
+    assert.ok(!text.includes("Page 1 line") && text.includes("Page 3 line 0"));
+    await assert.rejects(fetch.addFullText(runId, "pubmed:123", { path: file, firstPage: 3, lastPage: 4 }), refused(/has 3 page\(s\)/));
+    await assert.rejects(fetch.addFullText(runId, "pubmed:123", { path: "issue.pdf" }), refused(/absolute path/));
+    await assert.rejects(fetch.addFullText(runId, "pubmed:123", { path: path.join(c.root, "missing.pdf") }), refused(/No file at/));
+  });
+
+  test("needs_the_title_or_doi_unless_the_researcher_confirms", async () => {
+    const runId = makeRun(c);
+    fakeHttp(() => articlePdf(0));
+    await assert.rejects(fetch.addFullText(runId, "pubmed:123", { url: "https://x.example/other.pdf" }), refused(/names neither this article's title nor its DOI/));
+    assert.equal(stored(runId).fetch, "pending");
+    const result = await fetch.addFullText(runId, "pubmed:123", { url: "https://x.example/other.pdf", confirmed: true });
+    assert.equal(result.fetch, "full_text");
+    assert.equal(stored(runId).fetch_details.confirmed_by_researcher, true);
+    // The DOI alone also names it.
+    assert.ok(fetch.namesArticle("doi: 10.1/ EXAMPLE", { title: "Something else entirely", doi: "10.1/example" }));
+    assert.ok(fetch.namesArticle("COMMUNICATION TRAINING\nwith language-models", { title: TITLE, doi: null }));
+  });
+
+  test("refuses_what_is_not_an_included_articles_pdf", async () => {
+    const runId = makeRun(c);
+    fakeHttp(url => (url.includes("page") ? Buffer.from("<html>Just a moment...</html>") : url.includes("short") ? tinyPdf([[TITLE]]) : articlePdf()));
+    await assert.rejects(fetch.addFullText(runId, "pubmed:123", { url: "https://x.example/page" }), refused(/Not a PDF/));
+    await assert.rejects(fetch.addFullText(runId, "pubmed:123", { url: "https://x.example/short.pdf" }), refused(/Only \d+ characters/));
+    await assert.rejects(fetch.addFullText(runId, "pubmed:9", { url: "https://x.example/a.pdf" }), refused(/Unknown article IDs: pubmed:9/));
+    await assert.rejects(fetch.addFullText(runId, "pubmed:123", { url: "ftp://x.example/a.pdf" }), refused(/http\(s\)/));
+    await assert.rejects(fetch.addFullText(runId, "pubmed:123", {}), refused(/Give url/));
+    patch(c, fetch.hooks, "safeHttp", async () => { throw new fetch.HTTPError(403, "Forbidden"); });
+    await assert.rejects(fetch.addFullText(runId, "pubmed:123", { url: "https://x.example/a.pdf" }), refused(/Could not download .*download the PDF in a browser/));
+    const excluded = makeRun(c, null, { include: false, runId: "b".repeat(32) });
+    await assert.rejects(fetch.addFullText(excluded, "pubmed:123", { url: "https://x.example/a.pdf" }), refused(/not included in the current selection: pubmed:123/));
+  });
 });

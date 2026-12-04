@@ -128,6 +128,8 @@ Claude Code also exposes the guided prompts `/mcp__med-lit__research_question` (
 
 Fetch tries PMC full text (NCBI, then Europe PMC). For articles without a PMCID it asks [Unpaywall](https://unpaywall.org) for legal open-access copies of the DOI, preferring a PMC copy and otherwise extracting text from an open-access PDF. The abstract is the last resort, and abstract-only articles are always labelled as such. Articles you included yourself (`review_article`) are fetched first, then the rest in search-rank order, so a `fetch.limit` keeps your own choices and then the best-ranked. Articles skipped for the limit are fetched once it is raised or removed. The source, license and version (published, accepted or submitted) of each full text are recorded. To retry abstract-only articles later, ask for a fetch with `retry_abstract_only`.
 
+Some open copies are outside what PMC and Unpaywall know: a journal's own free PDF, or an article reprinted in a collection. `add_full_text` stores one as the article's full text, from its URL or, for sites that refuse automated downloads, from a PDF you downloaded in your browser (the agent passes its path, with the URL where it is published). For a PDF that holds more than the article, such as an issue, give the article's first and last PDF page. The text must name the article's title or DOI; if it does not and you confirm it is the article, the agent passes `confirmed=true`, and that is recorded. The article then counts as full text everywhere, and the wiki reads it again. Agents are told to use this rather than read such copies themselves: the wiki and the report use only text med-lit stores, so they can check every quotation.
+
 ## Wiki
 
 The wiki is built from paged article text of about 12,000 characters per page, without truncation.
@@ -140,6 +142,7 @@ The wiki is built from paged article text of about 12,000 characters per page, w
 - Entities, roles and relationships follow the [ontology](wiki.md#entity-types-roles-and-relationships).
 - Article pages are large, so `wiki_tasks` splits the work into self-contained tasks: one per article, then duplicate review, then batches of five entity pages. Each task carries the full rules of its kind (the same text as `guide`), and the plan names the tools it may use (`tools`), so a subagent gets the ontology and evidence rules whether or not it reads a guide. Clients that can delegate (Hermes subagents, Claude Code agents, pi) give each task to a fresh subagent, which keeps the main conversation short; clients that can scope a subagent's tools give it only those. Other clients work through the same tasks in order, at most `wiki.tasks_per_conversation` in one conversation; the agent then tells you to continue in a new one and how to resume the run there. A long step comes in portions: call `wiki_tasks` again for the rest. In a review the report follows the wiki: the last step says to call `research_next` again.
 - Each article is read up to `wiki.max_pages` pages. That limit holds for every tool that reads or records pages; a per-call `max_pages` can only ask for fewer. To read more of an article, change the setting.
+- **Full text only.** With `wiki.full_text_only`, the wiki is built only from articles read in full. Anything already extracted from abstracts leaves the graph; entity pages that cited it come back as updates that must drop it, and pages left with too few sources lose their synthesis. The export then has source pages only for full-text articles, and its index says how many abstract-only articles it leaves out. Their run status shows `wiki: skipped`. The report still covers every included article. Turning the setting off brings the abstracts back for extraction, and full text added later brings an article in.
 
 To open and use the result, see [The wiki in Obsidian](wiki.md).
 
@@ -157,7 +160,7 @@ Long steps are split into bounded calls. If a call reports `running` or `remaini
 | Search | `validate_question`, `start_search`, `resume_search`, `add_skipped_articles` |
 | Guidance | `guide` (rules for each stage, on demand) |
 | Screening | `set_screening_criteria`, `next_triage_batch`, `record_triage_scores`, `next_screening_batch`, `record_screening_decisions`, `review_article` |
-| Fetch | `fetch_articles` |
+| Fetch | `fetch_articles`, `add_full_text` |
 | Wiki | `wiki_tasks`, `next_wiki_article`, `get_article_page`, `record_extraction`, `find_entities`, `list_duplicate_candidates`, `resolve_duplicates`, `merge_entities`, `next_synthesis`, `record_synthesis`, `export_wiki` |
 | Status | `list_runs`, `get_run_status`, `list_articles` |
 | Bot management | `bot_sources`, `create_bot`, `manage_bot` (normal researcher chats; changes require a preview and approval) |

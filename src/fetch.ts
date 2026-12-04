@@ -10,12 +10,12 @@ import {
   squash, truthy,
 } from "./compat/py.ts";
 import { quote, urlencode } from "./compat/url.ts";
-import { ncbiApiKey, ncbiEmail } from "./config.ts";
+import { ncbiApiKey, ncbiEmail, userPath } from "./config.ts";
 import { pdfPageTexts } from "./pdf.ts";
 import { locate } from "./projects.ts";
 import { fetchOrder, limitPlan, requireSelectionComplete, selectedUids, summary } from "./runs.ts";
 import { loadSettings } from "./settings.ts";
-import { type Connection, type SqlValue, atomicText, databaseAsync, lockedRun, now, saveRun, transaction } from "./store.ts";
+import { type Connection, type SqlValue, atomicText, database, databaseAsync, lockedRun, now, saveRun, transaction } from "./store.ts";
 import { VERSION } from "./version.ts";
 
 export const MAX_BODY = 10 * 1024 * 1024;
@@ -244,18 +244,20 @@ export async function unpaywallLocations(doi: string): Promise<Record<string, an
 
 const HYPHEN_BREAK = /([\p{L}\p{N}_])-\n([\p{L}\p{N}_])/gu;
 
+/** Pages read from a PDF. */
+export const PDF_PAGES = 80;
+
+const isPdf = (data: Uint8Array): boolean => Buffer.from(data.subarray(0, 5)).equals(Buffer.from("%PDF-"));
+
 /** Plain text of a PDF, one block per page, with line-break hyphenation undone. */
 export async function pdfText(data: Uint8Array): Promise<string> {
-  if (!Buffer.from(data.subarray(0, 5)).equals(Buffer.from("%PDF-"))) {
-    throw new ValueError("Not a PDF (the host may require a browser or a login)");
-  }
-  const blocks: string[] = [];
-  for (let raw of await pdfPageTexts(data, 80)) {
-    raw = raw.replace(HYPHEN_BREAK, "$1$2");
-    const text = squash(raw);
-    if (text) blocks.push(text);
-  }
-  return blocks.join("\n\n");
+  return (await pdfPages(data)).filter(text => text).join("\n\n");
+}
+
+/** Each page's plain text (empty for a page without text), with line-break hyphenation undone. */
+export async function pdfPages(data: Uint8Array): Promise<string[]> {
+  if (!isPdf(data)) throw new ValueError("Not a PDF (the host may require a browser or a login)");
+  return (await pdfPageTexts(data, PDF_PAGES)).map(raw => squash(raw.replace(HYPHEN_BREAK, "$1$2")));
 }
 
 /** Full text via Unpaywall: a PMC copy when one exists, otherwise an open-access PDF. */
@@ -531,5 +533,120 @@ export async function fetchBatch(
   });
 }
 
+// ---------------------------------------------------------------------------------------------
+// Full text found outside the fetch's sources
+
+/** Letters and digits only, lower case, single spaces: a title as it can be found in PDF text. */
+function plain(text: string): string {
+  return text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+/** Whether the text names the article: its title, or its DOI. */
+export function namesArticle(text: string, record: Record<string, any>): boolean {
+  const title = plain(str(get(record, "title") || ""));
+  if (title.length >= 10 && plain(text).includes(title)) return true;
+  const doi = str(get(record, "doi") || "").toLowerCase().replace(/\s+/g, "");
+  return doi.length > 0 && text.toLowerCase().replace(/\s+/g, "").includes(doi);
+}
+
+/**
+ * Store the full text of an included article from a PDF the researcher or the agent found: at an
+ * open-access URL, or already downloaded to this computer (for sites that refuse automated
+ * downloads). The text must name the article's title or DOI unless the researcher confirms it is
+ * the article. It then counts as full text like any fetched article, and the wiki reads it again.
+ */
+export async function addFullText(
+  runId: string,
+  uid: string,
+  options: { url?: string | null; path?: string | null; firstPage?: number | null; lastPage?: number | null; confirmed?: boolean } = {},
+): Promise<Record<string, any>> {
+  const url = pyStrip(options.url ?? "");
+  const file = pyStrip(options.path ?? "");
+  if (!url && !file) throw new ValueError("Give url (an open-access PDF) or path (a PDF already downloaded to this computer)");
+  if (url && !/^https?:\/\//i.test(url)) throw new ValueError("url must be an http(s) address");
+  const [project, dir] = locate(runId);
+  return lockedRun(dir, async manifest => {
+    selectedUids(manifest, [uid]); // an included article of this run
+    const item = manifest.articles[uid];
+    let data: Uint8Array;
+    if (file) {
+      if (!(path.isAbsolute(file) || file.startsWith("~"))) throw new ValueError("path must be an absolute path to the PDF");
+      const resolved = userPath(file);
+      if (!isFile(resolved)) throw new ValueError(`No file at ${resolved}`);
+      if (fs.statSync(resolved).size > MAX_BODY) throw new ValueError("The file is over the 10 MB limit");
+      data = fs.readFileSync(resolved);
+    } else {
+      try {
+        data = await hooks.safeHttp(url);
+      } catch (error) {
+        if (!(isOsError(error) || isValueError(error))) throw error;
+        throw new ValueError(
+          `Could not download ${url}: ${pySlice(errorText(error), 0, 200)}. If the site refuses automated downloads, `
+          + "the researcher can download the PDF in a browser; then pass its path, with url as where it is published",
+        );
+      }
+    }
+    if (!isPdf(data)) {
+      throw new ValueError(
+        "Not a PDF: the address may lead to a web page, a login or a browser check. Give the PDF itself, or a downloaded copy's path",
+      );
+    }
+    const pages = await hooks.pdfPages(data);
+    const first = options.firstPage ?? 1;
+    const last = options.lastPage ?? pages.length;
+    if (!(first >= 1 && first <= last && last <= pages.length)) {
+      throw new ValueError(
+        `The PDF has ${pages.length} page(s) med-lit reads (at most ${PDF_PAGES}); first_page and last_page must lie within them`,
+      );
+    }
+    const text = pages.slice(first - 1, last).filter(page => page).join("\n\n");
+    if (pyLen(text) < MIN_PDF_TEXT) {
+      throw new ValueError(
+        `Only ${pyLen(text)} characters of text on pages ${first}-${last}: the PDF may be scanned images, or these are the wrong pages`,
+      );
+    }
+    if (!truthy(options.confirmed) && !namesArticle(text, item.record)) {
+      throw new ValueError(
+        "The text names neither this article's title nor its DOI. Check that it is the article (in a collection, "
+        + "also the pages); if the researcher confirms it is, call add_full_text again with confirmed=true",
+      );
+    }
+    const method = file ? "added_pdf_file" : "added_pdf_url";
+    const [stored, , sourceUrl, , digest] = database(project.db, conn => saveArticle(conn, runId, uid, item.record, [text, "full_text", url, method]));
+    const relative = `sources/${sha256(uid)}.txt`;
+    atomicText(path.join(dir, relative), stored);
+    Object.assign(item, {
+      fetch: "full_text",
+      wiki: same(get(item, "content_sha256"), digest) ? item.wiki : "pending",
+      text_file: relative,
+      content_sha256: digest,
+      source_url: sourceUrl,
+      fetch_method: method,
+      fetched_at: now(),
+      fetch_details: {
+        via: "add_full_text",
+        url: url || null,
+        file: file ? path.basename(file) : null,
+        pages: [first, last],
+        pdf_sha256: sha256(data),
+        confirmed_by_researcher: truthy(options.confirmed),
+      },
+    });
+    delete item.error;
+    saveRun(dir, manifest);
+    return {
+      run_id: runId,
+      uid,
+      fetch: "full_text",
+      fetch_method: method,
+      characters: pyLen(stored),
+      pages: [first, last],
+      source_url: sourceUrl || null,
+      wiki: item.wiki,
+      note: "Stored as this article's full text; the wiki reads it again. Check the article's license before sharing its wiki page.",
+    };
+  });
+}
+
 /** What tests replace (Python's tests patch these module attributes, and time.monotonic). */
-export const hooks = { safeHttp, unpaywallLocations, pdfText, monotonic };
+export const hooks = { safeHttp, unpaywallLocations, pdfText, pdfPages, monotonic };

@@ -30,7 +30,7 @@ export interface SearchSettings {
   languages: string[]; publication_types: string[];
 }
 export interface FetchSettings { limit: number | null; mode: "full_text" | "abstract_only" }
-export interface WikiSettings { max_pages: number | null; min_sources: number; tasks_per_conversation: number }
+export interface WikiSettings { max_pages: number | null; min_sources: number; tasks_per_conversation: number; full_text_only: boolean }
 export interface BotSettings { lookback_days: number; max_new_articles: number; max_syntheses: number }
 export interface ResearchSettings { mode: "basic" | "full" | "deep" | null; max_screened: number | null; deep_rounds: number; round_articles: number }
 /** ProjectSettings.model_dump(): the settings as plain data, in the model's field order. */

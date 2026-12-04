@@ -151,6 +151,8 @@ export const TOOLS: Record<string, ToolHandler> = {
   },
   fetch_articles: ({ run_id, uids, max_items, retry_failed, retry_abstract_only }) =>
     run(async () => (await mod.fetch()).fetchBatch(run_id, uids, { maxItems: max_items, retryFailed: retry_failed, retryAbstractOnly: retry_abstract_only })),
+  add_full_text: ({ run_id, uid, url, path, first_page, last_page, confirmed }) =>
+    run(async () => (await mod.fetch()).addFullText(run_id, uid, { url, path, firstPage: first_page, lastPage: last_page, confirmed })),
   next_report: ({ run_id, offset }) => run(async () => (await mod.research()).nextReport(run_id, offset)),
   record_report: ({ run_id, answer, findings, body, limitations }) =>
     run(async () => (await mod.research()).recordReport(run_id, answer, body, findings, [...limitations])),
