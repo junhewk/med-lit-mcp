@@ -129,6 +129,9 @@ character maps), the pi extension, `README.md`, `LICENSE` and `NOTICE`. `npm pac
 
 1. **Set the version** everywhere it is pinned: `pnpm version:set X.Y.Z` (package.json, src/version.ts,
    both plugin manifests and their npx pins, the docs' commands); `test/release.test.ts` checks them.
+   The search engine's comparisons with Python pass the version to Python, so record them once for the
+   new version: `MED_LIT_ORACLE_PYTHON=.venv/bin/python pnpm test`, with 0.4.0 in `.venv` on the
+   reference Python (3.12.3; see [Comparing with Python](development.md#comparing-with-python)).
 2. **Test.** Review and test the versioned source; see the [release gates](validation.md#release-gates).
 3. **Push the tag `vX.Y.Z`.** The release workflow then:
    1. checks that the tag matches the version;

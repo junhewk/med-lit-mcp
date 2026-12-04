@@ -930,6 +930,10 @@
   "error": "ValidationError",
   "message": "filters.from_date must be YYYY-MM-DD"
  },
+ "27c954bfbe7a0ce77a28f73e": {
+  "error": "ValidationError",
+  "message": "limit_per_source must be a positive integer or 'all'"
+ },
  "2d18e9fa0109022672e116d3": {
   "error": "ValidationError",
   "message": "selected_variant must be sensitivity or precision"
@@ -1064,6 +1068,10 @@
  "4d9c9c5a1687289d9813225f": {
   "error": "ValidationError",
   "message": "group.synonyms must be an array of strings"
+ },
+ "4dd07e0912f8b00c53802ce8": {
+  "error": "ValidationError",
+  "message": "mode must be quick or review"
  },
  "54fe48e39b75a0c9990345de": {
   "value": {
@@ -2117,6 +2125,10 @@
    ]
   }
  },
+ "6ed46a6d289482918f9e96c0": {
+  "error": "ValidationError",
+  "message": "v0.1 run directories cannot be resumed by v0.2; re-plan the v1 question"
+ },
  "6fc3d69872eabe377775b3b3": {
   "error": "ValidationError",
   "message": "filters.from_date must be YYYY-MM-DD"
@@ -3023,6 +3035,105 @@
    "exclude_preprints": false
   }
  },
+ "b9018947773aad4efdf89549": {
+  "value": {
+   "schema_version": "2",
+   "tool_version": "0.5.1",
+   "mode": "review",
+   "created_at": "2026-08-08T00:00:00+00:00",
+   "question": {
+    "schema_version": "2",
+    "framework": "PICO",
+    "question": "Does CGM improve HbA1c in adults with type 2 diabetes?",
+    "components": {
+     "population": {
+      "groups": [
+       {
+        "label": "population",
+        "text": "adults with type 2 diabetes",
+        "synonyms": [
+         "T2DM"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Diabetes Mellitus, Type 2"
+        ]
+       }
+      ]
+     },
+     "intervention": {
+      "groups": [
+       {
+        "label": "intervention",
+        "text": "continuous glucose monitoring",
+        "synonyms": [
+         "CGM"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Continuous Glucose Monitoring"
+        ]
+       }
+      ]
+     },
+     "comparison": {
+      "groups": [
+       {
+        "label": "comparison",
+        "text": "self-monitoring",
+        "synonyms": [
+         "SMBG"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     },
+     "outcome": {
+      "groups": [
+       {
+        "label": "outcome",
+        "text": "glycated hemoglobin",
+        "synonyms": [
+         "HbA1c"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     }
+    },
+    "filters": {
+     "from_date": "2020-01-01",
+     "to_date": "2026-08-08",
+     "languages": [
+      "English"
+     ],
+     "publication_types": [
+      "Randomized Controlled Trial"
+     ],
+     "exclude_preprints": false
+    },
+    "sources": [],
+    "exclude_sources": []
+   },
+   "limit_per_source": 20,
+   "strategies": {
+    "pubmed": {
+     "source": "pubmed",
+     "query": "term",
+     "precision_query": null,
+     "selected_variant": "sensitivity",
+     "request_parameters": {},
+     "warnings": [],
+     "degradations": []
+    }
+   },
+   "warnings": [
+    "Comparison/outcome/context components are retained as optional precision additions and are not required by the default high-recall query."
+   ]
+  }
+ },
  "bfafa83c1b7d749bb5f89605": {
   "value": {
    "schema_version": "2",
@@ -3316,6 +3427,10 @@
    "sources": [],
    "exclude_sources": []
   }
+ },
+ "c5cac5a4dc9c98fc21027ae8": {
+  "error": "TypeError",
+  "message": "'int' object is not iterable"
  },
  "c7ca38eb96eac5c27e3fcf4f": {
   "value": {
@@ -4319,6 +4434,10 @@
    ]
   }
  },
+ "ecde5be4a143bf06927a3e09": {
+  "error": "ValidationError",
+  "message": "limit_per_source must be a positive integer or 'all'"
+ },
  "ed124c3df562266b42f71054": {
   "value": {
    "source": "pubmed",
@@ -4336,6 +4455,10 @@
  "ef54d285015fe3aa3b948022": {
   "error": "ValidationError",
   "message": "source strategy must be an object"
+ },
+ "f1501a69c7777261b6f1c692": {
+  "error": "ValidationError",
+  "message": "at least one source strategy is required"
  },
  "f248bcc9088a0275af2208f0": {
   "value": {

@@ -53,6 +53,17 @@ The report is written for a reader who did not see the review: a short answer fi
 
 You can also run each stage yourself ("Screen it. Include … exclude …", "Fetch the included articles and build the wiki"). Each review is a self-contained project folder. Open it in Obsidian with *Open folder as vault*.
 
+## What's new in 0.5.1
+
+Fixes from full reviews in Claude Desktop and ChatGPT desktop Work:
+
+- **Claude Desktop runs the search.** Desktop refused the background search process; in the extension the search now runs inside the server.
+- **The fetch limit is your call.** When more articles are included than `fetch.limit` allows, the review lists the ones it would leave without full text and asks you to raise the limit or keep it. Articles you included yourself are fetched first, and raising the limit later fetches the skipped ones.
+- **The report follows the wiki.** The wiki's last step, and its hand-off to a new conversation, now lead back to the review, so the agent goes on to the report.
+- **Cleaner wiki pages.** Source pages carry the article's full text, so every quotation can be checked in the wiki; check an article's license before sharing its page. Entity pages nest the synthesis's sections under *Synthesis* and no longer repeat the *Relationships* heading. Existing wikis change on their next export.
+
+See the [validation record](https://github.com/junhewk/med-lit-mcp/blob/main/docs/validation/typescript-port-20261203.md#faults-found-in-both-desktop-reviews-fixed).
+
 ## What's new in 0.5.0
 
 - **Install with Node.js instead of uv.** med-lit is now an npm package written in TypeScript. Codex, ChatGPT desktop and Claude Code install it as a plugin from the `junhewk/med-lit-mcp` marketplace; Hermes and pi connect with one command, `npx -y med-lit-mcp connect hermes` (or `pi`). The only prerequisite is Node.js 22.13 or later from nodejs.org. The Claude Desktop extension carries the server itself.

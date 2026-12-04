@@ -28,7 +28,10 @@ edit("plugins/med-lit/.codex-plugin/plugin.json", data => { data.version = versi
 edit("plugins/med-lit/.codex-plugin/mcp.json", data => {
   data.mcpServers["med-lit"].args = pin(data.mcpServers["med-lit"].args);
 });
-fs.writeFileSync(path.join(repo, "src", "version.ts"), `export const VERSION = "${version}";\n`);
+fs.writeFileSync(
+  path.join(repo, "src", "version.ts"),
+  `/** The package version (package.json's; scripts/version.mts keeps the two in step). */\nexport const VERSION = "${version}";\n`,
+);
 console.log(`src/version.ts: ${version}`);
 // npm pins (med-lit-mcp@0.5.0) and the pi package's git tag (github.com/junhewk/med-lit-mcp@v0.5.0).
 const pinned = /med-lit-mcp@(v?)\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/g;
