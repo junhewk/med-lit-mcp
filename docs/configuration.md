@@ -35,7 +35,7 @@ Each review keeps its own settings in `med-lit.settings.json`, a visible file at
 | `search.years` | `null` | Publication years: `"2020-"`, `"2010-2020"` or `"all"`. `null` means the last three years. Dates written into the question itself take precedence. |
 | `search.preprint_allow` | `false` | Keep preprints (medRxiv, bioRxiv, arXiv, Research Square, SSRN, …). When `false` each source's query excludes them where it can (PubMed, PMC, OpenAlex, Europe PMC); elsewhere they are recognised by venue, DOI and type, dropped, and counted in the run's `skipped_preprints`. |
 | `search.languages`, `search.publication_types` | `[]` | Filters applied when the question has none, for example `["english"]` or `["review"]`. |
-| `fetch.limit` | `null` | Most included articles to fetch per search (in deep mode, across all its rounds). Articles are fetched in search-rank order; those beyond the limit are marked `skipped`. |
+| `fetch.limit` | `null` | Most included articles to fetch per search (in deep mode, across all its rounds). The researcher's own inclusions are fetched first, then the rest in search-rank order; those beyond the limit are marked `skipped` and fetched once the limit is raised. In a review, `research_next` asks before it leaves included articles out. |
 | `fetch.mode` | `"full_text"` | `"abstract_only"` skips PMC and Unpaywall. |
 | `wiki.max_pages` | 3 | Pages (about 12,000 characters each) read from each article for the wiki. The reader, `get_article_page` and `record_extraction` all keep to it; a per-call `max_pages` can only ask for fewer. |
 | `wiki.min_sources` | 2 | Source articles an entity needs before it gets a synthesis page; others stay as stubs. |

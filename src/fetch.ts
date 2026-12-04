@@ -13,7 +13,7 @@ import { quote, urlencode } from "./compat/url.ts";
 import { ncbiApiKey, ncbiEmail } from "./config.ts";
 import { pdfPageTexts } from "./pdf.ts";
 import { locate } from "./projects.ts";
-import { requireSelectionComplete, selectedUids, summary } from "./runs.ts";
+import { fetchOrder, limitPlan, requireSelectionComplete, selectedUids, summary } from "./runs.ts";
 import { loadSettings } from "./settings.ts";
 import { type Connection, type SqlValue, atomicText, databaseAsync, lockedRun, now, saveRun, transaction } from "./store.ts";
 import { VERSION } from "./version.ts";
@@ -424,15 +424,7 @@ export async function fetchBatch(
   return lockedRun(dir, async manifest => {
     requireSelectionComplete(manifest, "fetch");
     const articles = manifest.articles;
-    // Highest-ranked first, so a fetch limit keeps the most relevant articles.
-    const rankKey = (uid: string): [number, number] => {
-      const rank = get(articles[uid], "rank");
-      return [rank === null ? 1 : 0, truthy(rank) ? Number(rank) : 0];
-    };
-    const chosen = selectedUids(manifest, uids)
-      .map(uid => ({ uid, key: rankKey(uid) }))
-      .sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1])
-      .map(entry => entry.uid);
+    const chosen = fetchOrder(articles, selectedUids(manifest, uids));
     const explicit = truthy(uids);
     const retrying = truthy(retryFailed) || truthy(retryAbstractOnly);
     // A retry pass tries each failed/abstract-only article once, so repeated calls finish.
@@ -448,6 +440,8 @@ export async function fetchBatch(
       if (retrying && same(get(item, "fetch_retry"), retryKey)) return false; // already retried in this pass; do not loop on permanent failures
       return (
         item.fetch === "pending"
+        // Skipped for the fetch limit: fetched once the limit is raised or removed.
+        || item.fetch === "skipped"
         || (truthy(retryFailed) && item.fetch === "failed")
         || (truthy(retryAbstractOnly) && item.fetch === "abstract_only")
       );
@@ -455,16 +449,24 @@ export async function fetchBatch(
 
     let queue = chosen.filter(todo);
     const skippedNow: string[] = [];
-    if (limit !== null && limit !== undefined && !explicit) {
-      const attempted = chosen.filter(uid => !["pending", "skipped"].includes(articles[uid].fetch)).length;
-      const room = Math.max(0, limit - attempted);
-      for (const uid of queue.filter(u => articles[u].fetch === "pending").slice(room)) {
-        articles[uid].fetch = "skipped";
-        articles[uid].error = `over the project's fetch limit (${limit})`;
-        skippedNow.push(uid);
+    if (!explicit) {
+      const over = new Set(limitPlan(articles, chosen, limit).over);
+      let changed = false;
+      for (const uid of queue) {
+        const item = articles[uid];
+        if (over.has(uid) && item.fetch === "pending") {
+          item.fetch = "skipped";
+          item.error = `over the project's fetch limit (${limit})`;
+          skippedNow.push(uid);
+          changed = true;
+        } else if (!over.has(uid) && item.fetch === "skipped") {
+          item.fetch = "pending";
+          delete item.error;
+          changed = true;
+        }
       }
-      if (skippedNow.length) saveRun(dir, manifest);
-      queue = queue.filter(uid => !skippedNow.includes(uid));
+      if (changed) saveRun(dir, manifest);
+      queue = queue.filter(uid => !over.has(uid));
     }
     const processed: Record<string, any>[] = [];
     let stopped = "done";

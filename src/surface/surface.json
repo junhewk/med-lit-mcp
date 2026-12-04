@@ -1003,7 +1003,8 @@
               {
                 "enum": [
                   "stop_screening",
-                  "leave_uncertain"
+                  "leave_uncertain",
+                  "keep_fetch_limit"
                 ],
                 "type": "string"
               },
@@ -1012,7 +1013,7 @@
               }
             ],
             "default": null,
-            "description": "Only with the researcher's say-so: stop screening here, or leave the uncertain articles undecided",
+            "description": "Only with the researcher's say-so: stop screening here, leave the uncertain articles undecided, or keep the fetch limit (the articles beyond it are read from the abstract only)",
             "title": "Confirm"
           }
         },

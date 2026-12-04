@@ -7,8 +7,8 @@ A project folder is plain Markdown with YAML front matter and relative links, so
 | File | Contents |
 |---|---|
 | `index.md` | Synthesized entities grouped by type, with a one-line summary each |
-| `entities/<Name>.md` | One page per entity: summary, key aspects, synthesis, relationships with evidence, and source articles with the entity's role in each. Entities without a synthesis yet get a short page listing their mentions. |
-| `sources/<Author Year - Title>.md` | One page per fetched article: bibliographic details, abstract, the entities it mentions and their roles, and a notice when only the abstract was available |
+| `entities/<Name>.md` | One page per entity: summary, key aspects, synthesis (its sections, from Overview to Relationships, under the Synthesis heading), relationships with evidence, and source articles with the entity's role in each. Entities without a synthesis yet get a short page listing their mentions. |
+| `sources/<Author Year - Title>.md` | One page per fetched article: bibliographic details, abstract, the entities it mentions and their roles, and the full text as fetched, so every quotation in the wiki and the report can be checked; a notice instead when only the abstract was available |
 | `log.md` | Articles added to the wiki, newest first |
 
 Page names are the names people read, so they appear as page titles in Obsidian. Each name is assigned once and stays stable; the entity or article id is kept in the front matter. Front matter becomes Obsidian properties (`entity_type`, `sgb_type`, `aliases`, `sources`, `version`, `stale` and so on), which you can search, sort and filter. `aliases` lets Obsidian resolve an acronym or spelling variant to the right page. Every relationship and citation is a link, so Obsidian's graph view connects entities to each other and to their source articles. Obsidian's graph draws links without labels, so relationship verbs appear on the pages rather than on the graph edges.
@@ -17,6 +17,7 @@ Things to know:
 
 - **Don't edit generated pages.** Every export rewrites the pages it generated, so keep your own notes in separate files and link to the generated pages. Export only writes or removes files carrying `generator: med-lit-mcp` in their front matter. It never overwrites any other file and lists any it skipped under `not_overwritten`.
 - **Exports rewrite only changed files,** so Git or a sync service sees real changes only.
+- **Mind the licenses before sharing the folder.** Source pages carry the articles' full text. Open-access licenses differ (some allow no redistribution or no derivatives), so check an article's license before you share its page or the whole wiki.
 - **Back up the whole folder, including `.med-lit/`.** Avoid opening the same project from two machines through a file-sync service while it is in use: the database inside is a live SQLite file.
 
 ## Entity types, roles and relationships

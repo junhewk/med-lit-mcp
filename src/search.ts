@@ -3,7 +3,8 @@
  *
  * The search itself runs as a separate, detached process (`med-lit-mcp medsearch …`, the
  * engine in src/medsearch/cli.ts) writing into the run's folder; resume_search and poll import
- * its results once it has finished. Functions that tests replace (the child process, network
+ * its results once it has finished. Under Claude Desktop's built-in Node it runs in a worker
+ * thread instead (see `searchInThread`). Functions that tests replace (the child process, network
  * lookups, MeSH checks) are called through `hooks`.
  */
 import { type ChildProcess, type SpawnOptions, spawn } from "node:child_process";
@@ -12,6 +13,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
+import { Worker } from "node:worker_threads";
 import { htmlUnescape } from "./compat/html.ts";
 import { JSONDecodeError, cpCompare, dumps, loads } from "./compat/json.ts";
 import { globChildFiles, isFile } from "./compat/paths.ts";
@@ -46,12 +48,14 @@ export const QUESTION_COMPONENTS: Record<string, [string[], string[]]> = {
   PCC: [["population", "concept"], ["context"]],
 };
 
-/** What _ACTIVE keeps of a started search process (a ChildProcess, or a test's stand-in). */
+/** What _ACTIVE keeps of a started search process (a ChildProcess, a worker thread, or a test's stand-in). */
 export interface SearchProcess {
   pid?: number;
   exitCode: number | null;
   signalCode?: NodeJS.Signals | string | null;
   unref?: () => void;
+  /** Stops a search that has no process of its own (a worker thread). */
+  stop?: () => void;
 }
 const ACTIVE = new Map<string, SearchProcess>();
 export { ACTIVE as _ACTIVE };
@@ -807,6 +811,52 @@ async function spawnSearch(argv: string[], options: SpawnOptions): Promise<Searc
   return child;
 }
 
+/**
+ * Whether the engine runs in a worker thread of this process. Claude Desktop runs its extension
+ * with its built-in Node, an Electron utility process whose executable is the app itself, and
+ * refuses to start that executable as a child; elsewhere the engine is a detached process, which
+ * outlives a restart of the server.
+ */
+export function searchInThread(): boolean {
+  return process.versions.electron !== undefined;
+}
+
+/**
+ * The engine in a worker thread, from the same argv as the process: [node, (loader,) entry, …args].
+ * Its output goes to the run's log files (options.cwd), never to this process's stdout, the MCP pipe.
+ * exitCode is set once the worker has stopped and its output is written.
+ */
+export async function startSearchThread(argv: string[], options: SpawnOptions): Promise<SearchProcess> {
+  const prefix = selfCommand();
+  const entry = prefix[prefix.length - 1];
+  const dir = String(options.cwd);
+  const out = fs.createWriteStream(path.join(dir, "search.stdout.log"), { flags: "a" });
+  const err = fs.createWriteStream(path.join(dir, "search.stderr.log"), { flags: "a" });
+  // A log file that cannot be written must not take the server down with it.
+  for (const stream of [out, err]) stream.on("error", () => undefined);
+  const written = Promise.all([out, err].map(stream => new Promise<void>(resolve => stream.once("close", () => resolve()))));
+  const worker = new Worker(entry, {
+    argv: argv.slice(prefix.length), execArgv: prefix.slice(1, -1), stdout: true, stderr: true,
+  });
+  worker.stdout.pipe(out);
+  worker.stderr.pipe(err);
+  const thread: SearchProcess = { exitCode: null, stop: () => void worker.terminate() };
+  worker.on("error", error => {
+    if (!err.writableEnded) err.write(`${errorText(error)}\n`);
+  });
+  worker.on("exit", code => void written.then(() => { thread.exitCode = code; }));
+  await new Promise<void>((resolve, reject) => {
+    worker.once("online", resolve);
+    worker.once("error", reject);
+  });
+  worker.unref();
+  return thread;
+}
+
+function startEngine(argv: string[], options: SpawnOptions): Promise<SearchProcess> {
+  return searchInThread() ? startSearchThread(argv, options) : spawnSearch(argv, options);
+}
+
 async function launch(dir: string, manifest: any): Promise<void> {
   const argv = searchArgv(dir, manifest);
   // stdin/stdout must never touch the MCP stdio pipe.
@@ -868,7 +918,9 @@ export async function poll(dir: string, manifest: any): Promise<void> {
     if (!started.aware) throw new TypeError_("can't subtract offset-naive and offset-aware datetimes");
     if ((Date.now() - started.ms) / 1000 <= SEARCH_TIMEOUT) return;
     try {
-      stopProcessTree(need(manifest, "search_pid"));
+      const thread = ACTIVE.get(runId)?.stop;
+      if (thread) thread();
+      else stopProcessTree(need(manifest, "search_pid"));
     } catch (error) {
       if (!(isOSError(error) || error instanceof KeyError || error instanceof TypeError_ || error instanceof TypeError)) throw error;
     }
@@ -1065,8 +1117,8 @@ async function ncbiPause(): Promise<void> {
 
 /** Functions tests replace (Python's unittest.mock.patch targets in med_lit_mcp.search). */
 export const hooks = {
-  /** subprocess.Popen */
-  spawn: spawnSearch as (argv: string[], options: SpawnOptions) => SearchProcess | Promise<SearchProcess>,
+  /** subprocess.Popen (a worker thread under Claude Desktop's built-in Node) */
+  spawn: startEngine as (argv: string[], options: SpawnOptions) => SearchProcess | Promise<SearchProcess>,
   /** platforms.process_alive (os.kill) */
   processAlive: (pid: number): boolean => processAlive(pid),
   safeHttp: (url: string, timeout?: number): Promise<unknown> => safeHttp(url, timeout),

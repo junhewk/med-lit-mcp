@@ -1249,7 +1249,10 @@ export function workPlan(runId: string, maxSyntheses: number | null = null): Rec
   const manifest = loadManifest(runId);
   const uids = fetchedUids(manifest);
   if (!uids.length) throw new ValueError("No fetched included articles; run fetch_articles first");
-  const settings = loadSettings(project.root).wiki;
+  const projectSettings = loadSettings(project.root);
+  const settings = projectSettings.wiki;
+  // In a review research_next leads: after the wiki, the report.
+  const review = project.mode !== "bot" && truthy(projectSettings.research?.mode);
   const configured = get(manifest, "wiki_min_sources");
   const minSources = Math.trunc(Number(truthy(configured) ? configured : settings.min_sources));
   const [articles, pendingDuplicates, queue] = database(project.db, conn => {
@@ -1324,7 +1327,8 @@ export function workPlan(runId: string, maxSyntheses: number | null = null): Rec
     return {
       step: "export",
       tasks: [],
-      next: `Call export_wiki(project=${name}); the wiki is the folder ${project.root}.`,
+      next: `Call export_wiki(project=${name}); the wiki is the folder ${project.root}.`
+        + (review ? ` The review is not finished: then call research_next(run_id='${runId}'), which leads to the report.` : ""),
     };
   }
   let plan: Record<string, any> = {
@@ -1337,7 +1341,10 @@ export function workPlan(runId: string, maxSyntheses: number | null = null): Rec
       "Give each task, verbatim, to its own fresh subagent, one after another (not in parallel), with "
       + "only the server tools listed in `tools`. "
       + `If you cannot delegate, carry out at most ${settings.tasks_per_conversation} tasks yourself in `
-      + "order, then stop and tell the researcher to continue in a new conversation (the work is saved). "
+      + "order, then stop and tell the researcher to continue in a new conversation (the work is saved) "
+      + `by asking it to continue med-lit run ${runId}; there, `
+      + (review ? `research_next(run_id='${runId}')` : `wiki_tasks(run_id='${runId}')`)
+      + " picks up where this stopped. "
       + "Call wiki_tasks again when they are finished: it returns the rest of this step "
       + "(remaining_tasks), then the next step."
     ),

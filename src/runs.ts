@@ -20,6 +20,35 @@ export function isEligible(item: any, revision: number | null): boolean {
   return revision !== null && revision !== undefined && get(screening, "revision") === revision && get(screening, "decision") === "include";
 }
 
+/**
+ * Included articles in fetch order: the researcher's own inclusions (review_article) first, then the
+ * search's relevance ranking, so a fetch limit keeps what the researcher chose.
+ */
+export function fetchOrder(articles: Record<string, any>, uids: string[]): string[] {
+  const key = (uid: string): [number, number, number] => {
+    const item = articles[uid];
+    const rank = get(item, "rank");
+    return [get(screeningOf(item), "method") === "manual" ? 0 : 1, rank === null ? 1 : 0, truthy(rank) ? Number(rank) : 0];
+  };
+  return uids
+    .map(uid => ({ uid, key: key(uid) }))
+    .sort((a, b) => a.key[0] - b.key[0] || a.key[1] - b.key[1] || a.key[2] - b.key[2])
+    .map(entry => entry.uid);
+}
+
+/**
+ * What a fetch limit allows, for included articles in fetch order. `queued` may be fetched now: those
+ * waiting, and those a lower limit skipped that a raised one lets in. `over` lie beyond the limit.
+ */
+export function limitPlan(
+  articles: Record<string, any>, ordered: string[], limit: number | null | undefined,
+): { queued: string[]; over: string[] } {
+  const waiting = ordered.filter(uid => ["pending", "skipped"].includes(articles[uid].fetch));
+  if (limit === null || limit === undefined) return { queued: waiting, over: [] };
+  const room = Math.max(0, limit - (ordered.length - waiting.length));
+  return { queued: waiting.slice(0, room), over: waiting.slice(room) };
+}
+
 export function summary(manifest: any): Record<string, any> {
   const articles = manifest.articles;
   if (articles === undefined) throw new KeyError("articles");

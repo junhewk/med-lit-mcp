@@ -35,7 +35,7 @@ import { cutToFit, encodedSize, fill } from "./limits.ts";
 import { containsVerbatim } from "./matching.ts";
 import { casefold, isDict, pyInt, pyStr } from "./medsearch/semantics.ts";
 import { type Project, getProject, locate, runDir } from "./projects.ts";
-import { isEligible, listRuns, requireSelectionComplete, screeningStopped, summary } from "./runs.ts";
+import { fetchOrder, isEligible, limitPlan, listRuns, requireSelectionComplete, screeningStopped, summary } from "./runs.ts";
 import * as screening from "./screening.ts";
 import * as search from "./search.ts";
 import { type ResearchSettings, loadSettings, researchDefaults, settingsPath } from "./settings.ts";
@@ -51,7 +51,7 @@ export const MODES = {
   deep: "full mode in rounds: after each round the evidence is judged, and a revised search adds new articles until it is enough",
 };
 export const FULL_TEXT = ["full", "deep"]; // modes that fetch full text and build the wiki
-export const CONFIRMATIONS = ["stop_screening", "leave_uncertain"];
+export const CONFIRMATIONS = ["stop_screening", "leave_uncertain", "keep_fetch_limit"];
 export const SHOWN_UNCERTAIN = 30;
 export const REPORT_ABSTRACT = 4000;
 export const REPORT_ROLES = 20;
@@ -198,6 +198,23 @@ async function confirmStep(dir: string, confirm: string, pending: number, uncert
     }
     saveRun(dir, manifest);
   });
+}
+
+/** The researcher's choice to keep the fetch limit, for the articles beyond it now. */
+async function keepFetchLimit(dir: string, limit: number | null): Promise<void> {
+  await lockedRun(dir, manifest => {
+    const over = limitPlan(manifest.articles, fetchOrder(manifest.articles, included(manifest)), limit).over;
+    if (!over.length) throw new ValueError("No included article is beyond the project's fetch limit; there is nothing to keep");
+    manifest.fetch_limit_kept = { at: now(), limit, left_out: over };
+    saveRun(dir, manifest);
+  });
+}
+
+/** Whether the researcher kept this limit for every article now beyond it (more included asks again). */
+function limitKept(manifest: any, limit: number | null, over: string[]): boolean {
+  const kept = or(get(manifest, "fetch_limit_kept"), {});
+  const leftOut: string[] = or(get(kept, "left_out"), []);
+  return same(get(kept, "limit"), limit) && over.every(uid => leftOut.includes(uid));
 }
 
 function included(manifest: any): string[] {
@@ -347,7 +364,10 @@ export async function researchNext(name: string | null = null, runId: string | n
   if (confirm === "stop_screening" && deep) {
     throw new ValueError("Deep mode screens each round's articles in full; the rounds and round_articles bound it");
   }
-  if (confirm) {
+  if (confirm === "keep_fetch_limit") {
+    await keepFetchLimit(dir, loadSettings(project.root).fetch.limit);
+    manifest = readJson(path.join(dir, RUN_FILE));
+  } else if (confirm) {
     await confirmStep(dir, confirm, pending.length, uncertain.length);
     manifest = readJson(path.join(dir, RUN_FILE));
   }
@@ -405,14 +425,43 @@ export async function researchNext(name: string | null = null, runId: string | n
   const stages: string[] = enabledStages();
   const fullText = FULL_TEXT.includes(settings.mode!) && stages.includes("fetch");
   if (fullText && chosen.length) {
-    const waiting = chosen.filter(uid => need(need(articles, uid), "fetch") === "pending").length;
+    const current = manifest.articles;
+    const limit = loadSettings(project.root).fetch.limit;
+    const { queued, over } = limitPlan(current, fetchOrder(current, chosen), limit);
+    if (over.length && !limitKept(manifest, limit, over)) {
+      return {
+        ...base,
+        ...checkpoint(
+          "fetch_limit",
+          (
+            `${chosen.length} articles are included, but this review fetches the full text of at most ${limit} `
+            + `(fetch.limit), so ${over.length} would be read from the abstract only and left out of the wiki. `
+            + "The researcher's own inclusions come first, then the search ranking. Show the researcher the "
+            + "articles left out and ask whether to raise the limit. To fetch them, save "
+            + `project_settings(project=${repr(project.name)}, changes={"fetch.limit": <at least ${(limit ?? 0) + over.length}, or null for no limit>}) `
+            + `and call research_next(run_id='${runId}'); to keep the limit, call `
+            + `research_next(run_id='${runId}', confirm='keep_fetch_limit').`
+          ),
+          {
+            included: chosen.length,
+            fetch_limit: limit,
+            left_out: over.slice(0, SHOWN_UNCERTAIN).map(uid => ({
+              uid, title: pySlice(pyStr(or(get(current[uid].record, "title"), uid)), 0, 200),
+            })),
+            left_out_total: over.length,
+          },
+        ),
+      };
+    }
+    // Articles beyond a kept limit are still pending until fetch_articles marks them skipped.
+    const waiting = queued.length + over.filter(uid => current[uid].fetch === "pending").length;
     if (waiting) {
       return {
         ...base,
         ...stepOf(
           "fetch",
           `Call fetch_articles(run_id='${runId}') until remaining is 0, then research_next(run_id='${runId}'). Report articles that have only an abstract.`,
-          { to_fetch: waiting },
+          { to_fetch: queued.length },
         ),
       };
     }

@@ -75,6 +75,27 @@ describe("SettingsAppliedTests", () => {
     assert.deepEqual([result.remaining, result.fetch.skipped], [0, 2]);
   });
 
+  test("test_fetch_takes_the_researchers_inclusions_first_and_a_raised_limit_fetches_the_rest", async () => {
+    const runId = makeRun(c, [1, 2, 3].map(n => record(n)));
+    const dir = runDir(runId);
+    const manifest = readJson(path.join(dir, RUN_FILE));
+    [1, 2, 3].forEach(rank => { manifest.articles[`pubmed:${rank}`].rank = rank; });
+    manifest.articles["pubmed:3"].screening.method = "manual"; // the researcher included the lowest-ranked
+    atomicJson(path.join(dir, RUN_FILE), manifest);
+    change({ "fetch.limit": 1, "fetch.mode": "abstract_only" });
+    patch(c, fetch.hooks, "unpaywallLocations", async () => []);
+    const uidsOf = (result: any) => result.processed.map((p: any) => p.uid);
+    let result = await fetch.fetchBatch(runId, null, { maxItems: 10 });
+    assert.deepEqual([uidsOf(result), result.skipped_over_limit], [["pubmed:3"], ["pubmed:1", "pubmed:2"]]);
+    change({ "fetch.limit": 2 });
+    result = await fetch.fetchBatch(runId, null, { maxItems: 10 });
+    assert.deepEqual([uidsOf(result), result.skipped_over_limit, result.fetch.skipped], [["pubmed:1"], [], 1]);
+    change({ "fetch.limit": null });
+    result = await fetch.fetchBatch(runId, null, { maxItems: 10 });
+    assert.deepEqual([uidsOf(result), result.fetch.skipped], [["pubmed:2"], 0]);
+    assert.ok(!("error" in loadManifest(runId).articles["pubmed:2"]));
+  });
+
   test("test_wiki_reads_the_default_page_count", async () => {
     const runId = makeRun(c);
     await addText(c, runId, "pubmed:123", LONG);

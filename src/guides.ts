@@ -95,6 +95,9 @@ Checkpoints, in order:
    them all without asking.
 5. uncertain: the researcher decides each (review_article), or leaves the rest undecided
    (confirm="leave_uncertain"); undecided articles are not part of the answer.
+6. fetch_limit (full, deep): more articles are included than fetch.limit allows. The researcher raises
+   the limit (project_settings) or keeps it (confirm="keep_fetch_limit"); the articles beyond it are
+   read from the abstract only and left out of the wiki.
 Then (full, deep) fetch and wiki, (deep) the evaluation of each round, then the report. Pass confirm only
 when the researcher said so.
 
@@ -183,8 +186,10 @@ fetch_articles tries PMC (NCBI, then Europe PMC); for articles without a PMCID i
 legal open-access copies (a PMC copy first, then an open-access PDF); the abstract is the last resort.
 Repeat while remaining > 0 with the same options. Never describe abstract_only material as full text.
 retry_abstract_only=true and retry_failed=true try those articles again (each once per pass).
-Articles are fetched in the search's relevance ranking. With a project fetch.limit, articles beyond it
-are marked skipped and listed in skipped_over_limit; report them. fetch.mode abstract_only skips full text.`,
+Articles the researcher included with review_article are fetched first, then the search's relevance
+ranking. With a project fetch.limit, articles beyond it are marked skipped and listed in
+skipped_over_limit; report them. Raising or removing the limit fetches them on the next call.
+fetch.mode abstract_only skips full text.`,
   wiki: `# Building the wiki
 
 Call wiki_tasks(run_id). It returns the current step (extract, duplicates, synthesize, export) as
@@ -192,7 +197,8 @@ self-contained task texts; each carries the full rules of its kind and names the
 (\`tools\`). Article pages are large: if you can delegate, give each task verbatim to a fresh subagent,
 one after another, with only those tools; otherwise do the tasks yourself in order. A long step comes
 in portions (remaining_tasks): call wiki_tasks again when the tasks are done, for the rest and then
-the next step. The rules are also in guide "extraction", "duplicates" and "synthesis".
+the next step. When it says export, call export_wiki; in a review, then call research_next(run_id):
+the report comes next. The rules are also in guide "extraction", "duplicates" and "synthesis".
 An article's pages are read up to the project's wiki.max_pages; a per-call max_pages cannot exceed it.`,
   extraction: "# Extracting entities and relationships from a page\n\n" + extractionContract(),
   duplicates: "# Resolving possible duplicates\n\n" + DUPLICATES_CONTRACT,

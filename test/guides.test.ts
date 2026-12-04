@@ -1,6 +1,7 @@
 /**
  * There is no tests/test_guides.py: the guide texts are what the model reads, so every GUIDES[topic]
- * is compared character for character with Python 0.4.0 through test/oracle.ts.
+ * is compared character for character with Python 0.4.0 through test/oracle.ts, after the changes
+ * made since (test/since-python.ts).
  *
  * guides.ts imports EVALUATION_RULES and REPORT_RULES from research.ts (another worker's module):
  * until it lands, guides.ts cannot load and this test skips. The oracle answer is recorded either
@@ -9,6 +10,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { pyCall, type PyAnswer } from "./oracle.ts";
+import { sinceGuides } from "./since-python.ts";
 
 const ok = (a: PyAnswer): any => {
   if ("error" in a) throw new Error(`python raised ${a.error}: ${a.message}`);
@@ -17,7 +19,7 @@ const ok = (a: PyAnswer): any => {
 
 test("test_guides_match_python", async (t) => {
   const [answer] = pyCall([{ get: "med_lit_mcp.guides.GUIDES" }]);
-  const theirs = ok(answer);
+  const theirs = sinceGuides(ok(answer));
   let GUIDES: Record<string, string>;
   try {
     ({ GUIDES } = (await import(new URL("../src/guides.ts", import.meta.url).href)) as { GUIDES: Record<string, string> });

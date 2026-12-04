@@ -27,7 +27,7 @@ Install [Node.js](https://nodejs.org/) 22.13 or later (the LTS from nodejs.org) 
 | Claude Code | `/plugin marketplace add junhewk/med-lit-mcp`, then `/plugin install med-lit@med-lit`. Start a new session and say **“Set up med-lit.”** |
 | Hermes | Run `npx -y med-lit-mcp connect hermes`, then `/reload-mcp` in Hermes and say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
 | pi | Run `npx -y med-lit-mcp setup --client pi`, or the [install script](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md). See [med-lit in pi](https://github.com/junhewk/med-lit-mcp/blob/main/docs/pi.md). |
-| Claude Desktop | Install `med-lit-<version>.mcpb` from the [latest release](https://github.com/junhewk/med-lit-mcp/releases/latest) under **Settings → Extensions**, then switch it on |
+| Claude Desktop | Install `med-lit-<version>.mcpb` from the [latest release](https://github.com/junhewk/med-lit-mcp/releases/latest) under **Settings → Extensions**, then switch it on. Chat and Cowork both use it, and it needs no Node.js. |
 
 Codex and Claude Code can also be connected from a terminal with `npx -y med-lit-mcp connect codex` or `connect claude-code`. Credentials are stored in private local files and are not returned to the chat model. On the same computer and user account, these agents share med-lit's saved settings unless you choose separate configuration directories. Coming from 0.4.0 (`uvx med-lit-mcp`)? Your settings, reviews and bots carry over; see [Upgrading from 0.4.0](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#upgrading-from-040-and-earlier). See [Setup](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md) for every client, manual registration and updating.
 

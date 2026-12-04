@@ -9,7 +9,7 @@ med-lit-mcp is on [npm](https://www.npmjs.com/package/med-lit-mcp) and runs on [
 | Claude Code | Plugin: `/plugin marketplace add junhewk/med-lit-mcp`, then `/plugin install med-lit@med-lit` | Say “Set up med-lit” in a new Claude Code session; private local browser form |
 | Hermes (terminal or Desktop) | `npx -y med-lit-mcp connect hermes` | Say “Set up med-lit” in Hermes; private local browser form |
 | pi | `npx -y med-lit-mcp setup --client pi`, or the [install script](#hermes-claude-code-codex-and-pi-install-script) | Terminal prompts |
-| Claude Desktop | [`.mcpb` extension](#claude-desktop-no-command-line) | Claude's settings form |
+| Claude Desktop (Chat and Cowork) | [`.mcpb` extension](#claude-desktop-no-command-line) | Claude's settings form |
 
 Instead of a plugin, Codex and Claude Code can also be connected from a terminal: `npx -y med-lit-mcp connect codex` or `npx -y med-lit-mcp connect claude-code`. Use one or the other, not both (see [Upgrading from 0.4.0](#upgrading-from-040-and-earlier)).
 
@@ -147,9 +147,11 @@ The form needs neither a setup plugin nor the standalone Codex CLI. See [Install
 2. In Claude Desktop open **Settings → Extensions → Advanced settings → Install Extension…** and choose the file.
 3. Fill in the form: your email address (needed for PubMed and Unpaywall), optionally a folder for your reviews (default `~/med-lit`) and any API keys. Claude Desktop stores the keys encrypted.
 4. **Switch the extension on.** Its switch shows "Disabled" until you turn it on.
-5. In a chat, ask Claude to start a new review.
+5. In a chat or a Cowork task, ask Claude to start a new review.
 
-The extension carries the server itself and runs it with the Node.js built into Claude Desktop. To change a setting or add a key later, open the extension in **Settings → Extensions**.
+The extension carries the server itself and runs it with the Node.js built into Claude Desktop. Chat and Cowork both reach it, so Cowork needs no install of its own. To change a setting or add a key later, open the extension in **Settings → Extensions**.
+
+In Claude Desktop, use the extension rather than the med-lit plugin (**Customize → Plugins**). Desktop ignores a plugin's local server in chat, and the plugin starts `npx`, which an app opened from the Dock often cannot find.
 
 ## Registering by hand
 

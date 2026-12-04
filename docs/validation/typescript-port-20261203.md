@@ -20,8 +20,8 @@ how, and what is still different.
   address was a placeholder (`med-lit-differential@example.org`). No real settings, keys or
   reviews were read or written.
 
-macOS is covered by its own section below. Not covered: Windows, ChatGPT desktop, Claude Desktop,
-Hermes Desktop, Scopus (no key) and deep mode. The CI matrix has not run yet because the branch has
+macOS is covered by its own section below, Claude Desktop and ChatGPT desktop on macOS included.
+Not covered: Windows (both desktop apps there included), Hermes Desktop, Scopus (no key) and deep mode. The CI matrix has not run yet because the branch has
 not been pushed.
 
 ## Summary
@@ -38,6 +38,8 @@ not been pushed.
 | Upgrade from a 0.4.0 registration (Codex, Claude Code, Hermes) | replaced; `remove` works |
 | Live network, the bundle (full and basic review) | both reach "done" |
 | The commands students type (`npx -y med-lit-mcp …`) from a local registry, Hermes and dsh with a local model | registered; both ran a basic review to a saved report |
+| Claude Desktop 18.35363 on macOS, the `.mcpb` | after one fix (the search engine in a worker thread), a full review in chat to a saved report; a Cowork task reaches the same extension |
+| ChatGPT desktop 26.1123 on macOS (Work), the plugin | a full review to the wiki; the agent stopped before the report. Four med-lit faults found in both desktop reviews, fixed (below) |
 
 ## The MCP surface
 
@@ -210,8 +212,9 @@ What a Mac app started from the Dock sees:
 - Homebrew's node and npx are in `/opt/homebrew/bin`, and the nodejs.org installer's are in
   `/usr/local/bin`. Neither folder is on that default PATH.
 - The plugins start plain `npx`, as article-review's plugin does. They work only if the app builds
-  a fuller PATH itself, for example from the login shell. Whether ChatGPT and Codex do is an
-  instructor check.
+  a fuller PATH itself, for example from the login shell. ChatGPT desktop does on this Mac, where
+  nvm loads Node from `.zshrc`: its plugin started `npx` (see ChatGPT desktop below). Claude
+  Desktop does not.
 - The registrations from `connect` and `setup` do not depend on that. They start an absolute node
   on npm's `npx-cli.js`, and their `PATH` entry puts Node's folder first. Without that entry, the
   package's `#!/usr/bin/env node` program fails with `env: node: No such file or directory`.
@@ -259,6 +262,104 @@ Observations, unchanged in the code:
 - A registration's PATH is the whole PATH of the shell `connect` ran in, duplicates included.
 - `connect hermes` says "registered with Hermes" when Hermes saved the entry disabled because its
   connection test failed. 0.4.0 has the same check (it looks for "Saved").
+
+### Claude Desktop
+
+Claude Desktop 18.35363.0 (Electron 45.4.1, built-in Node 24.22.3) on the same Mac, 2026-12-04.
+The `.mcpb` built from this branch was installed under Settings → Extensions with the
+researcher's own contact address and no keys. Unlike the checks above, this was not sandboxed: the
+review is the researcher's own, in `~/med-lit`. The steps in Desktop were the researcher's; the
+logs (`~/Library/Logs/Claude`) and the project folder were read afterwards.
+
+- Desktop starts the extension with its built-in Node ("Using UtilityProcess … built-in node is
+  compatible", "Using built-in Node.js for MCP server") and lists 42 tools.
+- With the first build, `start_search` failed. Desktop's log at that moment:
+  `MCP server tried to launch the app executable via child_process (spawn); refused`. The search
+  engine is a detached process started with `process.execPath`, and in Desktop's utility process
+  that is the app itself. Fixed: under Electron (`process.versions.electron`) the engine runs in a
+  worker thread of the server, its output in the run's log files (`searchInThread`,
+  `startSearchThread` in `src/search.ts`); everywhere else it stays a detached process. Two tests
+  were added: the engine in a thread writes its output and exit status, and a thread past the time
+  limit is stopped. The run the refused launch left stays `running` with no pid until it is next
+  polled, which fails it.
+- With the fix, a full-mode review in a Desktop chat ran to the end. The question was approved,
+  then PubMed, PMC and OpenAlex returned 20 records each: 60, 46 after duplicates. Criteria were
+  approved, titles triaged and abstracts screened: 7 included. All 7 were fetched (limit 8). The
+  wiki has 196 entity pages, 16 of them with a synthesis, and the report was saved. The run's
+  `search_pid` is null: the engine ran as a thread, and nothing more was refused.
+- The chat did not run on the Mac. During the review Desktop started no local session; it announced
+  the extension's 42 tools through its device bridge (`localMcpBridge`), and its web log tags the
+  session `remote_cowork`. The wiki step showed one step per article ("Wiki extraction PMC…"), then
+  the duplicate review and four synthesis batches.
+- A Cowork task started on the Mac (a local session: `[CCD] session spawn`) called
+  `med_lit_settings` through the same extension and reported the contact address set and no keys.
+  Cowork needs no install of its own.
+- The plugin is not a route for Desktop. Started with launchd's default PATH, its `npx` fails
+  (`spawn npx ENOENT`), and this Mac's login shell (`zsh -l`) does not find npx either, because nvm
+  loads from `.zshrc`. Anthropic's plugin documentation says a plugin's local server is ignored in
+  chat.
+- The model noted three flaws in its own syntheses, none from Desktop: a bracketed insertion
+  "[made]" inside a quotation (`ChatGPT.md`), a related-entity line without a citation
+  (`AI literacy.md`), and one quotation cited to three sources. `record_synthesis` checks that a
+  page cites its entity's sources, not each sentence or quotation.
+
+### ChatGPT desktop
+
+ChatGPT 26.1123.101703 on the same Mac, 2026-12-04, in a Work conversation. The plugin was installed
+from this branch's marketplace (`codex plugin marketplace add junhewk/med-lit-mcp --ref ts-port`,
+`codex plugin add med-lit@med-lit`), so it started `npx -y med-lit-mcp@0.5.0 mcp` from npm, a build
+without the worker-thread fix. Like the Desktop review, this was the researcher's own, in
+`~/med-lit`, with no keys; the project folder and the Work folder were read afterwards.
+
+- `npx` started: the med-lit tools were there, the browser form saved the contact address, and the
+  search ran as a detached process (its output is in the run's `search.stdout.log`).
+- The review: PubMed, PMC and OpenAlex returned 20 records each, 55 after duplicates. Screening
+  included 17 (2 of them the researcher's own decision on uncertain articles), excluded 25 and left
+  11 undecided. The project's fetch limit was 8, as in the Desktop review: 8 were fetched (3 full
+  text, 5 abstract only) and 9 skipped, including both of the researcher's.
+- The wiki has 144 entity pages; the 8 entities with two or more sources have a synthesis. All 250
+  quotations in the relationship lists are verbatim in the stored text, and every synthesis
+  paragraph cites its sources, with no quotation or insertion in the prose.
+- There is no report. After the wiki the agent zipped the project's pages into its Work folder
+  (`~/Documents/Codex/<date>/<conversation>/`) and tried to save the ZIP to ChatGPT's file library,
+  which failed. The ZIP holds the same 154 pages as the project folder.
+
+### Faults found in both desktop reviews, fixed
+
+They are med-lit's, not the clients'. Claude Desktop met three of them, or would have: its review
+included 7 articles, under the same limit of 8.
+
+- **The fetch limit left out what the researcher chose, without asking.** Fetch followed the search
+  ranking only, so the 9 skipped were ranks 38–52, among them the two the researcher had included
+  and the articles most directly on the question. Raising the limit afterwards fetched nothing:
+  skipped articles were never queued again. Now the researcher's own inclusions are fetched first,
+  then the ranking; a raised or removed limit fetches the skipped ones on the next `fetch_articles`;
+  and `research_next` stops at a new checkpoint, `fetch_limit`, that lists the articles beyond the
+  limit and asks to raise it or keep it (`confirm="keep_fetch_limit"`, recorded in the run as
+  `fetch_limit_kept`). More articles beyond it later are asked about again.
+- **Nothing said the report follows the wiki.** `research_next` gave that order when the wiki began,
+  but `wiki_tasks`' last step said only "Call export_wiki; the wiki is the folder …", and its
+  hand-off to a new conversation did not say how to resume. Now, in a review, the export step says to
+  call `research_next` next, and the hand-off names the run and the call that resumes it. The wiki
+  guide says the same.
+- **Every synthesized page had an empty Synthesis section and two Relationships headings** (8 of 8
+  here, 15 of 16 in Claude Desktop). A synthesis is written in `## ` sections, Relationships last,
+  and the page put them after its own `## Synthesis` and then added its `## Relationships` list.
+  Now the export moves the synthesis's sections one level down (`### Overview`, …); the stored text
+  is unchanged, so `update` mode still patches sections by name, and the next export fixes existing
+  wikis.
+- **The full text was not in the wiki.** It was only in `.med-lit/runs/<run>/sources/<sha256>.txt`,
+  hidden and named by hash, so a quotation could not be checked from the wiki, and Obsidian, which
+  ignores hidden folders, could not reach it. Source pages now end with a Full Text section, the text
+  as stored (a line that Markdown would turn into a heading, quote, rule or code block is escaped,
+  and `[[` cannot make a link), with a reminder to check the article's license before sharing.
+
+Tests: the fetch order and a raised limit (`test/settings_applied.test.ts`), the checkpoint and
+`keep_fetch_limit`, and the hand-off in a review (`test/research.test.ts`), the nested sections and
+the full text in the exported scenario, and the two Markdown helpers (`test/wiki.test.ts`). The
+comparisons with Python 0.4.0 apply these changes to Python's answers first (`test/since-python.ts`):
+the guides, research_next's `confirm` values, the scenario's pages and the hand-off text. Every
+other difference still fails. The suite: 579 tests, 578 pass, 1 skip, 0 fail on Node 22.23.4.
 
 ## The commands students type, before publishing
 

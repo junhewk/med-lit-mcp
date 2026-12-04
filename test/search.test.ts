@@ -2,6 +2,7 @@
 import { htmlUnescape } from "../src/compat/html.ts";
 import assert from "node:assert/strict";
 import type { SpawnOptions } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { ValueError } from "../src/compat/py.ts";
@@ -247,6 +248,45 @@ test("test_search_process_lost_after_restart_is_detected_by_pid", async () => {
   popen(c);
   const result = await search.resumeSearch(runId, 0);
   assert.equal(result.search_status, "complete");
+});
+
+/** Waits for a started search to stop, as poll would see it. */
+async function stopped(thread: search.SearchProcess): Promise<number | null> {
+  for (let waited = 0; thread.exitCode === null && waited < 60_000; waited += 50) {
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  return thread.exitCode;
+}
+
+test("test_search_engine_runs_in_a_worker_thread_with_its_output_in_the_run_logs", async () => {
+  // Claude Desktop's built-in Node refuses to start its own executable: the engine runs in a thread.
+  const dir = runDir(makeRun(c, null, { include: false }));
+  const version = await search.startSearchThread([...search.searchCommand(), "--version"], { cwd: dir });
+  assert.equal(version.pid, undefined);
+  assert.equal(await stopped(version), 0);
+  assert.match(fs.readFileSync(path.join(dir, "search.stdout.log"), "utf8"), /^med-lit-search \d/);
+  const missing = path.join(dir, "missing.json");
+  const failed = await search.startSearchThread(
+    [...search.searchCommand(), "run", missing, "--output", path.join(dir, "search"), "--limit-per-source", "5"], { cwd: dir },
+  );
+  assert.equal(await stopped(failed), 2);
+  assert.match(fs.readFileSync(path.join(dir, "search.stderr.log"), "utf8"), /error: \[Errno 2\] No such file or directory/);
+});
+
+test("test_a_search_thread_past_the_time_limit_is_stopped", async () => {
+  const runId = makeRun(c, null, { include: false });
+  const dir = runDir(runId);
+  const manifest = readJson(path.join(dir, RUN_FILE));
+  const started = new Date(Date.now() - (search.SEARCH_TIMEOUT + 60) * 1000).toISOString().replace("Z", "+00:00");
+  Object.assign(manifest, { search_status: "running", search_pid: null, search_started_at: started });
+  saveRun(dir, manifest);
+  let stops = 0;
+  search._ACTIVE.set(runId, { exitCode: null, stop: () => { stops += 1; } });
+  await search.poll(dir, manifest);
+  assert.equal(stops, 1);
+  assert.equal(search._ACTIVE.has(runId), false);
+  assert.equal(manifest.search_status, "failed");
+  assert.match(manifest.search_error, /exceeded 30 minutes/);
 });
 
 test("test_europepmc_search_maps_record_and_provenance", async () => {

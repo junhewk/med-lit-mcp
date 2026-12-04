@@ -1,7 +1,8 @@
 /**
  * Tool arguments are accepted, coerced and refused exactly as Python 0.4.0's FastMCP and pydantic
  * did: the same validated values (defaults filled, in field order) and the same error text, for
- * every tool and argument, over a spread of odd values.
+ * every tool and argument, over a spread of odd values; research_next's confirm has gained a value
+ * since (test/since-python.ts).
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -11,6 +12,7 @@ import { definition } from "../src/server.ts";
 import surface from "../src/surface/surface.json" with { type: "json" };
 import { QUESTION } from "./helpers.ts";
 import { pyCall } from "./oracle.ts";
+import { sinceArguments } from "./since-python.ts";
 
 const RUN = "0123456789abcdef0123456789abcdef";
 const def = definition();
@@ -137,7 +139,7 @@ test("tool arguments validate as in Python", () => {
   all.forEach((c, i) => {
     const python = answers[i];
     assert.ok("value" in python, `${JSON.stringify(c)}: oracle error ${JSON.stringify(python)}`);
-    const expected = JSON.stringify(python.value);
+    const expected = sinceArguments(JSON.stringify(python.value));
     const actual = JSON.stringify(tsAnswer(c));
     if (actual !== expected) differences.push(`${JSON.stringify(c).slice(0, 300)}\n  python: ${expected.slice(0, 600)}\n  ts:     ${actual.slice(0, 600)}`);
   });

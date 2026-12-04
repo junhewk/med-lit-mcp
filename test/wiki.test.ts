@@ -16,6 +16,7 @@ import * as wiki from "../src/wiki.ts";
 import * as wikiExport from "../src/wiki_export.ts";
 import { addText, makeRun, patch, record, useCase } from "./helpers.ts";
 import { type PyCase, pyCall, repo } from "./oracle.ts";
+import { levelled, sinceWorkPlan, withoutFullText } from "./since-python.ts";
 
 // useCase clears MED_LIT_* variables before each test, the oracle's too: keep it for pyCall.
 const ORACLE_PYTHON = process.env.MED_LIT_ORACLE_PYTHON;
@@ -729,9 +730,50 @@ describe("PortComparisons", () => {
     const ours = await runScenario(SCENARIO);
     const theirs = pythonScenario(SCENARIO);
     assert.deepEqual(Object.keys(ours.files).sort(), Object.keys(theirs.files).sort());
-    for (const name of Object.keys(theirs.files)) assert.equal(ours.files[name], theirs.files[name], name);
+    // Since Python (test/since-python.ts): nested synthesis sections, the full text on source pages
+    // (both checked in export_nests_synthesis_sections_and_shows_full_text), the hand-off text.
+    for (const name of Object.keys(theirs.files)) {
+      assert.equal(levelled(withoutFullText(ours.files[name])), levelled(theirs.files[name]), name);
+    }
     assert.equal(ours.steps.length, theirs.steps.length);
-    ours.steps.forEach((step, i) => assert.equal(step, theirs.steps[i], `step ${i}: ${JSON.stringify(SCENARIO.steps[i]).slice(0, 120)}`));
+    ours.steps.forEach((step, i) => assert.equal(
+      step, sinceWorkPlan(theirs.steps[i], "a".repeat(32)), `step ${i}: ${JSON.stringify(SCENARIO.steps[i]).slice(0, 120)}`,
+    ));
+  });
+
+  test("export_nests_synthesis_sections_and_shows_full_text", async () => {
+    const { files } = await runScenario(SCENARIO);
+    const synthesized = Object.entries(files).filter(([name, text]) => name.startsWith("entities/") && text.includes("\n## Synthesis\n"));
+    assert.ok(synthesized.length);
+    for (const [name, text] of synthesized) {
+      const body = text.split("\n## Synthesis\n")[1].split(/\n## /)[0];
+      assert.match(body, /^### /m, name);
+      assert.ok(text.split("\n## Relationships\n").length <= 2, `${name}: one Relationships section`);
+    }
+    let shown = 0;
+    for (const [uid, fullText, kind] of SCENARIO.texts) {
+      const [, page] = Object.entries(files).find(([name, text]) => name.startsWith("sources/") && text.includes(`uid: "${uid}"`)) ?? [];
+      if (!page) continue; // withdrawn in the scenario
+      if (kind === "full_text") {
+        assert.ok(page.includes("\n## Full Text\n\n_Fetched from <https://example.org>. "), uid);
+        assert.ok(page.endsWith(wikiExport.plainMarkdown(fullText) + "\n"), uid);
+        shown++;
+      } else {
+        assert.ok(!page.includes("## Full Text"), uid);
+      }
+    }
+    assert.equal(shown, 2);
+  });
+
+  test("synthesis_headings_nest_outside_code_and_article_text_stays_plain", () => {
+    assert.equal(
+      wikiExport.nestHeadings("## Overview\nText\n```\n## kept\n```\n#hashtag\n###### six\n## Relationships"),
+      "### Overview\nText\n```\n## kept\n```\n#hashtag\n###### six\n### Relationships",
+    );
+    assert.equal(
+      wikiExport.plainMarkdown("# 1 Introduction\n    indented\n> quoted\n---\nSee [[1]] and [2]."),
+      "\\# 1 Introduction\nindented\n\\> quoted\n\\---\nSee [\\[1]] and [2].",
+    );
   });
 });
 

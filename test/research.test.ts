@@ -7,13 +7,15 @@ import { describe, test } from "node:test";
 import { dumps } from "../src/compat/json.ts";
 import { ValueError } from "../src/compat/py.ts";
 import { runDir } from "../src/projects.ts";
+import * as fetch from "../src/fetch.ts";
 import * as research from "../src/research.ts";
 import { nextSteps } from "../src/runs.ts";
 import * as screening from "../src/screening.ts";
 import * as search from "../src/search.ts";
 import * as settings from "../src/settings.ts";
-import { RUN_FILE, atomicJson, lockedRun, readJson, saveRun } from "../src/store.ts";
+import { RUN_FILE, atomicJson, database, lockedRun, readJson, saveRun } from "../src/store.ts";
 import * as triage from "../src/triage.ts";
+import * as wiki from "../src/wiki.ts";
 import { QUESTION, addText, makeRun, patch, record, useCase } from "./helpers.ts";
 import { type PyCase, pyCall } from "./oracle.ts";
 import { FakeProcess, option, writeResults } from "./search-fakes.ts";
@@ -374,6 +376,50 @@ describe("ReportTests", () => {
     const saved = await research.recordReport(runId, `One study [${uids[0]}].`, "", [], []);
     assert.equal(fs.readFileSync(target, "utf8"), "my notes\n");
     assert.ok(saved.path.endsWith("-2.md"));
+  });
+
+  test("test_a_fetch_limit_below_the_included_articles_is_the_researchers_call", async () => {
+    setMode("full");
+    const [runId, uids] = await screenedRun(4); // three included, ranked 0, 1, 2
+    const limit = (value: number | null) => settings.writeSettings(
+      c.project.root, settings.applyChanges(settings.loadSettings(c.project.root), { "fetch.limit": value, "fetch.mode": "abstract_only" }),
+    );
+    limit(1);
+    let step = await research.researchNext(null, runId);
+    assert.deepEqual([step.step, step.ask_researcher, step.included, step.fetch_limit, step.left_out_total], ["fetch_limit", true, 3, 1, 2]);
+    assert.deepEqual(step.left_out.map((entry: any) => entry.uid), [uids[1], uids[2]]);
+    assert.ok(step.do.includes(`research_next(run_id='${runId}', confirm='keep_fetch_limit')`));
+    assert.ok(step.do.includes('"fetch.limit": <at least 3, or null for no limit>'));
+    limit(3); // raised: everything is fetched
+    assert.deepEqual([(step = await research.researchNext(null, runId)).step, step.to_fetch], ["fetch", 3]);
+    limit(1);
+    await assert.rejects(research.researchNext(null, runId, "stop_screening"), valueError(/nothing to stop/));
+    step = await research.researchNext(null, runId, "keep_fetch_limit");
+    assert.deepEqual([step.step, step.to_fetch], ["fetch", 1]);
+    patch(c, fetch.hooks, "unpaywallLocations", async () => []);
+    const fetched = await fetch.fetchBatch(runId, null, { maxItems: 10 });
+    assert.deepEqual([fetched.processed.map((p: any) => p.uid), fetched.skipped_over_limit], [[uids[0]], [uids[1], uids[2]]]);
+    wikiBuilt();
+    assert.equal((await research.researchNext(null, runId)).step, "report");
+    // A kept limit holds for those articles; one more beyond it is asked about again, the researcher's first.
+    await screening.review(runId, uids[3], "include", "the researcher's call");
+    step = await research.researchNext(null, runId);
+    assert.deepEqual([step.step, step.left_out.map((entry: any) => entry.uid)], ["fetch_limit", [uids[3], uids[1], uids[2]]]);
+    limit(null);
+    await assert.rejects(research.researchNext(null, runId, "keep_fetch_limit"), valueError(/nothing to keep/));
+  });
+
+  test("test_the_wiki_says_how_to_resume_and_that_the_report_follows", async () => {
+    setMode("full");
+    const [runId, uids] = await screenedRun(2);
+    await addText(c, runId, uids[0], "Full text of the study.");
+    let plan = wiki.workPlan(runId);
+    assert.equal(plan.step, "extract");
+    assert.ok(plan.how.includes(`continue med-lit run ${runId}; there, research_next(run_id='${runId}') picks up`));
+    database(c.project.db, conn => conn.execute("UPDATE articles SET kg_sha256 = content_sha256"));
+    plan = wiki.workPlan(runId);
+    assert.equal(plan.step, "export");
+    assert.ok(plan.next.includes(`then call research_next(run_id='${runId}'), which leads to the report`));
   });
 
   test("test_full_mode_fetches_builds_the_wiki_and_quotes_full_text", async () => {

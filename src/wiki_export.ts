@@ -195,6 +195,34 @@ function linkText(conn: Connection, text: string, prefix: string): string {
   return text.replace(CITATION, (_match: string, uid: string) => link(uid, sourceFile(conn, uid), prefix));
 }
 
+/**
+ * A synthesis is written in '## ' sections (Overview, ..., Relationships); on the page they sit one
+ * level down, under its '## Synthesis', apart from the page's own '## Relationships'.
+ */
+export function nestHeadings(markdown: string): string {
+  let fence: string | null = null;
+  return markdown.split("\n").map(line => {
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line);
+    if (marker) {
+      if (fence === null) fence = marker[1][0];
+      else if (marker[1][0] === fence) fence = null;
+      return line;
+    }
+    return fence === null && /^ {0,3}#{1,5}(\s|$)/.test(line) ? line.replace("#", "##") : line;
+  }).join("\n");
+}
+
+/**
+ * An article's text as Markdown that reads as written: no line turns into a heading, quote, rule or
+ * code block, and no bracket pair into a link to a page that does not exist.
+ */
+export function plainMarkdown(text: string): string {
+  return text.split("\n").map(line => {
+    const out = line.replace(/^[ \t]+/, "").replaceAll("[[", "[\\[");
+    return /^(#|>|```|~~~|[-*_=+]{3,}\s*$)/.test(out) ? `\\${out}` : out;
+  }).join("\n");
+}
+
 function generated(file: string): boolean {
   let lines: [string, string];
   try {
@@ -257,7 +285,7 @@ export function renderEntity(conn: Connection, entityId: number): [string, strin
     if (synthesis.stale) lines.push("> New evidence has been added since this synthesis was written.", "");
     const aspects = loads(synthesis.key_aspects_json);
     if (truthy(aspects)) lines.push("## Key Aspects", "", ...aspects.map((aspect: unknown) => `- ${str(aspect)}`), "");
-    lines.push("## Synthesis", "", linkText(conn, synthesis.synthesis, "../"), "");
+    lines.push("## Synthesis", "", linkText(conn, nestHeadings(synthesis.synthesis), "../"), "");
     const related = loads(synthesis.related_entities_json).filter((entry: any) => truthy(get(entry, "entity_id")));
     const links: string[] = [];
     for (const entry of related) {
@@ -348,6 +376,12 @@ export function renderSource(conn: Connection, uid: string): [string, string] {
       const role = truthy(row.roles) ? ` · ${sortedStrings(row.roles.split(",")).join(", ")}` : "";
       lines.push(`- ${link(row.canonical_name, entityFile(conn, row.id), "../")} · ${row.entity_type}${role}`);
     }
+    lines.push("");
+  }
+  // The text the wiki and the report quote, so every quotation can be checked on the page.
+  if (article.content_type === "full_text" && truthy(article.full_text)) {
+    const origin = truthy(meta.url) ? `Fetched from <${meta.url}>. ` : "";
+    lines.push("## Full Text", "", `_${origin}Check the article's license before sharing this page._`, "", plainMarkdown(article.full_text));
   }
   return [sourceFile(conn, uid), rstrip(lines.join("\n")) + "\n"];
 }
