@@ -1,6 +1,10 @@
 {
   "name": "med-lit-mcp",
   "version": "0.5.0",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
   "description": "MCP server for staged, auditable medical literature review that builds an evidence-linked wiki",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Junhewk",
