@@ -133,11 +133,13 @@ character maps), the pi extension, `README.md`, `LICENSE` and `NOTICE`. `npm pac
    new version: `MED_LIT_ORACLE_PYTHON=.venv/bin/python pnpm test`, with 0.4.0 in `.venv` on the
    reference Python (3.12.3; see [Comparing with Python](development.md#comparing-with-python)).
 2. **Test.** Review and test the versioned source; see the [release gates](validation.md#release-gates).
-3. **Push the tag `vX.Y.Z`.** The release workflow then:
-   1. checks that the tag matches the version;
+3. **Write the README's "What's new in X.Y.Z" section.** It becomes the GitHub release's notes; the
+   release workflow stops before publishing without it (`scripts/release-notes.mts`).
+4. **Push the tag `vX.Y.Z`.** The release workflow then:
+   1. checks that the tag matches the version and that the README has its notes;
    2. type-checks and runs the test suite;
    3. publishes the npm package with npm trusted publishing (no stored token; provenance attached);
-   4. builds the Claude Desktop extension and attaches it to a new GitHub release.
+   4. builds the Claude Desktop extension and attaches it to a new GitHub release, "med-lit-mcp X.Y.Z".
 
 CI runs the tests, the build, `npm pack` with `npx` from another folder and both install scripts on
 Linux, macOS and Windows with Node 22.13, 22 and 24.

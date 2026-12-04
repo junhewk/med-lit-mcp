@@ -1,7 +1,8 @@
 name: release
 
-# Push a tag vX.Y.Z (after `pnpm version:set X.Y.Z` and a commit) to publish that version to npm,
-# create the GitHub release and attach the Claude Desktop extension. Publishing uses npm trusted
+# Push a tag vX.Y.Z (after `pnpm version:set X.Y.Z`, a README "What's new in X.Y.Z" section and a
+# commit) to publish that version to npm, create the GitHub release "med-lit-mcp X.Y.Z" with that
+# section as its notes, and attach the Claude Desktop extension. Publishing uses npm trusted
 # publishing (OIDC): the package's trusted publisher names this repository and release.yml, so no
 # token is stored. Provenance is attached automatically. The Python 0.4.0 package on PyPI is not
 # touched by this workflow.
@@ -31,6 +32,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: The tag matches the package version
         run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      # Before publishing, so a version whose README has no "What's new" section is not published.
+      - name: Release notes from the README
+        run: node --import tsx scripts/release-notes.mts > "$RUNNER_TEMP/release-notes.md"
       - run: pnpm typecheck
       - run: pnpm test
       # The first version is published by hand to register the package on npm.
@@ -45,6 +49,6 @@ jobs:
           fi
       - name: Build the Claude Desktop extension
         run: pnpm build:mcpb dist-extension
-      - run: gh release create "$GITHUB_REF_NAME" --generate-notes dist-extension/*.mcpb
+      - run: gh release create "$GITHUB_REF_NAME" --title "med-lit-mcp ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/release-notes.md" dist-extension/*.mcpb
         env:
           GH_TOKEN: ${{ github.token }}
