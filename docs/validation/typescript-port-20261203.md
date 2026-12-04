@@ -280,7 +280,10 @@ logs (`~/Library/Logs/Claude`) and the project folder were read afterwards.
   worker thread of the server, its output in the run's log files (`searchInThread`,
   `startSearchThread` in `src/search.ts`); everywhere else it stays a detached process. Two tests
   were added: the engine in a thread writes its output and exit status, and a thread past the time
-  limit is stopped. The run the refused launch left stays `running` with no pid until it is next
+  limit is stopped. The first skips on Node 22.13.0 and 22.20.0, which do not apply the tests'
+  TypeScript loader (`--import tsx`) in a worker thread ("Unknown file extension .ts"); 22.23.4 and
+  24 do. The bundle needs no loader: on 22.13.0 it ran the engine in a thread by hand (`--version`
+  exit 0; a missing strategy, exit 2 with the error on stderr). The run the refused launch left stays `running` with no pid until it is next
   polled, which fails it.
 - With the fix, a full-mode review in a Desktop chat ran to the end. The question was approved,
   then PubMed, PMC and OpenAlex returned 20 records each: 60, 46 after duplicates. Criteria were
