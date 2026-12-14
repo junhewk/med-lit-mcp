@@ -34,6 +34,27 @@ For a development checkout, build it (`pnpm install && pnpm build`), then run `n
 
 The plugin starts the server with `npx -y med-lit-mcp@<version> mcp`. The first start downloads med-lit from npm, which can take a minute; later starts use npm's cache. The plugin allows 180 seconds for the server to start and 600 seconds for a tool call. Local computer access is needed: hosted Chat and mobile do not run the local server.
 
+### Restore the med-lit plugin in Work
+
+If the plugin is installed but Work mentions `uvx` or cannot find `med_lit_settings`, first start a new conversation. If the issue persists, an earlier manual connection may be taking precedence over the plugin.
+
+1. Check that **med-lit** is installed and enabled in Work or Codex.
+2. If you want to use the plugin, run the following from your home folder in Terminal or PowerShell. This removes the manual `med-lit` server registration from Codex. It keeps the plugin, other servers, saved email, keys and reviews.
+
+   ```sh
+   npx -y med-lit-mcp@latest remove codex
+   ```
+
+3. Restart the desktop app, open a new conversation and ask it to check med-lit settings. Enter private values only in the local form.
+
+If you use a manual connection on purpose, update it with `npx -y med-lit-mcp@latest connect codex` instead.
+
+### Windows cannot save the form
+
+If an older version says it cannot save or check the settings, [update med-lit](#updating) to 0.5.3 or later and reopen the form from a new conversation. You can keep Korean folder names. Earlier releases could misread the Windows permissions listing for the **private settings folder**, which is separate from the folder for your reviews.
+
+If saving still fails, follow the message in the form. For a reviews folder error, choose a writable folder. For a private settings error, check that your Windows account can write to the settings folder and change its permissions. Keep your email and keys out of chat.
+
 ## Hermes, Claude Code and Codex: connect first, configure privately
 
 ```bash
@@ -84,7 +105,7 @@ bash install.sh                                              # macOS, Linux
 powershell -ExecutionPolicy Bypass -File .\install-windows.ps1   # Windows
 ```
 
-The same command installs and updates. The script needs Node.js 22.13 or later with npx: if it is missing, the script says where to get it. It then runs the release it names (`npx -y med-lit-mcp@0.5.2 setup`) and checks the saved configuration. Options: `--client NAME` (repeatable: `hermes`, `claude-code`, `codex`, `pi`; default: every one found), `--email`, `--projects-dir`, `--yes`, `--no-register`, `--terminal` (PowerShell: `-Client`, `-Email`, `-ProjectsDir`, `-Yes`, `-NoRegister`, `-Terminal`). The scripts only run `setup`, which you can also run yourself:
+The same command installs and updates. The script needs Node.js 22.13 or later with npx: if it is missing, the script says where to get it. It then runs the release it names (`npx -y med-lit-mcp@0.5.3 setup`) and checks the saved configuration. Options: `--client NAME` (repeatable: `hermes`, `claude-code`, `codex`, `pi`; default: every one found), `--email`, `--projects-dir`, `--yes`, `--no-register`, `--terminal` (PowerShell: `-Client`, `-Email`, `-ProjectsDir`, `-Yes`, `-NoRegister`, `-Terminal`). The scripts only run `setup`, which you can also run yourself:
 
 ```bash
 npx -y med-lit-mcp setup
@@ -160,9 +181,9 @@ In Claude Desktop, use the extension rather than the med-lit plugin (**Customize
 `connect` and `setup` run these for you. To register by hand, first save your settings without registering (`npx -y med-lit-mcp setup --no-register`), then:
 
 ```bash
-hermes mcp add med-lit --command npx --connect-timeout 180 --args -y med-lit-mcp@0.5.2 mcp
-claude mcp add med-lit --scope user -- npx -y med-lit-mcp@0.5.2 mcp
-codex mcp add med-lit -- npx -y med-lit-mcp@0.5.2 mcp
+hermes mcp add med-lit --command npx --connect-timeout 180 --args -y med-lit-mcp@0.5.3 mcp
+claude mcp add med-lit --scope user -- npx -y med-lit-mcp@0.5.3 mcp
+codex mcp add med-lit -- npx -y med-lit-mcp@0.5.3 mcp
 ```
 
 For manual Codex registration, use the absolute path to `npx` if the desktop app has a minimal `PATH` (and add Node's folder to the server's `PATH`), and set `startup_timeout_sec = 180` and `tool_timeout_sec = 600` in `[mcp_servers.med-lit]`. `connect codex` does this for you.
@@ -178,7 +199,7 @@ Instead of the extension, you can add the server to `claude_desktop_config.json`
   "mcpServers": {
     "med-lit": {
       "command": "/usr/local/bin/npx",
-      "args": ["-y", "med-lit-mcp@0.5.2", "mcp"],
+      "args": ["-y", "med-lit-mcp@0.5.3", "mcp"],
       "env": {"PATH": "/usr/local/bin:/usr/bin:/bin", "NCBI_EMAIL": "you@example.org"}
     }
   }

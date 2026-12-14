@@ -31,6 +31,8 @@ Install [Node.js](https://nodejs.org/) 22.13 or later (the LTS from nodejs.org) 
 
 Codex and Claude Code can also be connected from a terminal with `npx -y med-lit-mcp connect codex` or `connect claude-code`. Credentials are stored in private local files and are not returned to the chat model. On the same computer and user account, these agents share med-lit's saved settings unless you choose separate configuration directories. Coming from 0.4.0 (`uvx med-lit-mcp`)? Your settings, reviews and bots carry over; see [Upgrading from 0.4.0](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#upgrading-from-040-and-earlier). See [Setup](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md) for every client, manual registration and updating.
 
+**Installed the plugin but ChatGPT Work has no setup tool?** An earlier manual connection can still start the old server. See [Restore the med-lit plugin in Work](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#restore-the-med-lit-plugin-in-work).
+
 ## Use
 
 Ask your agent a research question. med-lit leads it through the review one step at a time, and stops for every decision that is yours:
@@ -56,6 +58,13 @@ You can also run each stage yourself ("Screen it. Include … exclude …", "Fet
 **Full text from elsewhere.** When med-lit finds only an abstract but you know of a free PDF, ask the agent to add it. It stores the PDF from its address, or from a copy you downloaded in your browser when the site blocks automated downloads (`add_full_text`); for an issue or a collection, only the article's pages. To build the wiki only from articles read in full, ask for the project setting `wiki.full_text_only`. The report still covers every included article.
 
 **Long reviews in Claude Desktop and ChatGPT.** Clients that cannot hand work to subagents pause the wiki after a few tasks (`wiki.tasks_per_conversation`, 5 by default) and say how to go on: open a new conversation and say *Continue med-lit run \<run id\>*. Everything is saved in the project folder. Do the same after reinstalling or updating the plugin, since an old conversation may no longer reach med-lit.
+
+## What's new in 0.5.3
+
+- **Windows setup** saves email, database keys and the reviews folder when the path to your private settings contains Korean characters. The form now distinguishes a reviews folder it cannot write to from a problem protecting private settings.
+- **ChatGPT Work and Codex** start med-lit from the installed plugin folder. This fixes startup in a project where npm would otherwise try to run a local copy of med-lit.
+
+Update the plugin and start a new conversation. If you still see the old Python tools, [restore the plugin connection](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#restore-the-med-lit-plugin-in-work). Your saved settings and reviews stay in place.
 
 ## What's new in 0.5.2
 

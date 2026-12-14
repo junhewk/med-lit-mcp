@@ -28,7 +28,8 @@ The repository is a plugin marketplace for both plugin systems:
 - **Codex and ChatGPT desktop:** `.agents/plugins/marketplace.json` lists `plugins/med-lit`, whose
   `.codex-plugin/plugin.json` describes the plugin (with the suggested first prompt) and
   `.codex-plugin/mcp.json` starts `npx -y med-lit-mcp@<version> mcp` with a 180-second startup timeout
-  and a 600-second tool timeout.
+  and a 600-second tool timeout. Its `cwd` of `.` resolves to the installed plugin folder. This
+  keeps npm from using the open project's package or registry settings to start the server.
 - **Claude Code:** `.claude-plugin/marketplace.json` lists the same folder, whose
   `.claude-plugin/plugin.json` starts the same command.
 

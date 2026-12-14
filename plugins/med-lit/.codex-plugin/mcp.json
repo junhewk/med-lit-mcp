@@ -5,9 +5,10 @@
       "command": "npx",
       "args": [
         "-y",
-        "med-lit-mcp@0.5.2",
+        "med-lit-mcp@0.5.3",
         "mcp"
       ],
+      "cwd": ".",
       "startup_timeout_sec": 180,
       "tool_timeout_sec": 600
     }
