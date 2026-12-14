@@ -68,6 +68,19 @@ describe("connect", () => {
     assert.equal(none.out, "Codex had no med-lit server.\n");
   });
 
+  test("codex: remove spares an enabled plugin table and unrelated config around a stale uv registration", async () => {
+    fs.mkdirSync(path.dirname(codexFile()), { recursive: true });
+    // The original Work configuration had no blank lines between tables.
+    const before = ['[plugins."med-lit@med-lit"]', "enabled = true"].join("\n") + "\n";
+    const stale = ["[mcp_servers.med-lit]", 'command = "uv"', 'args = ["run", "--directory", "test", "med-lit-mcp", "mcp"]'].join("\n") + "\n";
+    const after = ['[mcp_servers.other]', 'command = "other"', "# 한국어 리뷰 프로젝트용", 'cwd = "C:/사용자/문서/리뷰 폴더"'].join("\n") + "\n";
+    fs.writeFileSync(codexFile(), before + stale + after);
+    const removed = await run("remove", "codex");
+    assert.equal(removed.code, 0, removed.err);
+    assert.match(removed.out, /^Removed med-lit from Codex\. Saved settings, keys and reviews are kept\./);
+    assert.equal(fs.readFileSync(codexFile(), "utf8"), before + after);
+  });
+
   test("pi: replaces an earlier registration and removes it", async () => {
     fakeNpx();
     fs.mkdirSync(path.dirname(piFile()), { recursive: true });

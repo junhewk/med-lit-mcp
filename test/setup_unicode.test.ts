@@ -12,15 +12,15 @@ describe("SetupUnicodeTests", () => {
   const c: Case = useCase({ project: false });
 
   test("test_korean_paths_with_spaces_save_and_reopen", async () => {
-    // Korean folder names with spaces, as a researcher's own folders may be named.
+    // Both directories may contain spaces and characters with special meaning to a shell.
     const configDir = path.join(c.root, "환경 설정", "med-lit 설정");
     const codexHome = path.join(c.root, "코덱스 홈");
-    const folder = path.join(c.root, "새 리뷰 폴더");
+    const folder = path.join(c.root, "새 리뷰 [초안] 폴더'");
     process.env.MED_LIT_CONFIG_DIR = configDir;
     process.env.CODEX_HOME = codexHome;
 
     const email = "me@example.org";
-    const scopusKey = "synthetic-key"; // A fake key: saved, but never sent back to the browser.
+    const scopusKey = "synthetic-key";
     let server = await SetupServer.open([], { register: false, client: "chatgpt" });
     try {
       const reply = await fetch(server.origin + "/api/save", {
@@ -36,7 +36,7 @@ describe("SetupUnicodeTests", () => {
       assert.deepEqual(keys.readConfig(), { NCBI_EMAIL: email, MED_LIT_PROJECTS_DIR: folder });
       assert.equal(keys.readKeys().SCOPUS_API_KEY, scopusKey);
       assert.ok(fs.statSync(folder).isDirectory(), folder);
-      // Nothing registers, so no Codex config file appears, even under the Korean CODEX_HOME.
+      // Saving from the plugin must leave the native configuration alone.
       assert.ok(!fs.existsSync(clients.codexConfig()));
     } finally {
       await server.close();
@@ -52,7 +52,6 @@ describe("SetupUnicodeTests", () => {
       assert.equal(settings.email, email);
       assert.equal(settings.folder, folder);
       assert.equal(settings.register, false);
-      // The saved key shows as set on its provider, but the key itself never leaves the store.
       assert.ok(settings.providers.find((p: any) => p.name === "scopus").set);
       assert.ok(!text.includes(scopusKey), text);
     } finally {

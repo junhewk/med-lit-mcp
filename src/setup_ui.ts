@@ -8,7 +8,7 @@ import { performance } from "node:perf_hooks";
 import readline from "node:readline";
 import { JSONDecodeError, dumps, loads } from "./compat/json.ts";
 import { isDir, isFile } from "./compat/paths.ts";
-import { KeyError, PY_WS, PyException, SystemExit, TimeoutError_, TypeError_, ValueError, errorText, isOSError } from "./compat/py.ts";
+import { KeyError, PY_WS, PermissionError_, PyException, SystemExit, TimeoutError_, TypeError_, ValueError, errorText, isOSError } from "./compat/py.ts";
 import { quote, quotePlus } from "./compat/url.ts";
 import * as clients from "./clients.ts";
 import { EMAIL_FULL, type SetupArgs, serverCommand, spawnArgs, which } from "./cli_setup.ts";
@@ -444,8 +444,8 @@ export class SetupServer {
     }
     const replace = Object.hasOwn(data, "replace") ? data.replace : false;
     if (typeof replace !== "boolean") throw new SettingsError("Invalid replacement choice.");
-    fs.mkdirSync(root, { recursive: true });
     try {
+      fs.mkdirSync(root, { recursive: true });
       hooks.temporaryFile(root);
     } catch (error) {
       if (!isOSError(error)) throw error;
@@ -453,15 +453,25 @@ export class SetupServer {
     }
     // Check registration conflicts before changing stored settings.
     if (this.register) await clients.registerCodex(this.command, { replace, client: "chatgpt" });
-    await withFileLock(path.join(keys.configDir(), ".settings.lock"), () => {
-      keys.writeConfig({ NCBI_EMAIL: strip(email), MED_LIT_PROJECTS_DIR: root });
-      for (const [name, change] of Object.entries(changes as Record<string, Record<string, any>>)) {
-        const provider = keys.BY_NAME[name];
-        if (change.action === "set") keys.setKey(provider, change.value);
-        else if (change.action === "remove") keys.removeKey(provider);
+    try {
+      await withFileLock(path.join(keys.configDir(), ".settings.lock"), () => {
+        keys.writeConfig({ NCBI_EMAIL: strip(email), MED_LIT_PROJECTS_DIR: root });
+        for (const [name, change] of Object.entries(changes as Record<string, Record<string, any>>)) {
+          const provider = keys.BY_NAME[name];
+          if (change.action === "set") keys.setKey(provider, change.value);
+          else if (change.action === "remove") keys.removeKey(provider);
+        }
+        keys.loadIntoEnviron();
+      });
+    } catch (error) {
+      if (!(error instanceof PermissionError_) && !["EACCES", "EPERM", "EROFS"].includes((error as NodeJS.ErrnoException)?.code ?? "")) {
+        throw error;
       }
-      keys.loadIntoEnviron();
-    });
+      throw new SettingsError(
+        "Could not write or protect med-lit's private settings folder. Check that your account can write there and change its permissions, then retry. "
+        + "To use a different folder that supports private permissions, set MED_LIT_CONFIG_DIR and restart med-lit.",
+      );
+    }
     if (!this.register) return { saved: true, complete: true, message: "Settings saved. Return to your chat to continue." };
     let result: Record<string, unknown>;
     try {

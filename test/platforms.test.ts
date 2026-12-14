@@ -47,12 +47,34 @@ describe("PlatformTests", () => {
     assert.equal(result.status, 0, result.stderr);
   });
 
-  test("test_windows_private_store_has_only_current_user_access", { skip: process.platform !== "win32" && "Windows DACL test" }, async () => {
+  test("test_windows_private_store_uses_the_current_sid_with_a_unicode_path", { skip: process.platform !== "win32" && "Windows DACL test" }, async () => {
     const keys = await import("../src/keys.ts");
+    delete process.env.USERDOMAIN;
+    process.env.USERNAME = "가짜 사용자";
+    const directory = path.join(c.root, "환경 설정 [한글]");
+    process.env.MED_LIT_CONFIG_DIR = directory;
     const file = keys.setKey(keys.BY_NAME.scopus, "test-only");
-    // icacls lists one access entry, for the current user alone.
-    const listed = spawnSync("icacls", [file], { encoding: "utf8" });
-    const entries = listed.stdout.split(/\r?\n/).slice(0, -3).filter(line => line.trim());
-    assert.equal(entries.length, 1, listed.stdout);
+    const probe = `
+$ErrorActionPreference = 'Stop'
+$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+function Assert-PrivateAcl($target, [Security.AccessControl.InheritanceFlags]$inheritance) {
+  $acl = Get-Acl -LiteralPath $target
+  $rules = @($acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]))
+  if (!$acl.AreAccessRulesProtected -or $rules.Count -ne 1) { throw 'Expected one protected access rule' }
+  $rule = $rules[0]
+  if ($rule.IdentityReference.Value -ne $sid -or $rule.IsInherited -or $rule.AccessControlType -ne 'Allow' -or
+      $rule.FileSystemRights -ne 'FullControl' -or $rule.InheritanceFlags -ne $inheritance) {
+    throw 'Expected full control for the current SID with the specified inheritance'
+  }
+}
+Assert-PrivateAcl $env:MED_LIT_TEST_ACL_DIR 'ContainerInherit, ObjectInherit'
+Assert-PrivateAcl $env:MED_LIT_TEST_ACL_FILE 'None'
+`;
+    const result = spawnSync("powershell.exe", ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", probe], {
+      env: { ...process.env, MED_LIT_TEST_ACL_DIR: directory, MED_LIT_TEST_ACL_FILE: file },
+      encoding: "utf8", windowsHide: true, timeout: 30_000,
+    });
+    assert.equal(result.status, 0, result.stderr || result.error?.message);
+    assert.deepEqual(keys.readKeys(), { SCOPUS_API_KEY: "test-only" });
   });
 });

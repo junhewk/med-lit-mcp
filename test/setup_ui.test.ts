@@ -50,8 +50,8 @@ const connected = async () => ({ connected: true });
 
 describe("SetupUITests", () => {
   const c: Case & { server?: SetupServer } = useCase();
-  const setUp = async () => {
-    c.server = await SetupServer.open(selfCommand("mcp"));
+  const setUp = async (options?: setupUi.SetupServerOptions) => {
+    c.server = await SetupServer.open(selfCommand("mcp"), options);
     c.cleanups.push(() => { void c.server!.close(); });
     return c.server;
   };
@@ -186,6 +186,43 @@ describe("SetupUITests", () => {
     patch(c, setupUi.hooks, "chooseFolder", async () => null);
     assert.ok((await request("/api/choose-folder", { folder })).cancelled);
     assert.deepEqual(keys.readConfig(), {});
+    assert.ok(!fs.existsSync(clients.codexConfig()));
+  });
+
+  test("test_private_save_reports_a_folder_that_cannot_be_created", async () => {
+    await setUp({ register: false });
+    const file = path.join(c.root, "file where a folder should be 한글");
+    fs.writeFileSync(file, "");
+    const body = await rejects(request("/api/save", values({ folder: path.join(file, "reviews") })), 400);
+    assert.match(body.error, /Choose a folder you can write to/);
+    assert.ok(!body.error.includes(file));
+    assert.deepEqual(keys.readConfig(), {});
+  });
+
+  test("test_private_save_reports_settings_permission_failure_without_private_values_and_can_retry", async () => {
+    const server = await setUp({ register: false });
+    const folder = path.join(c.root, "reviews 한글");
+    const email = "fake-contact@example.org";
+    const key = "fake-secret-for-test";
+    const save = { folder, email, keys: { scopus: { action: "set", value: key } } };
+    const configFile = path.join(keys.configDir(), keys.CONFIG_FILE);
+    const rename = fs.renameSync;
+    patch(c, fs, "renameSync", (from, to) => {
+      if (to === configFile) throw new PermissionError_(`Access denied for ${configFile}, ${folder}, ${email}, ${key}`);
+      rename(from, to);
+    });
+
+    const body = await rejects(request("/api/save", save), 400);
+    assert.match(body.error, /private settings folder.*change its permissions.*retry/);
+    for (const value of [configFile, folder, email, key]) assert.ok(!body.error.includes(value));
+    assert.equal(server.finished.isSet(), false);
+    assert.deepEqual(keys.readConfig(), {});
+    assert.deepEqual(keys.readKeys(), {});
+
+    fs.renameSync = rename;
+    assert.ok((await request("/api/save", save)).complete);
+    assert.deepEqual(keys.readConfig(), { NCBI_EMAIL: email, MED_LIT_PROJECTS_DIR: folder });
+    assert.deepEqual(keys.readKeys(), { SCOPUS_API_KEY: key });
     assert.ok(!fs.existsSync(clients.codexConfig()));
   });
 
