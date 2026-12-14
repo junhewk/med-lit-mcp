@@ -436,10 +436,15 @@ export class SetupServer {
     if (!isDict(changes) || Object.keys(changes).some(name => !Object.hasOwn(keys.BY_NAME, name))) {
       throw new SettingsError("Invalid key entries.");
     }
-    for (const change of Object.values(changes)) {
+    const keyUpdates: Record<string, string | null> = {};
+    for (const [name, change] of Object.entries(changes)) {
       if (!isDict(change) || !["keep", "set", "remove"].includes(change.action as string)) throw new SettingsError("Invalid key action.");
-      if (change.action === "set" && (typeof change.value !== "string" || !strip(change.value))) {
-        throw new SettingsError("A new key cannot be empty.");
+      const env = keys.BY_NAME[name].env;
+      if (change.action === "set") {
+        if (typeof change.value !== "string" || !strip(change.value)) throw new SettingsError("A new key cannot be empty.");
+        keyUpdates[env] = change.value;
+      } else if (change.action === "remove") {
+        keyUpdates[env] = null;
       }
     }
     const replace = Object.hasOwn(data, "replace") ? data.replace : false;
@@ -456,20 +461,19 @@ export class SetupServer {
     try {
       await withFileLock(path.join(keys.configDir(), ".settings.lock"), () => {
         keys.writeConfig({ NCBI_EMAIL: strip(email), MED_LIT_PROJECTS_DIR: root });
-        for (const [name, change] of Object.entries(changes as Record<string, Record<string, any>>)) {
-          const provider = keys.BY_NAME[name];
-          if (change.action === "set") keys.setKey(provider, change.value);
-          else if (change.action === "remove") keys.removeKey(provider);
-        }
+        keys.updateKeys(keyUpdates);
         keys.loadIntoEnviron();
       });
     } catch (error) {
       if (!(error instanceof PermissionError_) && !["EACCES", "EPERM", "EROFS"].includes((error as NodeJS.ErrnoException)?.code ?? "")) {
         throw error;
       }
+      const windowsHint = process.platform === "win32" ? " Make sure Windows PowerShell is allowed to run." : "";
       throw new SettingsError(
-        "Could not write or protect med-lit's private settings folder. Check that your account can write there and change its permissions, then retry. "
-        + "To use a different folder that supports private permissions, set MED_LIT_CONFIG_DIR and restart med-lit.",
+        "Could not write or protect med-lit's private settings folder. Some settings may have been saved. "
+        + "Check that your account can write there and change its permissions."
+        + windowsHint
+        + " Then retry. To use a different folder that supports private permissions, set MED_LIT_CONFIG_DIR and restart med-lit.",
       );
     }
     if (!this.register) return { saved: true, complete: true, message: "Settings saved. Return to your chat to continue." };

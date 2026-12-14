@@ -53,7 +53,7 @@ If you use a manual connection on purpose, update it with `npx -y med-lit-mcp@la
 
 If an older version says it cannot save or check the settings, [update med-lit](#updating) to 0.5.3 or later and reopen the form from a new conversation. You can keep Korean folder names. Earlier releases could misread the Windows permissions listing for the **private settings folder**, which is separate from the folder for your reviews.
 
-If saving still fails, follow the message in the form. For a reviews folder error, choose a writable folder. For a private settings error, check that your Windows account can write to the settings folder and change its permissions. Keep your email and keys out of chat.
+If saving still fails, follow the message in the form. For a reviews folder error, choose a writable folder. For a private settings error, check that your Windows account can write to the settings folder and change its permissions. On managed computers, Windows PowerShell must be allowed to set file permissions. If the computer blocks that operation, contact your administrator. Keep your email and keys out of chat.
 
 ## Hermes, Claude Code and Codex: connect first, configure privately
 
@@ -222,4 +222,15 @@ Do not run 0.4.0 and 0.5.0 on the same reviews at the same time: their review lo
 
 ## Updating
 
-Plugins pin a release: update the plugin from its marketplace (`codex plugin marketplace upgrade`, or `/plugin marketplace update` in Claude Code) and start a new session. For a client connected from the terminal, connect it again with the newest release, `npx -y med-lit-mcp@latest connect <agent>`, or run the install script again; then restart the client (in Hermes, `/reload-mcp`; in pi, a new session or `/reload`). The ChatGPT form registers its own release; after an update it asks before replacing that registration. Saved settings and reviews are kept. After an update, open each bot once with `npx -y med-lit-mcp setup bot --edit "<name>"` (then choose done): this refreshes its scheduled job's launch command and instructions to the new version.
+**ChatGPT Work and Codex.** Refresh the `med-lit` marketplace and update the **med-lit** plugin. Start a new conversation and ask it to check med-lit settings. If you have the Codex CLI, you can update from a terminal on the same computer.
+
+```sh
+codex plugin marketplace upgrade med-lit
+codex plugin add med-lit@med-lit
+```
+
+**Claude Code.** Use `/plugin marketplace update`, update the plugin and start a new session.
+
+**Manual connections.** Run `npx -y med-lit-mcp@latest connect <agent>` or the current install script again. Restart the client, use `/reload-mcp` in Hermes, or use `/reload` in pi. The ChatGPT install script asks before replacing an earlier registration. Saved settings and reviews are kept.
+
+**Scheduled bots.** After an update, open each bot with `npx -y med-lit-mcp setup bot --edit "<name>"` and choose done to refresh its launch command and instructions.

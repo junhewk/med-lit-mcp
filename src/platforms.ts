@@ -22,10 +22,11 @@ export function protect(target: string, options: { directory?: boolean } = {}): 
     fs.chmodSync(target, options.directory ? 0o700 : 0o600);
     return;
   }
-  const systemRoot = process.env.SystemRoot;
-  const powershell = systemRoot
-    ? path.join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
-    : "powershell.exe";
+  const failure = "Could not restrict local settings to the current Windows user.";
+  // A drive-qualified path avoids resolving the helper against the working directory or PATH.
+  const systemRoot = [process.env.SystemRoot, process.env.windir].find(root => root && /^[a-z]:[\\/]/i.test(root));
+  if (!systemRoot) throw new PermissionError_(failure);
+  const powershell = path.win32.join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
   const result = spawnSync(powershell, ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", PRIVATE_ACL], {
     env: {
       ...process.env,
@@ -36,7 +37,7 @@ export function protect(target: string, options: { directory?: boolean } = {}): 
     windowsHide: true,
     timeout: 30_000,
   });
-  if (result.status !== 0) throw new PermissionError_("Could not restrict local settings to the current Windows user.");
+  if (result.status !== 0) throw new PermissionError_(failure);
 }
 
 /** Whether a process with this pid exists (a process we may not signal still exists). */

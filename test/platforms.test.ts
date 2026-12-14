@@ -58,7 +58,7 @@ describe("PlatformTests", () => {
 $ErrorActionPreference = 'Stop'
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 function Assert-PrivateAcl($target, [Security.AccessControl.InheritanceFlags]$inheritance) {
-  $acl = Get-Acl -LiteralPath $target
+  $acl = (Get-Item -LiteralPath $target -Force).GetAccessControl([Security.AccessControl.AccessControlSections]::Access)
   $rules = @($acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]))
   if (!$acl.AreAccessRulesProtected -or $rules.Count -ne 1) { throw 'Expected one protected access rule' }
   $rule = $rules[0]

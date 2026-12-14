@@ -95,12 +95,28 @@ export function setKey(provider: Provider, value: string): string {
   return writePrivate(KEYS_FILE, stored);
 }
 
-export function removeKey(provider: Provider): boolean {
+/** Apply the specified key changes in one write. A null value removes the key. */
+export function updateKeys(changes: Readonly<Record<string, string | null>>): string | null {
+  const entries = Object.entries(changes);
+  if (!entries.length) return null;
   const stored = readKeys();
-  if (!Object.hasOwn(stored, provider.env)) return false;
-  delete stored[provider.env];
-  writePrivate(KEYS_FILE, stored);
-  return true;
+  let changed = false;
+  for (const [name, value] of entries) {
+    if (value === null) {
+      if (!Object.hasOwn(stored, name)) continue;
+      delete stored[name];
+    } else {
+      const trimmed = value.trim();
+      if (stored[name] === trimmed) continue;
+      stored[name] = trimmed;
+    }
+    changed = true;
+  }
+  return changed ? writePrivate(KEYS_FILE, stored) : null;
+}
+
+export function removeKey(provider: Provider): boolean {
+  return updateKeys({ [provider.env]: null }) !== null;
 }
 
 /**

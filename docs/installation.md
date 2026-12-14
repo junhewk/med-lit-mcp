@@ -87,6 +87,9 @@ Details:
   and verifies the connection after the form is saved. **`connect.ts`** reuses its registration.
 - **`onboarding.ts`** opens the local form from an MCP tool without returning its private URL, and
   reports only configuration status. It refreshes file-backed settings in the running MCP process.
+- **`platforms.ts`** uses Windows PowerShell to set access to the private settings folder and files
+  using the current user's security identifier. It passes paths as Unicode environment values and
+  reads no localized account names. If Windows cannot set private permissions, the save stops.
 - **`bot_management.ts`** exposes preview/approval-based bot creation and changes using the existing
   Hermes profile/cron adapter. Scheduled bot scopes cannot invoke management operations.
 - **`setup_ui.ts`** serves the browser form on loopback and opens the browser asynchronously. In a

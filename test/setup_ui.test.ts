@@ -51,9 +51,10 @@ const connected = async () => ({ connected: true });
 describe("SetupUITests", () => {
   const c: Case & { server?: SetupServer } = useCase();
   const setUp = async (options?: setupUi.SetupServerOptions) => {
-    c.server = await SetupServer.open(selfCommand("mcp"), options);
-    c.cleanups.push(() => { void c.server!.close(); });
-    return c.server;
+    const server = await SetupServer.open(selfCommand("mcp"), options);
+    c.server = server;
+    c.cleanups.push(() => { void server.close(); });
+    return server;
   };
 
   /** request(): the JSON answer, or a thrown HTTPError-like reply for 4xx and 5xx. */
@@ -97,10 +98,16 @@ describe("SetupUITests", () => {
 
   test("test_invalid_settings_have_no_effect", async () => {
     await setUp();
-    for (const data of [values({ email: "invalid" }), values({ keys: { scopus: { action: "set", value: "" } } })]) {
+    for (const data of [
+      values({ email: "invalid" }),
+      values({ keys: { ncbi: { action: "set", value: "valid-test-key" }, scopus: { action: "set", value: "" } } }),
+      values({ keys: { unknown: { action: "remove" } } }),
+      values({ keys: { scopus: { action: "invalid" } } }),
+    ]) {
       await rejects(request("/api/save", data), 400);
     }
     assert.deepEqual(keys.readConfig(), {});
+    assert.deepEqual(keys.readKeys(), {});
     assert.ok(!fs.existsSync(clients.codexConfig()));
   });
 
@@ -125,13 +132,43 @@ describe("SetupUITests", () => {
     assert.ok(result.connected);
   });
 
-  test("test_removing_one_key_keeps_others", async () => {
-    await setUp();
-    keys.setKey(keys.BY_NAME.ncbi, "delete-me");
-    keys.setKey(keys.BY_NAME.scopus, "keep-me");
-    patch(c, setupUi.hooks, "checkConnection", connected);
-    await request("/api/save", values({ keys: { ncbi: { action: "remove" } } }));
-    assert.deepEqual(keys.readKeys(), { SCOPUS_API_KEY: "keep-me" });
+  test("test_private_save_batches_key_changes_and_skips_unchanged_keys", async () => {
+    await setUp({ register: false });
+    const keyFile = path.join(keys.configDir(), keys.KEYS_FILE);
+    fs.mkdirSync(keys.configDir(), { recursive: true });
+    fs.writeFileSync(keyFile, JSON.stringify({
+      NCBI_API_KEY: "delete-me",
+      OPENALEX_API_KEY: "replace-me",
+      SCOPUS_API_KEY: "keep-me",
+      MED_LIT_TEST_LEGACY_KEY: "keep-unknown",
+    }));
+    const rename = fs.renameSync;
+    let keyWrites = 0;
+    patch(c, fs, "renameSync", (from, to) => {
+      if (to === keyFile) keyWrites++;
+      rename(from, to);
+    });
+
+    const save = values({ keys: {
+      ncbi: { action: "remove" },
+      openalex: { action: "set", value: "  new-openalex  " },
+      "semantic-scholar": { action: "set", value: "new-semantic-scholar" },
+      scopus: { action: "keep", value: "ignored" },
+    } });
+    const expected = {
+      OPENALEX_API_KEY: "new-openalex",
+      SEMANTIC_SCHOLAR_API_KEY: "new-semantic-scholar",
+      SCOPUS_API_KEY: "keep-me",
+      MED_LIT_TEST_LEGACY_KEY: "keep-unknown",
+    };
+    assert.ok((await request("/api/save", save)).complete);
+    assert.equal(keyWrites, 1);
+    assert.deepEqual(keys.readKeys(), expected);
+
+    await setUp({ register: false });
+    assert.ok((await request("/api/save", save)).complete);
+    assert.equal(keyWrites, 1);
+    assert.deepEqual(keys.readKeys(), expected);
   });
 
   test("test_connection_failure_is_retryable_and_does_not_echo_secrets", async () => {
@@ -214,7 +251,9 @@ describe("SetupUITests", () => {
 
     const body = await rejects(request("/api/save", save), 400);
     assert.match(body.error, /private settings folder.*change its permissions.*retry/);
-    for (const value of [configFile, folder, email, key]) assert.ok(!body.error.includes(value));
+    assert.match(body.error, /Some settings may have been saved/);
+    if (process.platform === "win32") assert.match(body.error, /Windows PowerShell is allowed to run/);
+    for (const value of [configFile, keys.CONFIG_FILE, folder, email, key]) assert.ok(!body.error.includes(value));
     assert.equal(server.finished.isSet(), false);
     assert.deepEqual(keys.readConfig(), {});
     assert.deepEqual(keys.readKeys(), {});
