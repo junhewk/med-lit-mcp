@@ -1,5 +1,12 @@
 # Validation status
 
+## 0.5.3 Windows setup and ChatGPT Work
+
+- The [Windows regression run](https://github.com/junhewk/med-lit-mcp/actions/runs/49280879492/job/151623095683) reproduced HTTP 400 on 0.5.2 when the private settings path contained Korean characters. The same form test passed on [Windows with Node 22.13](https://github.com/junhewk/med-lit-mcp/actions/runs/49282961428/job/151630261251), [Node 22](https://github.com/junhewk/med-lit-mcp/actions/runs/49282961428/job/151630261612) and [Node 24](https://github.com/junhewk/med-lit-mcp/actions/runs/49282961428/job/151630260848). It saves a synthetic email, key and reviews folder, then reopens the form and checks that the key stays hidden.
+- A separate Windows test verified the access list on the settings folder and key file with a missing account domain and a deliberately incorrect username. Only the current user's security identifier had access. The Windows checks exercised the form over loopback and the installer in CI. They did not cover the Windows ChatGPT desktop UI or a managed PC that blocks PowerShell.
+- On macOS, a fresh thread in the app server bundled with ChatGPT returned 31 tools with a legacy manual registration and 43 after removing it. Both Work and the standalone Codex CLI loaded the plugin in a project containing a conflicting npm package and registry setting. A simulated browser saved test settings through the packaged server. The same Work connection reported the new settings without a restart.
+- The [release workflow](https://github.com/junhewk/med-lit-mcp/actions/runs/49283491365) published 0.5.3. A clean npm cache and a downloaded copy of the tagged install script passed setup on macOS with registration disabled. The published npm and Claude Desktop packages contained the same server and setup page as the tested build.
+
 ## 0.5.0: the TypeScript port
 
 0.5.0 was checked against Python 0.4.0 call by call: the same stdio bytes, the same argument
