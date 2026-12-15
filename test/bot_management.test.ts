@@ -13,19 +13,7 @@ import * as projects from "../src/projects.ts";
 import { definition } from "../src/server.ts";
 import * as settings from "../src/settings.ts";
 import { type Case, QUESTION, makeRun, patch, record, useCase } from "./helpers.ts";
-
-// tests/test_bot.py's FAKE_HERMES
-const FAKE_HERMES = `#!/bin/sh
-echo "$*" >> "{log}"
-[ "$1" = "-p" ] && shift 2
-case "$1 $2" in
-  "profile list") echo " default   model   running" ;;
-  "profile show") echo "Profile: $3"; echo "Path:    {profile}" ;;
-  "mcp list") printf '  Name   Transport\\n  ────   ─────\\n  med-lit   uv run   all\\n  github   npx   all\\n' ;;
-  "mcp add") echo "  Saved '$3'" ;;
-  "cron create") echo "Created job 0123456789ab" ;;
-esac
-`;
+import { fakeHermes } from "./hermes-fake.ts";
 
 /** create_connected_server_and_client_session: the server's own request handler, in process. */
 function connect() {
@@ -38,18 +26,12 @@ function connect() {
 const valueError = (pattern?: RegExp) => (e: Error) => e instanceof ValueError && (!pattern || pattern.test(e.message));
 
 describe("BotManagementTests", { skip: process.platform === "win32" && "Hermes fixture uses a Unix shell" }, () => {
-  const c = useCase() as Case & { runId: string; bin: string };
+  const c = useCase() as Case & { runId: string };
   const log = () => path.join(c.root, "hermes.log");
 
-  function setUp(): void {
+  function setUp(failure?: "timeout" | "disabled"): void {
     c.runId = makeRun(c, [record(1)]);
-    const profile = path.join(c.root, "hermes", "profiles", "medlitbot");
-    fs.mkdirSync(profile, { recursive: true });
-    fs.writeFileSync(path.join(profile, "profile.yaml"), "description: test\n");
-    c.bin = path.join(c.root, "bin");
-    fs.mkdirSync(c.bin);
-    fs.writeFileSync(path.join(c.bin, "hermes"), FAKE_HERMES.replace(/\{log\}/g, log()).replace(/\{profile\}/g, profile), { mode: 0o755 });
-    process.env.PATH = `${c.bin}${path.delimiter}${process.env.PATH}`;
+    fakeHermes(c.root, { timeoutFlag: failure !== "timeout", failure });
   }
 
   const create = () => botManagement.create("Weekly watch", c.runId, "0 9 * * 1", null, true);
@@ -95,9 +77,32 @@ describe("BotManagementTests", { skip: process.platform === "win32" && "Hermes f
     assert.ok(text.includes(" MED_LIT_CONFIG_DIR="));
     const registration = text.split("\n").find(line => line.includes("mcp add med-lit"))!;
     assert.equal(registration.split("--env").length - 1, 1);
+    assert.match(text, /-p medlitbot mcp add --help\n-p medlitbot mcp add med-lit .*--connect-timeout 180 /);
+    assert.doesNotMatch(text, /config set mcp_servers\.med-lit\.connect_timeout/);
     assert.ok(text.includes("--deliver bot-chat"));
     assert.ok(text.includes("--schedule 30 8 * * *"));
   });
+
+  for (const [failure, message] of [
+    ["timeout", /Hermes saved med-lit\. Setting mcp_servers\.med-lit\.connect_timeout failed\.\nCould not write config/],
+    ["disabled", /Hermes saved med-lit as disabled/],
+  ] as const) {
+    test(`create_bot stops before cron when registration reports ${failure}`, async () => {
+      setUp(failure);
+      const client = connect();
+      const result = await client.callTool("create_bot", { name: "Weekly watch", from_run: c.runId, schedule: "0 9 * * 1", confirmed: true });
+      assert.equal(result.isError, true);
+      assert.match(result.content[0].text, message);
+      const text = fs.readFileSync(log(), "utf8");
+      assert.match(text, /-p medlitbot mcp add --help\n-p medlitbot mcp add med-lit /);
+      if (failure === "timeout") {
+        assert.match(text, /mcp add med-lit [^\n]*\n-p medlitbot config set mcp_servers\.med-lit\.connect_timeout 180\n/);
+        assert.doesNotMatch(text, /--connect-timeout/);
+      }
+      assert.doesNotMatch(text, /\bcron /);
+      assert.equal(bot.readState(projects.getProject("Weekly watch")).status, "paused");
+    });
+  }
 
   test("test_repeated_creation_does_not_duplicate_the_scheduled_job", async () => {
     setUp();

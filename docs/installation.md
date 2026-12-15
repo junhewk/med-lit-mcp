@@ -7,7 +7,7 @@
 | ChatGPT desktop | The med-lit plugin from the `junhewk/med-lit-mcp` marketplace | Private browser form opened from chat | npm, the release the plugin pins |
 | Codex | The plugin, or `npx -y med-lit-mcp connect codex` | Private browser form opened from chat after connection | npm, the release the plugin or registration pins |
 | Claude Code | The plugin (`/plugin install med-lit@med-lit`), or `npx -y med-lit-mcp connect claude-code` | Private browser form opened from chat after connection | npm, the release the plugin or registration pins |
-| Hermes | `npx -y med-lit-mcp connect hermes`, `setup --client hermes`, or scripts with `--client hermes` / `-Client hermes` | Private browser form opened from chat after connection | npm, the release the registration pins |
+| Hermes | `npx -y med-lit-mcp@0.5.5 connect hermes`, `setup --client hermes`, or scripts with `--client hermes` / `-Client hermes` | Run `/reload mcp` in an open chat, then say “Set up med-lit” to open the private browser form | npm, the release the registration pins |
 | pi on macOS or Linux | `scripts/install.sh --client pi` (or `npx -y med-lit-mcp setup --client pi`) | Terminal prompts | npm, the release the registration pins |
 | pi on Windows | `scripts\install-windows.ps1 -Client pi` (or `npx -y med-lit-mcp setup --client pi`) | Terminal prompts | npm, the release the registration pins |
 | ChatGPT desktop without the plugin | The install scripts with `--chatgpt` / `-ChatGPT` | Local browser form | npm release matching the form |
@@ -51,6 +51,12 @@ takes it out. Hermes and Claude Code are registered through their own CLIs (`her
 `claude mcp add --scope user`); Codex and pi by editing only the `med-lit` entry of their
 configuration files, so neither CLI is needed. Neither command touches saved settings, keys, reviews
 or bots.
+
+For Hermes, med-lit checks `hermes mcp add --help` first. If the command supports
+`--connect-timeout`, med-lit passes `--connect-timeout 180` during registration. On Hermes v1.0.4
+it runs `hermes config set mcp_servers.med-lit.connect_timeout 180` immediately after Hermes saves
+the entry. Bot registration uses `hermes -p medlitbot` for all three commands. See the
+[setup guide](setup.md#hermes-claude-code-or-codex) for initial discovery and troubleshooting.
 
 The registered command is `npx -y med-lit-mcp@<version> mcp`, written as absolute paths: the Node.js
 executable and npm's npx script beside it, with Node's folder put first on the server's `PATH`.

@@ -13,7 +13,7 @@ and limits with `create_bot`. After you approve the proposal, it creates the bot
 Hermes routine. Creating a routine does not run a review immediately. You can also use the terminal:
 
 ```bash
-npx -y med-lit-mcp setup bot
+npx -y med-lit-mcp@0.5.5 setup bot
 ```
 
 Setup lists the searches that have screening criteria and asks which one to keep running, a name, daily or weekly and at what time, and the per-run limits. It then:
@@ -25,9 +25,11 @@ To run a bot now instead of waiting for its time, answer yes to setup's last que
 
 ## Bots in Hermes Desktop
 
-The `medlitbot` profile is a Bot in Bot Mode, titled *med-lit bot* (rename or restyle it there; setup leaves your changes alone). All your bots are its **Routines**, named `[bot:medlitbot] <bot name>`, and each keeps its own question, criteria and schedule. Each run's report is posted to the med-lit bot's chat, so you click the Bot to read the latest updates. A silent run posts nothing, and each posted report costs the Bot one model turn.
+In Hermes Desktop v1.0.4, open **Chats → Agents → med-lit bot** to read reports or ask about a review. In the older layout, open **Bots → med-lit bot**. If you renamed or restyled the profile, setup keeps your changes.
 
-You can ask the Bot about its reviews ("how did SDM watch's last run go?"). Like the scheduled runs, its chat has only the med-lit tools: it cannot change a bot project or decide its uncertain articles, and it cannot message other Bots to do so; do that in a normal researcher chat. Scheduled runs fire while Hermes Desktop is open or a Hermes gateway runs. Bots created before this support move into Bot Mode the next time you open them with `setup bot --edit`.
+Open **Routines** to see the schedules. Each project has a routine named `[bot:medlitbot] <project name>` with its own question, criteria and schedule. The CLI calls the shared profile `medlitbot` and the report destination `bot-chat`. Each posted report costs one model turn. A silent run posts nothing.
+
+Try asking “How did SDM watch's last run go?” The bot's chat has the same restricted tools as a scheduled run. Use a normal researcher chat to change a project or decide uncertain articles. The bot cannot ask another agent to do that for you. Scheduled jobs run while Hermes Desktop is open or a Hermes gateway is running.
 
 ## Each run
 
@@ -49,7 +51,7 @@ updating both the saved review state and the Hermes routine. It also versions qu
 changes. A bot that is currently running must finish before its review configuration can change.
 Archiving keeps the review folder, wiki and history.
 
-The terminal alternative, `npx -y med-lit-mcp setup bot --edit "SDM watch"`, opens a menu:
+In a terminal, run `npx -y med-lit-mcp@0.5.5 setup bot --edit "SDM watch"`. For a scheduled bot, this updates the shared profile's pinned server version and the project's job instructions before opening the menu. Choose **7. done** to leave the schedule and review settings unchanged.
 
 | Change | What happens |
 |---|---|
@@ -79,7 +81,8 @@ Set your own defaults for new bots under `"bot"` in `defaults.json` (see [Defaul
 - The agent is handed one step at a time: a triage batch, a screening batch, a fetch, or a single wiki task to give to a subagent. A wiki task that comes back three times without progress ends the run instead of looping. The job's instructions tell the agent to mark a run as failed in Hermes when it cannot go on.
 - Scheduled jobs need a Hermes build from 28 September 2026 or later. On older builds every scheduled job fails at start (`No module named 'ruamel'`, visible in `hermes -p medlitbot cron runs`); run `hermes update` and `hermes gateway restart`.
 - Report names and the look-back window use the machine's local date.
-- The bot uses the `medlitbot` profile's model; change it in Hermes Desktop (right-click the med-lit bot → Edit Profile) or with `hermes -p medlitbot model`. Jobs fire while Hermes Desktop is open or the Hermes gateway runs (`hermes -p medlitbot cron status`); with only Desktop running, `hermes cron list` may still warn that the scheduler is not ready, but the jobs fire; list past runs with `hermes -p medlitbot cron runs <job id>`.
+- To change the shared model, open the settings for **med-lit bot** under **Chats → Agents**, or run `hermes -p medlitbot model`. In the older **Bots** view, right-click **med-lit bot** and select **Edit Profile**.
+- Check **Routines** or run `hermes -p medlitbot cron list` to see schedules. When only Desktop is running, the CLI may warn that the gateway scheduler is unavailable even though Desktop runs the jobs. Use `hermes -p medlitbot cron runs <job id>` for past runs.
 - An [OpenAlex key](https://openalex.org/settings/api) is worth adding for bots: without one, OpenAlex may refuse searches when it is busy.
 - Europe PMC cannot be searched by a bot.
 - After updating med-lit, open each bot once with `setup bot --edit` (see [Updating](setup.md#updating)).

@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, test } from "node:test";
 import * as cliSetup from "../src/cli_setup.ts";
+import { main as connect } from "../src/connect.ts";
 import { SystemExit } from "../src/compat/py.ts";
 import * as keys from "../src/keys.ts";
 import * as settings from "../src/settings.ts";
@@ -19,7 +20,12 @@ echo "$0 $*" >> "{log}"
 cat >> "{log}.stdin"
 case "$1 $2" in
   "mcp list") echo "  other-server   /usr/bin/x   all   enabled" ;;
-  "mcp add") echo "  Saved 'med-lit'" ;;
+  "mcp add")
+    if [ "$3" = "--help" ]; then
+      echo "usage: hermes mcp add {addOptions} name"
+    else
+      echo "  Saved 'med-lit'"
+    fi ;;
   "mcp get") exit 1 ;;
 esac
 `;
@@ -84,11 +90,12 @@ describe("KeyStoreTests", () => {
 
 describe("SetupTests", () => {
   /** Fake hermes, claude and npx that log their arguments. */
-  function fakeClients(): string {
+  function fakeClients(addOptions = "[--connect-timeout SECONDS] [--command COMMAND]"): string {
     const bin = path.join(c.root, "bin");
     fs.mkdirSync(bin);
     for (const name of ["hermes", "claude", "npx"]) {
-      fs.writeFileSync(path.join(bin, name), FAKE_CLIENT.replace(/\{log\}/g, path.join(c.root, `${name}.log`)), { mode: 0o755 });
+      const script = FAKE_CLIENT.replace(/\{log\}/g, path.join(c.root, `${name}.log`)).replace("{addOptions}", addOptions);
+      fs.writeFileSync(path.join(bin, name), script, { mode: 0o755 });
     }
     return bin;
   }
@@ -103,6 +110,7 @@ describe("SetupTests", () => {
     assert.equal(stored.MED_LIT_PROJECTS_DIR, path.join(process.env.HOME!, "reviews"));
     const hermes = read(path.join(c.root, "hermes.log"));
     assert.ok(hermes.includes(`mcp add med-lit --command ${bin}/npx --connect-timeout 180`), hermes);
+    assert.ok(!hermes.includes("config set mcp_servers.med-lit.connect_timeout"), hermes);
     assert.ok(hermes.includes(`--args -y med-lit-mcp@${VERSION} mcp`), hermes);
     assert.ok(!hermes.includes("NCBI_EMAIL")); // settings and keys stay in the med-lit config folder
     const claude = read(path.join(c.root, "claude.log"));
@@ -112,6 +120,47 @@ describe("SetupTests", () => {
       assert.ok(claude.includes(`${name}=${process.env[name]}`), name);
     }
     assert.ok(!claude.includes("NCBI_EMAIL"));
+  });
+
+  test("connect sets the timeout after a successful add on Hermes without the flag", { skip: !POSIX && "Hermes fake executable uses a Unix shell" }, async () => {
+    const bin = fakeClients("[--command COMMAND] [--env ENV] [--args ARGS]");
+    process.env.PATH = `${bin}${path.delimiter}${process.env.PATH}`;
+    const result = await captured(() => connect(["connect", "hermes"]));
+    assert.equal(result.value, 0);
+    assert.match(result.out, /\/reload mcp \(alias \/reload-mcp\)/);
+
+    const commands = read(path.join(c.root, "hermes.log")).split("\n");
+    const help = commands.findIndex(line => line.endsWith("mcp add --help"));
+    const add = commands.findIndex(line => line.includes(`mcp add med-lit --command ${bin}/npx`));
+    const config = commands.findIndex(line => line.endsWith("config set mcp_servers.med-lit.connect_timeout 180"));
+    assert.ok(help >= 0 && add === help + 1 && config === add + 1, commands.join("\n"));
+    assert.doesNotMatch(commands[add], /--connect-timeout/);
+  });
+
+  test("connect reports a timeout setting failure after saving the MCP server", async () => {
+    patch(c, cliSetup.hooks, "findHermes", () => "hermes");
+    patch(c, cliSetup.hooks, "runCommand", async args => {
+      const result = { args, returncode: 0, stdout: "", stderr: "" };
+      if (args[1] === "config") return { ...result, returncode: 1, stderr: "Could not write config" };
+      if (args[3] === "med-lit") return { ...result, stdout: "Saved 'med-lit'" };
+      return result;
+    });
+    const result = await captured(() => connect(["connect", "hermes", "--dev", c.root]));
+    assert.equal(result.value, 1);
+    assert.match(result.out, /Hermes saved med-lit\. Setting mcp_servers\.med-lit\.connect_timeout failed/);
+    assert.match(result.out, /Could not write config/);
+  });
+
+  test("setup --client hermes reports a saved but disabled server as a failure", async () => {
+    patch(c, cliSetup.hooks, "findHermes", () => "hermes");
+    patch(c, cliSetup.hooks, "runCommand", async args => ({
+      args, returncode: 0, stdout: args[3] === "med-lit" ? "Saved 'med-lit' to config (disabled)" : "", stderr: "",
+    }));
+    const result = await captured(() => cliSetup.main(["setup", "--client", "hermes", "--dev", c.root, "--yes"]));
+    assert.equal(result.value, 1);
+    assert.match(result.out, /registration failed/);
+    assert.match(result.out, /saved med-lit as disabled/);
+    assert.doesNotMatch(result.out, /Connected\./);
   });
 
   test("test_hermes_desktop_launcher_is_found_off_path", { skip: !POSIX && "Hermes fake executable uses a Unix shell" }, async () => {

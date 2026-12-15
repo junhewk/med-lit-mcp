@@ -46,6 +46,13 @@
    "stderr": "usage: med-lit-search [-h] [--version]\n                      {doctor,plan,approve,preflight,search,run} ...\nmed-lit-search: error: unrecognized arguments: --mystery foo\n"
   }
  },
+ "0bb268bd8bfd48db371562c8": {
+  "value": {
+   "code": null,
+   "stdout": "",
+   "stderr": ""
+  }
+ },
  "0e1d3c085dd1a47ac1d76026": {
   "value": {
    "pubmed": "sensitivity"
@@ -103,6 +110,20 @@
    "code": 2,
    "stdout": "",
    "stderr": "usage: med-lit-search [-h] [--version]\n                      {doctor,plan,approve,preflight,search,run} ...\nmed-lit-search: error: unrecognized arguments: --bad\n"
+  }
+ },
+ "1e2d349d3415810950f14f32": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search [-h] [--version]\n                      {doctor,plan,approve,preflight,search,run} ...\nmed-lit-search: error: argument -h/--help: ignored explicit argument 'foo'\n"
+  }
+ },
+ "1fb0137a9377d44a3b9a7371": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search plan [-h] [--mode {quick,review}] [--output OUTPUT]\n                           [--limit-per-source LIMIT_PER_SOURCE]\n                           [--sources SOURCES] [--exclude EXCLUDE]\n                           [--precision] [--variant SOURCE=VARIANT]\n                           [--no-mesh] [--json]\n                           input\nmed-lit-search plan: error: argument --mode: invalid choice: 'bad' (choose from 'quick', 'review')\n"
   }
  },
  "219e1a0c07ecf46d8a2e7ca0": {
@@ -183,6 +204,20 @@
    "code": 2,
    "stdout": "",
    "stderr": "usage: med-lit-search [-h] [--version]\n                      {doctor,plan,approve,preflight,search,run} ...\nmed-lit-search: error: unrecognized arguments: --mystery foo\n"
+  }
+ },
+ "3028f9630c7a23070b6c2ae7": {
+  "value": {
+   "code": null,
+   "stdout": "",
+   "stderr": ""
+  }
+ },
+ "3106a19a15d530f53949d977": {
+  "value": {
+   "code": null,
+   "stdout": "",
+   "stderr": ""
   }
  },
  "331b2bdc9224c3e6b1547ba8": {
@@ -314,6 +349,13 @@
    "stderr": "usage: med-lit-search doctor [-h] [--sources SOURCES] [--offline] [--json]\nmed-lit-search doctor: error: argument --json: ignored explicit argument 'true'\n"
   }
  },
+ "53fcddb40771980eda237674": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search run [-h] [--output OUTPUT]\n                          [--limit-per-source LIMIT_PER_SOURCE]\n                          [--sources SOURCES] [--exclude EXCLUDE]\n                          [--precision] [--variant SOURCE=VARIANT] [--no-mesh]\n                          input\nmed-lit-search run: error: argument --variant: expected one argument\n"
+  }
+ },
  "56f8ed13bb66795c196ff2df": {
   "value": {
    "code": 0,
@@ -395,6 +437,13 @@
    "stderr": "usage: med-lit-search [-h] [--version]\n                      {doctor,plan,approve,preflight,search,run} ...\nmed-lit-search: error: argument command: invalid choice: '--' (choose from 'doctor', 'plan', 'approve', 'preflight', 'search', 'run')\n"
   }
  },
+ "65d42c0bc6275eb362aade7e": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search [-h] [--version]\n                      {doctor,plan,approve,preflight,search,run} ...\nmed-lit-search: error: the following arguments are required: command\n"
+  }
+ },
  "672bc6d07961d550a9c0d9c4": {
   "value": {
    "code": 2,
@@ -453,8 +502,22 @@
    "stderr": ""
   }
  },
+ "7363b1faf7b1fef2b94c0744": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search plan [-h] [--mode {quick,review}] [--output OUTPUT]\n                           [--limit-per-source LIMIT_PER_SOURCE]\n                           [--sources SOURCES] [--exclude EXCLUDE]\n                           [--precision] [--variant SOURCE=VARIANT]\n                           [--no-mesh] [--json]\n                           input\nmed-lit-search plan: error: argument --output: expected one argument\n"
+  }
+ },
  "73d1e6d0c2ab05cb36fd3b9e": {
   "value": 20
+ },
+ "73dd7c4abff881828858dbcd": {
+  "value": {
+   "code": 0,
+   "stdout": "usage: med-lit-search doctor [-h] [--sources SOURCES] [--offline] [--json]\n\noptions:\n  -h, --help         show this help message and exit\n  --sources SOURCES  Comma-separated source names; defaults to all\n  --offline          Check configuration only\n  --json             Emit machine-readable JSON\n",
+   "stderr": ""
+  }
  },
  "74e23050239f753f91b3d3c9": {
   "value": {
@@ -488,11 +551,25 @@
    "stderr": ""
   }
  },
+ "80c685060cf7a6a40b5fb903": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search [-h] [--version]\n                      {doctor,plan,approve,preflight,search,run} ...\nmed-lit-search: error: argument command: invalid choice: '--' (choose from 'doctor', 'plan', 'approve', 'preflight', 'search', 'run')\n"
+  }
+ },
  "80ebebd7844823e9c6a13249": {
   "value": {
    "code": 2,
    "stdout": "",
    "stderr": "usage: med-lit-search plan [-h] [--mode {quick,review}] [--output OUTPUT]\n                           [--limit-per-source LIMIT_PER_SOURCE]\n                           [--sources SOURCES] [--exclude EXCLUDE]\n                           [--precision] [--variant SOURCE=VARIANT]\n                           [--no-mesh] [--json]\n                           input\nmed-lit-search plan: error: argument --no-mesh: ignored explicit argument 'true'\n"
+  }
+ },
+ "835574e87791d16ebe8e74a7": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search doctor [-h] [--sources SOURCES] [--offline] [--json]\nmed-lit-search doctor: error: argument --json: ignored explicit argument 'true'\n"
   }
  },
  "83ca76a43757e45280c35d69": {
@@ -516,6 +593,13 @@
    "stderr": ""
   }
  },
+ "981097aa87e297a9735cb5fc": {
+  "value": {
+   "code": null,
+   "stdout": "",
+   "stderr": ""
+  }
+ },
  "9833bff34a7e6b05b4117d04": {
   "value": {
    "code": 0,
@@ -526,6 +610,13 @@
  "9b11943ea28bcee59a4509af": {
   "error": "ValidationError",
   "message": "unsupported sources: google-scholar"
+ },
+ "9d1f316d5d3d52c09a836610": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search plan [-h] [--mode {quick,review}] [--output OUTPUT]\n                           [--limit-per-source LIMIT_PER_SOURCE]\n                           [--sources SOURCES] [--exclude EXCLUDE]\n                           [--precision] [--variant SOURCE=VARIANT]\n                           [--no-mesh] [--json]\n                           input\nmed-lit-search plan: error: argument --no-mesh: ignored explicit argument 'true'\n"
+  }
  },
  "9f22a788100465f673ae14e9": {
   "error": "ValidationError",
@@ -584,11 +675,32 @@
    "stderr": "usage: med-lit-search [-h] [--version]\n                      {doctor,plan,approve,preflight,search,run} ...\nmed-lit-search: error: argument command: invalid choice: 'bad' (choose from 'doctor', 'plan', 'approve', 'preflight', 'search', 'run')\n"
   }
  },
+ "ad93442da10f65d39c994691": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search [-h] [--version]\n                      {doctor,plan,approve,preflight,search,run} ...\nmed-lit-search: error: unrecognized arguments: --mystery foo\n"
+  }
+ },
  "af53ceb7c4a325f67b067d5f": {
   "value": {
    "code": null,
    "stdout": "",
    "stderr": ""
+  }
+ },
+ "b02324fe976c41fa2486527d": {
+  "value": {
+   "code": 0,
+   "stdout": "med-lit-search 0.5.5\n",
+   "stderr": ""
+  }
+ },
+ "b04e955e1389463628702b4b": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search [-h] [--version]\n                      {doctor,plan,approve,preflight,search,run} ...\nmed-lit-search: error: unrecognized arguments: --bad\n"
   }
  },
  "b1691fd02210dccbc8b4e98e": {
@@ -826,6 +938,13 @@
    "stderr": "usage: med-lit-search [-h] [--version]\n                      {doctor,plan,approve,preflight,search,run} ...\nmed-lit-search: error: the following arguments are required: command\n"
   }
  },
+ "e55df651cc4ddb489746a066": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search approve [-h] --strategy-digest STRATEGY_DIGEST run_dir\nmed-lit-search approve: error: the following arguments are required: run_dir, --strategy-digest\n"
+  }
+ },
  "e780b8e1f0cc6c9d12075ac9": {
   "error": "ValidationError",
   "message": "--limit-per-source must be positive"
@@ -834,7 +953,28 @@
   "error": "ValidationError",
   "message": "all-results retrieval is available only in review mode"
  },
+ "e8ed5da08b0381646e7f615c": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search [-h] [--version]\n                      {doctor,plan,approve,preflight,search,run} ...\nmed-lit-search: error: the following arguments are required: command\n"
+  }
+ },
+ "e9c7565ef380f3ec2f842136": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search [-h] [--version]\n                      {doctor,plan,approve,preflight,search,run} ...\nmed-lit-search: error: unrecognized arguments: --bad\n"
+  }
+ },
  "eb09dff9b20343a23bb51363": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search plan [-h] [--mode {quick,review}] [--output OUTPUT]\n                           [--limit-per-source LIMIT_PER_SOURCE]\n                           [--sources SOURCES] [--exclude EXCLUDE]\n                           [--precision] [--variant SOURCE=VARIANT]\n                           [--no-mesh] [--json]\n                           input\nmed-lit-search plan: error: the following arguments are required: input\n"
+  }
+ },
+ "ebd92763e93022d20c26035d": {
   "value": {
    "code": 2,
    "stdout": "",
@@ -865,6 +1005,13 @@
   "error": "ValidationError",
   "message": "--limit-per-source must be positive"
  },
+ "f890c92838be32180c91fa6f": {
+  "value": {
+   "code": 0,
+   "stdout": "usage: med-lit-search plan [-h] [--mode {quick,review}] [--output OUTPUT]\n                           [--limit-per-source LIMIT_PER_SOURCE]\n                           [--sources SOURCES] [--exclude EXCLUDE]\n                           [--precision] [--variant SOURCE=VARIANT]\n                           [--no-mesh] [--json]\n                           input\n\npositional arguments:\n  input                 Versioned PICO/PCC question JSON\n\noptions:\n  -h, --help            show this help message and exit\n  --mode {quick,review}\n  --output OUTPUT       Run directory; defaults under ./runs\n  --limit-per-source LIMIT_PER_SOURCE\n                        Positive integer or 'all'\n  --sources SOURCES     Comma-separated source names\n  --exclude EXCLUDE     Comma-separated sources to exclude\n  --precision           Select optional precision blocks\n  --variant SOURCE=VARIANT\n                        Select sensitivity or precision independently for a\n                        source; repeatable\n  --no-mesh             Skip online MeSH resolution\n  --json                Emit the complete plan as JSON\n",
+   "stderr": ""
+  }
+ },
  "f98882e5db5ef7888bf203db": {
   "value": {
    "code": null,
@@ -887,6 +1034,13 @@
   }
  },
  "fe0ad4df45b5978ac0488c9d": {
+  "value": {
+   "code": 2,
+   "stdout": "",
+   "stderr": "usage: med-lit-search [-h] [--version]\n                      {doctor,plan,approve,preflight,search,run} ...\nmed-lit-search: error: argument command: invalid choice: 'bad' (choose from 'doctor', 'plan', 'approve', 'preflight', 'search', 'run')\n"
+  }
+ },
+ "ffb10ebda55297bd628880a0": {
   "value": {
    "code": 2,
    "stdout": "",

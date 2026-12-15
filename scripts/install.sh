@@ -74,7 +74,7 @@ if [ -n "$dev" ]; then
     dev="$(cd "$dev" && pwd)"
     runner=(node "$dev/server/med-lit-mcp.mjs")
 else
-    runner=(npx -y med-lit-mcp@0.5.4)
+    runner=(npx -y med-lit-mcp@0.5.5)
 fi
 echo "==> $("${runner[@]}" --version)"
 
@@ -105,6 +105,7 @@ fi
 echo "==> Checking the configuration"
 "${runner[@]}" --check
 echo ""
-echo "Done. Restart your MCP client (in Hermes /reload-mcp, in pi a new session or /reload), then ask:"
+echo "Done. Restart your MCP client, run /reload mcp in Hermes (/reload-mcp on older versions), or run /reload in pi."
+echo "Ask your agent to set up med-lit."
 echo "  \"Set up med-lit, then help me start a new review on ...\""
 echo "To update later, run this script again."

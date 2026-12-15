@@ -16,8 +16,10 @@ import { definition } from "../src/server.ts";
 import * as settings from "../src/settings.ts";
 import { RUN_FILE, atomicJson, database, readJson } from "../src/store.ts";
 import * as triage from "../src/triage.ts";
+import { VERSION } from "../src/version.ts";
 import * as wiki from "../src/wiki.ts";
-import { type Case, QUESTION, addText, makeRun, record, useCase } from "./helpers.ts";
+import { type Case, QUESTION, addText, makeRun, patch, record, useCase } from "./helpers.ts";
+import { fakeHermes } from "./hermes-fake.ts";
 import { FakeProcess, writeResults } from "./search-fakes.ts";
 import { capture } from "./capture.ts";
 
@@ -350,84 +352,145 @@ describe("BotScopeTests", () => {
   });
 });
 
-const FAKE_HERMES = `#!/bin/sh
-echo "$*" >> "{log}"
-[ "$1" = "-p" ] && shift 2
-case "$1 $2" in
-  "profile list") echo " default   model   running" ;;
-  "profile show") echo "Profile: $3"; echo "Path:    {profile}" ;;
-  "mcp list") printf '  Name   Transport\\n  ────   ─────\\n  med-lit   uv run   all\\n  github   npx   all\\n' ;;
-  "mcp add") echo "  Saved '$3'" ;;
-  "cron create") echo "Created job 0123456789ab" ;;
-esac
-`;
-
 describe("SetupBotTests", { skip: process.platform === "win32" && "Hermes bot registration uses a Unix shell fixture" }, () => {
-  const c = useCase() as Case & { profileDir: string };
-
-  /** Fake hermes and npx (Python: uvx) in a folder put first on PATH. */
-  function fakeHermes(): string {
-    c.profileDir = path.join(c.root, "hermes", "profiles", "medlitbot");
-    fs.mkdirSync(c.profileDir, { recursive: true });
-    fs.writeFileSync(path.join(c.profileDir, "profile.yaml"), "description: Scheduled med-lit literature bots\n");
-    const bin = path.join(c.root, "bin");
-    fs.mkdirSync(bin);
-    for (const [name, body] of [["hermes", FAKE_HERMES], ["npx", "#!/bin/sh\n"]]) {
-      fs.writeFileSync(path.join(bin, name), body.replace(/\{log\}/g, path.join(c.root, "hermes.log")).replace(/\{profile\}/g, c.profileDir), { mode: 0o755 });
-    }
-    process.env.PATH = `${bin}${path.delimiter}${process.env.PATH}`;
-    return bin;
-  }
-
+  const c = useCase();
   const quiet = async <T>(fn: () => Promise<T>): Promise<T> => (await capture(fn)).value;
+  const hermesLog = () => fs.readFileSync(path.join(c.root, "hermes.log"), "utf8");
+  const setupBot = (runId: string) => cliSetup.main(["setup", "bot", "--from-run", runId, "--name", "SDM watch", "--schedule", "30 5 * * 1", "--yes"]);
 
   test("test_setup_bot_copies_a_tried_search_and_schedules_it_in_the_bot_profile", async () => {
     const runId = makeRun(c, [record(1)]);
-    const bin = fakeHermes();
-    const code = await quiet(() => cliSetup.main(["setup", "bot", "--from-run", runId, "--name", "SDM watch", "--schedule", "30 5 * * 1", "--yes"]));
+    const { bin, profileDir } = fakeHermes(c.root);
+    const code = await quiet(() => setupBot(runId));
     assert.equal(code, 0);
     const project = projects.getProject("SDM watch");
     const state = bot.readState(project);
     assert.deepEqual([state.schedule, state.hermes.job_id], ["30 5 * * 1", "0123456789ab"]);
     assert.deepEqual(state.criteria[0].include, ["communication training"]);
-    const log = fs.readFileSync(path.join(c.root, "hermes.log"), "utf8");
+    const log = hermesLog();
     assert.ok(log.includes("profile create medlitbot --clone"), log);
     assert.ok(log.includes("-p medlitbot mcp remove github"));
     // Port: npx in place of uvx (2.2 exception).
-    assert.ok(log.includes(`-p medlitbot mcp add med-lit --command ${bin}/npx --env MED_LIT_SCOPE=bot`), log);
+    const commands = log.split("\n");
+    const help = commands.indexOf("-p medlitbot mcp add --help");
+    const add = commands.findIndex(line => line.startsWith(`-p medlitbot mcp add med-lit --command ${bin}/npx --env MED_LIT_SCOPE=bot`));
+    const timeout = commands.indexOf("-p medlitbot config set mcp_servers.med-lit.connect_timeout 180");
+    const cron = commands.findIndex(line => line.startsWith('-p medlitbot cron create 30 5 * * 1 You are the med-lit literature bot for the project "SDM watch"'));
+    assert.ok(help >= 0 && add === help + 1 && timeout === add + 1 && timeout < cron, log);
+    assert.doesNotMatch(log, /--connect-timeout/);
     assert.ok(log.includes("-p medlitbot config set platform_toolsets.cron [delegation, med-lit]"));
     assert.ok(log.includes("-p medlitbot config set platform_toolsets.cli [delegation, med-lit]"));
     assert.ok(log.includes("-p medlitbot config set agent.bot_mode_protocol false")); // no message_agent
-    assert.ok(log.includes('-p medlitbot cron create 30 5 * * 1 You are the med-lit literature bot for the project "SDM watch"'));
-    // Hermes Desktop Bot Mode: one routine of the med-lit Bot, reporting to its Bot Chat.
+    // One routine of the shared Desktop agent, reporting to its chat.
     assert.ok(log.includes("--name [bot:medlitbot] SDM watch --deliver bot-chat"));
     assert.equal(cliBot.scheduleText(state.schedule), "every Mon at 05:30");
-    const lines = fs.readFileSync(path.join(c.profileDir, "profile.yaml"), "utf8").split("\n");
+    const lines = fs.readFileSync(path.join(profileDir, "profile.yaml"), "utf8").split("\n");
     assert.equal(lines[0], "description: Scheduled med-lit literature bots");
     const meta = JSON.parse(lines[1].replace(/^ui_meta: /, ""));
     assert.equal(meta["hermes-bots"].title, "med-lit bot");
   });
 
+  for (const [failure, message] of [
+    ["timeout", /Hermes saved med-lit\. Setting mcp_servers\.med-lit\.connect_timeout failed\.\nCould not write config/],
+    ["disabled", /Hermes saved med-lit as disabled/],
+  ] as const) {
+    test(`setup bot stops before cron when registration reports ${failure}`, async () => {
+      const runId = makeRun(c, [record(1)]);
+      fakeHermes(c.root, { failure });
+      await assert.rejects(() => quiet(() => setupBot(runId)), (error: Error) => error instanceof SystemExit && message.test(String(error.code)));
+      const log = hermesLog();
+      assert.match(log, /-p medlitbot mcp add --help\n-p medlitbot mcp add med-lit [^\n]*\n-p medlitbot config set mcp_servers\.med-lit\.connect_timeout 180\n/);
+      assert.doesNotMatch(log, /\bcron /);
+      assert.ok(!(await projects.listProjects()).some(row => row.project === "SDM watch"));
+    });
+  }
+
   test("test_desktop_bot_metadata_is_written_once_and_kept", async () => {
-    const bin = fakeHermes();
+    const { bin, profileDir } = fakeHermes(c.root);
     const restyled = "description: x\nui_meta:\n  hermes-bots: {title: Lit watcher, color: teal}\n";
-    fs.writeFileSync(path.join(c.profileDir, "profile.yaml"), restyled);
+    fs.writeFileSync(path.join(profileDir, "profile.yaml"), restyled);
     assert.equal(await cliBot.markBot(path.join(bin, "hermes")), null);
-    assert.equal(fs.readFileSync(path.join(c.profileDir, "profile.yaml"), "utf8"), restyled);
+    assert.equal(fs.readFileSync(path.join(profileDir, "profile.yaml"), "utf8"), restyled);
   });
 
-  test("test_editing_a_bot_moves_its_job_into_bot_mode", async () => {
-    const bin = fakeHermes();
-    assert.ok(bin);
+  test("edit restores a missing med-lit entry without cloning the profile or replacing the job", async () => {
+    const { bin } = fakeHermes(c.root);
     const project = await bot.createBot("Old watch", QUESTION, ["pubmed"], CRITERIA, { schedule: "0 5 * * *" });
     await bot.setHermes(project, { profile: "medlitbot", job_id: "0123456789ab" });
-    const code = await quiet(() => cliSetup.main(["setup", "bot", "--edit", "Old watch", "--yes"]));
-    assert.equal(code, 0);
-    const log = fs.readFileSync(path.join(c.root, "hermes.log"), "utf8");
-    assert.ok(log.includes("-p medlitbot cron edit 0123456789ab --prompt You are the med-lit literature bot"), log);
-    assert.ok(log.includes("--name [bot:medlitbot] Old watch --deliver bot-chat"));
-    assert.ok(log.includes("-p medlitbot config set platform_toolsets.cli [delegation, med-lit]"));
-    assert.ok(fs.readFileSync(path.join(c.profileDir, "profile.yaml"), "utf8").includes("ui_meta: "));
+    assert.equal(await quiet(() => cliSetup.main(["setup", "bot", "--edit", project.name, "--yes"])), 0);
+    const log = hermesLog();
+    assert.ok(log.includes(`-p medlitbot mcp add med-lit --command ${bin}/npx --env MED_LIT_SCOPE=bot`), log);
+    assert.match(log, /-p medlitbot config set mcp_servers\.med-lit\.connect_timeout 180\n-p medlitbot cron edit 0123456789ab/);
+    assert.doesNotMatch(log, /profile create|mcp remove|cron create/);
+  });
+
+  test("a failed repair reports the disabled server and leaves pause available", async () => {
+    fakeHermes(c.root, { failure: "disabled" });
+    const project = await bot.createBot("Old watch", QUESTION, ["pubmed"], CRITERIA, { schedule: "0 5 * * *" });
+    await bot.setHermes(project, { profile: "medlitbot", job_id: "0123456789ab" });
+    const answers = ["5", "7"];
+    patch(c, cliSetup.hooks, "input", async () => answers.shift() ?? "7");
+    const result = await capture(() => cliSetup.main(["setup", "bot", "--edit", project.name]));
+    assert.equal(result.value, 1);
+    assert.match(result.err, /saved med-lit as disabled/);
+    assert.match(hermesLog(), /-p medlitbot cron pause 0123456789ab/);
+    assert.doesNotMatch(hermesLog(), /cron create|cron edit/);
+    assert.equal(bot.readState(project).status, "paused");
+  });
+
+  test("editing and choosing Done refreshes the shared release before syncing the same routine", async () => {
+    const { bin, profileDir } = fakeHermes(c.root);
+    const project = await bot.createBot("Old watch", QUESTION, ["pubmed"], CRITERIA, { schedule: "0 5 * * *" });
+    await bot.setHermes(project, { profile: "medlitbot", job_id: "0123456789ab" });
+    const oldPath = path.join(c.root, "old Node");
+    const customEnv = { MED_LIT_SCOPE: "bot", MED_LIT_PROJECTS_DIR: path.join(c.root, "custom reviews"), CUSTOM_API_KEY: "test-only" };
+    const saved = { command: path.join(oldPath, "npx"), args: ["-y", "med-lit-mcp@0.5.3", "mcp"], env: { ...customEnv, PATH: oldPath }, connect_timeout: 180 };
+    const newArgs = ["-y", `med-lit-mcp@${VERSION}`, "mcp"];
+    const base = [path.join(bin, "hermes"), "-p", "medlitbot"];
+    const commands: string[][] = [];
+    const run = cliSetup.hooks.runCommand;
+    let rejectArguments = true;
+    patch(c, cliSetup.hooks, "runCommand", async (args, stdin, timeout) => {
+      commands.push(args);
+      const result = { args, returncode: 0, stdout: "", stderr: "" };
+      const [, , , group, action, key, value] = args;
+      if (group === "config" && action === "get" && key === "mcp_servers.med-lit") {
+        return { ...result, stdout: JSON.stringify({ ...saved, env: { ...saved.env, CUSTOM_API_KEY: "***" } }) };
+      }
+      if (group === "config" && action === "set") {
+        if (key === "mcp_servers.med-lit.env.PATH") saved.env.PATH = value;
+        if (key === "mcp_servers.med-lit.command") saved.command = value;
+        if (key === "mcp_servers.med-lit.args") {
+          if (rejectArguments) return { ...result, returncode: 1, stderr: "Cannot save launcher arguments" };
+          saved.args = JSON.parse(value);
+        }
+        if (key === "platform_toolsets.cron") return { ...result, returncode: 1, stderr: "Toolset is locked" };
+        return result;
+      }
+      if (group === "cron") assert.deepEqual([saved.command, ...saved.args], [path.join(bin, "npx"), ...newArgs]);
+      return run(args, stdin, timeout);
+    });
+    const edit = () => cliSetup.main(["setup", "bot", "--edit", "Old watch", "--yes"]);
+    await assert.rejects(() => quiet(edit), (error: Error) => error instanceof SystemExit && /Cannot save launcher arguments/.test(String(error.code)));
+    assert.equal(saved.command, path.join(oldPath, "npx"));
+    assert.ok(!commands.some(args => args.includes("cron")), JSON.stringify(commands));
+
+    commands.length = 0;
+    rejectArguments = false;
+    const result = await capture(edit);
+    assert.equal(result.value, 0);
+    assert.match(result.out, /could not set platform_toolsets\.cron.*Toolset is locked/);
+    assert.deepEqual(saved.env, { ...customEnv, PATH: [bin, oldPath].join(path.delimiter) });
+    assert.deepEqual(commands, [
+      [...base, "config", "get", "mcp_servers.med-lit", "--json"],
+      [...base, "config", "set", "mcp_servers.med-lit.command", path.join(bin, "npx")],
+      [...base, "config", "set", "mcp_servers.med-lit.args", dumps(newArgs)],
+      [...base, "cron", "edit", "0123456789ab", "--prompt", bot.cronPrompt(project.name), "--name", "[bot:medlitbot] Old watch", "--deliver", "bot-chat"],
+      ...cliBot.PROFILE_CONFIG.map(([key, value]) => [...base, "config", "set", key, value]),
+      [base[0], "profile", "show", "medlitbot"],
+    ]);
+    assert.equal(bot.readState(project).schedule, "0 5 * * *");
+    assert.ok(fs.readFileSync(path.join(profileDir, "profile.yaml"), "utf8").includes("ui_meta: "));
   });
 
   test("test_bots_are_staggered_and_need_a_tried_search", async () => {

@@ -3,8 +3,8 @@
  *
  * All bots share one Hermes profile (PROFILE). Its med-lit server runs with MED_LIT_SCOPE=bot, so it
  * sees only bot projects, and its scheduled runs and chats get only the med-lit tools and subagents.
- * Each bot project has its own cron job. Hermes Desktop's Bot Mode shows the profile as one Bot, each job
- * as one of its routines, and posts each run's report to the Bot's chat.
+ * Each bot project has its own cron job. Hermes Desktop shows the shared profile under Chats → Agents
+ * (Bots in older versions), with a routine for each job and its reports in the profile's chat.
  */
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -16,7 +16,11 @@ import { JSONDecodeError, cpCompare, dumps, loads } from "./compat/json.ts";
 import { pyInt } from "./compat/argparse.ts";
 import { PY_WS, SystemExit, ValueError, errorText, pySlice, repr, same, truthy } from "./compat/py.ts";
 import * as bot from "./bot.ts";
-import { type Completed, Console, SERVER_NAME, findHermes as findHermesDefault, run, serverCommand, which } from "./cli_setup.ts";
+import {
+  addHermesServer, type Completed, Console, HERMES_MCP_CONNECT_TIMEOUT, SERVER_NAME,
+  findHermes as findHermesDefault, run, serverCommand, setHermesConfig, which,
+} from "./cli_setup.ts";
+import { launchPath } from "./clients.ts";
 import { COMMAND, ncbiEmail } from "./config.ts";
 import * as projects from "./projects.ts";
 import * as screening from "./screening.ts";
@@ -32,7 +36,7 @@ export const PROFILE_CONFIG: [string, string][] = [
   ["platform_toolsets.cli", `[delegation, ${SERVER_NAME}]`],
   ["agent.bot_mode_protocol", "false"],
 ];
-// Hermes Desktop Bot Mode: the roster entry, the routine namespace and report delivery to the Bot Chat.
+// Hermes Desktop labels the profile with this title and uses its Bot Chat for routine reports.
 export const BOT_TITLE = "med-lit bot";
 export const BOT_DESCRIPTION = "Keeps med-lit literature reviews up to date on a schedule; each review is one routine.";
 export const DELIVER = "bot-chat";
@@ -62,7 +66,9 @@ function hermesProfile(hermes: string, args: string[], options: { stdin?: string
 /** Create or repair the shared bot profile: only the med-lit server, scoped to bot projects. */
 export async function ensureProfile(hermes: string, command: string[]): Promise<string[]> {
   const notes: string[] = [];
-  if (!new RegExp(`^[^\\p{L}\\p{N}_]*${PROFILE}[${PY_WS}]`, "mu").test((await run([hermes, "profile", "list"])).stdout)) {
+  const profiles = await run([hermes, "profile", "list"]);
+  const exists = new RegExp(`^[^\\p{L}\\p{N}_]*${PROFILE}[${PY_WS}]`, "mu").test(profiles.stdout);
+  if (!exists) {
     const created = await run([
       hermes, "profile", "create", PROFILE, "--clone", "--no-alias",
       "--description", "Scheduled med-lit literature bots",
@@ -75,8 +81,15 @@ export async function ensureProfile(hermes: string, command: string[]): Promise<
   const listed = (await hooks.hermes(hermes, ["mcp", "list"])).stdout;
   const names = [...listed.matchAll(new RegExp(`^[${PY_WS}]{2}([^${PY_WS}]+)[${PY_WS}]{2,}[^${PY_WS}]`, "gmu"))].map(m => m[1]);
   for (const name of names) {
+    // Discard an unscoped clone, but keep a working bot server until Hermes can replace it.
+    if (exists && name === SERVER_NAME) continue;
     if (name !== "Name" && !name.startsWith("─")) await hooks.hermes(hermes, ["mcp", "remove", name], { stdin: "y\n" });
   }
+  await registerBotServer(hermes, command);
+  return [...notes, ...(await desktopBot(hermes))];
+}
+
+async function registerBotServer(hermes: string, command: string[]): Promise<void> {
   const envArgs = ["MED_LIT_SCOPE=bot"];
   // Hermes filters inherited variables. Share only the locations of med-lit's local stores,
   // never their contents, so a custom configuration also works in scheduled runs.
@@ -84,20 +97,62 @@ export async function ensureProfile(hermes: string, command: string[]): Promise<
     if (process.env[name]) envArgs.push(`${name}=${process.env[name]}`);
   }
   // Port: the folder of the registered Node, as for the other clients (clients.serverEnvironment).
-  const searchPath = (await import("./clients.ts")).launchPath(command);
+  const searchPath = launchPath(command);
   if (searchPath) envArgs.push(`PATH=${searchPath}`);
-  const added = await hooks.hermes(
-    hermes,
-    ["mcp", "add", SERVER_NAME, "--command", command[0], "--env", ...envArgs, "--connect-timeout", "180", "--args", ...command.slice(1)],
-    { stdin: "y\n" },
-  );
-  if (added.returncode !== 0 || !added.stdout.includes("Saved")) {
-    throw new SystemExit(`Could not register med-lit in the ${PROFILE} profile:\n${tail(added.stderr || added.stdout, 500)}`);
-  }
-  return [...notes, ...(await desktopBot(hermes))];
+  const error = await addHermesServer([hermes, "-p", PROFILE], command, envArgs);
+  if (error) throw new SystemExit(`Could not register med-lit in the ${PROFILE} profile:\n${error}`);
 }
 
-/** Limit the profile's runs and chats to med-lit tools and list it in Hermes Desktop's Bots. */
+/** Refresh the shared launch command during edit, keeping the profile's other MCP settings. */
+async function refreshProfileServer(hermes: string, command: string[]): Promise<void> {
+  const profileCommand = [hermes, "-p", PROFILE];
+  const key = `mcp_servers.${SERVER_NAME}`;
+  const failure = `Could not refresh med-lit in the ${PROFILE} profile.`;
+  // Read Hermes' masked config and write only the fields owned by the launcher.
+  const result = await hooks.hermes(hermes, ["config", "get", key, "--json"]);
+  if (result.returncode !== 0) {
+    // A failed upgrade with 0.5.4 could remove the old entry before Hermes rejected the new one.
+    const diagnostic = strip(result.stderr || result.stdout);
+    if (diagnostic.includes(`Config key not set: ${key}`)) return registerBotServer(hermes, command);
+    throw new SystemExit(`${failure}\n${tail(diagnostic, 500)}`);
+  }
+  const invalid = new SystemExit(`${failure} Hermes did not return a configured stdio server.`);
+  let saved;
+  try {
+    saved = loads(result.stdout);
+  } catch (error) {
+    if (error instanceof JSONDecodeError) throw invalid;
+    throw error;
+  }
+  if (typeof saved?.command !== "string" || !saved.command || saved.url) throw invalid;
+  const set = async (field: string, value: string) => {
+    const error = await setHermesConfig(profileCommand, `${key}.${field}`, value);
+    if (error !== null) throw new SystemExit(`${failure} Setting ${key}.${field} failed.\n${error}`);
+  };
+  if (saved.env?.MED_LIT_SCOPE !== "bot") await set("env.MED_LIT_SCOPE", "bot");
+  const savedPath = typeof saved.env?.PATH === "string" ? saved.env.PATH : undefined;
+  const searchPath = launchPath(command, savedPath);
+  if (searchPath && searchPath !== savedPath) await set("env.PATH", searchPath);
+  if (saved.connect_timeout !== HERMES_MCP_CONNECT_TIMEOUT) await set("connect_timeout", String(HERMES_MCP_CONNECT_TIMEOUT));
+
+  const commandChanged = saved.command !== command[0];
+  if (commandChanged) await set("command", command[0]);
+  const args = command.slice(1);
+  if (!same(saved.args, args)) {
+    const error = await setHermesConfig(profileCommand, `${key}.args`, dumps(args));
+    if (error !== null) {
+      // Restore the previous executable if we could not pair it with the new arguments.
+      const restore = commandChanged ? await setHermesConfig(profileCommand, `${key}.command`, saved.command) : null;
+      const recovery = restore === null ? "" : `\nRestoring ${key}.command also failed.\n${restore}`;
+      throw new SystemExit(`${failure} Setting ${key}.args failed.\n${error}${recovery}`);
+    }
+  }
+  if (saved.enabled === false || saved.disabled === true) {
+    throw new SystemExit(`The ${PROFILE} launcher is up to date, but med-lit is disabled. Run hermes -p ${PROFILE} mcp test ${SERVER_NAME} before enabling it.`);
+  }
+}
+
+/** Limit the profile's runs and chats to med-lit tools and set its Hermes Desktop name. */
 export async function desktopBot(hermes: string): Promise<string[]> {
   const notes: string[] = [];
   for (const [key, value] of PROFILE_CONFIG) {
@@ -112,21 +167,21 @@ export async function desktopBot(hermes: string): Promise<string[]> {
 }
 
 /**
- * Give the profile its Bot Mode title in profile.yaml, which no Hermes command writes.
+ * Give the profile its Chats → Agents title in profile.yaml, which older Desktop versions show under Bots.
  *
- * The line is a JSON flow mapping, which YAML reads as is. An existing ui_meta (the Bot was renamed
+ * The line is a JSON flow mapping, which YAML reads as is. An existing ui_meta (the profile was renamed
  * or restyled in Hermes Desktop) is left alone.
  */
 export async function markBot(hermes: string): Promise<string | null> {
   const found = new RegExp(`^Path:[${PY_WS}]*(.+?)[${PY_WS}]*$`, "mu").exec((await run([hermes, "profile", "show", PROFILE])).stdout);
-  if (!found || !isDir(found[1])) return `could not find the ${PROFILE} profile folder to list it in Hermes Desktop's Bots`;
+  if (!found || !isDir(found[1])) return `could not find the ${PROFILE} profile folder to set its Hermes Desktop name`;
   const file = path.join(found[1], "profile.yaml");
   let text = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
   if (/^ui_meta[ \t]*:/m.test(text)) return null;
   const meta = { "hermes-bots": { title: BOT_TITLE, description: BOT_DESCRIPTION } };
   if (text && !text.endsWith("\n")) text += "\n";
   fs.writeFileSync(file, `${text}ui_meta: ${dumps(meta)}\n`, "utf8");
-  return `listed the ${PROFILE} profile as '${BOT_TITLE}' in Hermes Desktop's Bots`;
+  return `named the ${PROFILE} profile '${BOT_TITLE}' in Hermes Desktop under Chats → Agents (Bots in older versions)`;
 }
 
 export async function createJob(hermes: string, name: string, schedule: string): Promise<string> {
@@ -328,20 +383,22 @@ export async function create(args: BotArgs, console: Console): Promise<number> {
   print("\nBot settings (Enter keeps the default):");
   const changes = await askBotSettings(console, settings.newSettings("bot"));
   if (!(await console.confirm(`\nCreate '${name}', running ${scheduleText(schedule)}?`))) return 1;
-  const project = await bot.createBot(name, source.question, source.sources, source.criteria, { schedule, changes });
+  // A failed registration must leave the project name available for a retry.
   for (const note of await hooks.ensureProfile(hermes, serverCommand(args.dev))) print(`- ${note}`);
+  const project = await bot.createBot(name, source.question, source.sources, source.criteria, { schedule, changes });
   const jobId = await hooks.createJob(hermes, project.name, schedule);
   await bot.setHermes(project, { profile: PROFILE, job_id: jobId, schedule });
   print(`\nCreated the bot project at ${project.root}`);
   print(`Scheduled ${scheduleText(schedule)} as Hermes job ${jobId} (profile ${PROFILE}).`);
   print(`Reports go to ${path.join(project.root, bot.UPDATES)}; open the folder in Obsidian to read the wiki.`);
+  print(`In Hermes Desktop, open '${BOT_TITLE}' under Chats → Agents (Bots in older versions) to read reports.`);
   // 2.2 exception: was "Change it later with: uvx med-lit-mcp setup bot --edit \"{name}\""
   print(`Change it later with: ${COMMAND} setup bot --edit "${project.name}"`);
   if (await console.confirm("Run it once now? It runs in this terminal until it finishes (can take an hour or more).", false)) {
     print("Running…");
     print(await hooks.jobCommand(hermes, "run", jobId, [], { timeout: null }));
-    print(`The report is in ${path.join(project.root, bot.UPDATES)} and in ${BOT_TITLE}'s chat in Hermes Desktop; `
-      + `past runs: hermes -p ${PROFILE} cron runs ${jobId}`);
+    print(`The report is in ${path.join(project.root, bot.UPDATES)} and in ${BOT_TITLE}'s chat in Hermes Desktop. `
+      + `See past runs with hermes -p ${PROFILE} cron runs ${jobId}`);
   }
   return 0;
 }
@@ -354,7 +411,18 @@ export async function edit(args: BotArgs, console: Console): Promise<number> {
   const project = projects.getProject(args.edit);
   let state = bot.readState(project);
   const jobId = (state.hermes || {}).job_id ?? null;
+  let refreshFailed = false;
   if (jobId) {
+    try {
+      await refreshProfileServer(hermes, serverCommand(args.dev));
+    } catch (error) {
+      if (!(error instanceof SystemExit) || console.assumeYes) throw error;
+      // Keep pause and archive available when the shared server needs repair.
+      process.stderr.write(`${error.message}\nSkipped the routine update. You can still pause or archive this bot.\n`);
+      refreshFailed = true;
+    }
+  }
+  if (jobId && !refreshFailed) {
     // Keep the job's instructions, routine name and delivery current with this version of med-lit.
     await hooks.jobCommand(hermes, "edit", jobId, ["--prompt", bot.cronPrompt(project.name), "--name", jobName(project.name), "--deliver", DELIVER]);
     for (const note of await desktopBot(hermes)) print(`- ${note}`);
@@ -418,7 +486,7 @@ export async function edit(args: BotArgs, console: Console): Promise<number> {
         return 0;
       }
     } else {
-      return 0;
+      return refreshFailed ? 1 : 0;
     }
   }
 }

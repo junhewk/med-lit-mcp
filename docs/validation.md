@@ -1,5 +1,21 @@
 # Validation status
 
+## 0.5.5 Hermes registration and scheduled bots
+
+On December 15, 2026, we served the local `npm pack` build from a temporary loopback registry on macOS. We ran `npx -y med-lit-mcp@0.5.5` with Node.js 22.23.4 and isolated Hermes homes. The tests used synthetic review data with the scheduler stopped. No search or report delivery ran.
+
+| Hermes | Registration | Tools discovered | Saved connection timeout |
+| --- | --- | ---: | ---: |
+| v1.0.4 | `connect hermes` and `setup --client hermes` | 43 | 180 seconds |
+| v1.0.4 | `setup bot` and the MCP tool `create_bot` in `medlitbot` | 38 | 180 seconds |
+| v0.23.0 | `connect hermes` with `--connect-timeout 180` | 43 | 180 seconds |
+
+Hermes listed a separate weekly routine for each bot with delivery to `bot-chat`. Its profile API returned `med-lit bot` as the title. We checked the Desktop navigation against the v1.0.4 source. We did not automate the Desktop window.
+
+We tried both a 0.5.4 npm pin and a Python 0.4.0 launcher. Opening `setup bot --edit` and choosing **7. done** updated the shared command to 0.5.5. The npm upgrade preserved the job ID, schedule, report destination, profile metadata, custom environment and an unrelated MCP entry.
+
+We also forced discovery to fail. med-lit reported the disabled entry as a failure. A failed replacement left the working bot server and schedules intact. After removing the bot's MCP entry, we restored it with `--edit` and verified 38 tools again. Automated CLI tests cover timeout write failures and verify that neither bot creation path schedules a job on either error.
+
 ## 0.5.4 desktop plugin and setup
 
 On December 15, 2026, the ChatGPT app servers on Windows 11 and macOS installed the marketplace plugin in isolated profiles. Each launched the packed 0.5.4 server from a temporary npm registry and listed 43 tools, even with a conflicting package and npm registry in the open project.

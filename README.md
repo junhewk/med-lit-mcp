@@ -25,7 +25,7 @@ Install [Node.js](https://nodejs.org/) 22.13 or later (the LTS from nodejs.org) 
 | ChatGPT desktop | Add the plugin marketplace `junhewk/med-lit-mcp` and install **med-lit**. In a new desktop chat with local computer access, say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
 | Codex | `codex plugin marketplace add junhewk/med-lit-mcp`, then `codex plugin add med-lit@med-lit`. Start a new session and say **“Set up med-lit.”** |
 | Claude Code | `/plugin marketplace add junhewk/med-lit-mcp`, then `/plugin install med-lit@med-lit`. Start a new session and say **“Set up med-lit.”** |
-| Hermes | Run `npx -y med-lit-mcp connect hermes`, then `/reload-mcp` in Hermes and say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
+| Hermes | Run `npx -y med-lit-mcp@0.5.5 connect hermes` in a terminal. In Hermes, run `/reload mcp` (`/reload-mcp` on older versions) and say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
 | pi | Run `npx -y med-lit-mcp setup --client pi`, or the [install script](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md). See [med-lit in pi](https://github.com/junhewk/med-lit-mcp/blob/main/docs/pi.md). |
 | Claude Desktop | Install `med-lit-<version>.mcpb` from the [latest release](https://github.com/junhewk/med-lit-mcp/releases/latest) under **Settings → Extensions**, then switch it on. Chat and Cowork both use it, and it needs no Node.js. |
 
@@ -60,6 +60,14 @@ You can also run each stage yourself ("Screen it. Include … exclude …", "Fet
 **Full text from elsewhere.** When med-lit finds only an abstract but you know of a free PDF, ask the agent to add it. It stores the PDF from its address, or from a copy you downloaded in your browser when the site blocks automated downloads (`add_full_text`); for an issue or a collection, only the article's pages. To build the wiki only from articles read in full, ask for the project setting `wiki.full_text_only`. The report still covers every included article.
 
 **Long reviews in Claude Desktop and ChatGPT.** Clients that cannot hand work to subagents pause the wiki after a few tasks (`wiki.tasks_per_conversation`, 5 by default). Open a new conversation and say *Continue med-lit run \<run id\>*. In ChatGPT desktop, give the new chat local computer access. Everything is saved in the project folder. Do the same after reinstalling or updating the plugin, since an old conversation may no longer reach med-lit.
+
+## What's new in 0.5.5
+
+- **Hermes registration.** Run `npx -y med-lit-mcp@0.5.5 connect hermes`, then `/reload mcp` in Hermes. med-lit now detects whether Hermes accepts `--connect-timeout`. If Hermes saves a disabled server or cannot save the timeout, med-lit reports the problem and stops before scheduling a bot.
+- **Connection timeouts.** Hermes v1.0.4 allows 30 seconds for the first connection and tool discovery. This step lists the available tools without running a review. Once Hermes saves the server, med-lit sets a 180-second timeout for later connections. Tool calls have separate time limits. Older Hermes versions that support the flag use 180 seconds from the first connection.
+- **Existing bots.** Run `npx -y med-lit-mcp@0.5.5 setup bot --edit "<project name>"` for each scheduled project and choose **7. done**. This updates the server version pinned in the shared `medlitbot` profile and refreshes that project's instructions. Open **Chats → Agents → med-lit bot** in Hermes Desktop, or **Bots** in the older layout. Schedules appear under **Routines**.
+
+If the first package download times out, run `npx -y med-lit-mcp@0.5.5 --version` to cache it, then retry registration. See the [Hermes setup guide](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#hermes-claude-code-or-codex) for connection checks and recovery.
 
 ## What's new in 0.5.4
 
@@ -99,7 +107,7 @@ See the [validation record](https://github.com/junhewk/med-lit-mcp/blob/main/doc
 
 ## What's new in 0.5.0
 
-- **Install with Node.js instead of uv.** med-lit is now an npm package written in TypeScript. Codex, ChatGPT desktop and Claude Code install it as a plugin from the `junhewk/med-lit-mcp` marketplace; Hermes and pi connect with one command, `npx -y med-lit-mcp connect hermes` (or `pi`). The only prerequisite is Node.js 22.13 or later from nodejs.org. The Claude Desktop extension carries the server itself.
+- **Install with Node.js instead of uv.** med-lit is now an npm package written in TypeScript. Codex, ChatGPT desktop and Claude Code install it as a plugin from the `junhewk/med-lit-mcp` marketplace. See [Install](#install) for the current Hermes and pi commands. The only prerequisite is Node.js 22.13 or later from nodejs.org. The Claude Desktop extension carries the server itself.
 - **Everything else is the same.** The tools, their arguments and results, the prompts, the guides, the review stages and the files on disk are those of 0.4.0. Reviews, settings, keys and bots made with 0.4.0 open as they are. The port was checked against 0.4.0 call by call, on recorded database responses.
 - **`connect` and `remove`.** `npx -y med-lit-mcp connect <agent>` registers med-lit with Hermes, Claude Code, Codex or pi, replacing an earlier registration such as 0.4.0's `uvx med-lit-mcp`; `remove <agent>` takes it out. See [Upgrading from 0.4.0](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#upgrading-from-040-and-earlier).
 

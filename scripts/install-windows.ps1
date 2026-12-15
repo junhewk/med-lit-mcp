@@ -115,7 +115,7 @@ if ($Dev) {
     $runnerArgs = @((Join-Path $Dev 'server\med-lit-mcp.mjs'))
 } else {
     $runner = $npx.Source
-    $runnerArgs = @('-y', 'med-lit-mcp@0.5.4')
+    $runnerArgs = @('-y', 'med-lit-mcp@0.5.5')
 }
 
 try {
@@ -148,6 +148,7 @@ try {
 }
 
 Write-Output ''
-Write-Output 'Done. Restart your MCP client (in Hermes /reload-mcp, in pi a new session or /reload), then ask:'
+Write-Output 'Done. Restart your MCP client, run /reload mcp in Hermes (/reload-mcp on older versions), or run /reload in pi.'
+Write-Output 'Ask your agent to set up med-lit.'
 Write-Output '  "Set up med-lit, then help me start a new review on ..."'
 Write-Output 'To update later, run this script again.'

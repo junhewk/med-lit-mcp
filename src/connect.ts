@@ -50,12 +50,14 @@ function nextStep(agent: Agent): string {
     return `Next: save your email and keys with \`${COMMAND} setup --terminal --no-register\` in your own terminal, `
       + "then start a new pi session (or /reload).";
   }
-  const reload = agent === "hermes" ? " (or /reload-mcp in Hermes)" : "";
+  if (agent === "hermes") {
+    return 'In a new or reloaded Hermes chat, say "Set up med-lit". Enter email and keys only in the private form it opens.';
+  }
   const plugin = agent === "codex"
     ? "\nIf you installed the med-lit plugin in Codex or ChatGPT, you do not need this entry: it takes the plugin's place. "
       + `\`${COMMAND} remove codex\` gives the place back to the plugin.`
     : "";
-  return `Next: start a new conversation in ${CLIENT_NAMES[agent]}${reload}, then say "Set up med-lit". `
+  return `Next: start a new conversation in ${CLIENT_NAMES[agent]}, then say "Set up med-lit". `
     + `Enter email and keys only in the private form it opens, never in chat.${plugin}`;
 }
 

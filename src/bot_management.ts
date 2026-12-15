@@ -193,7 +193,8 @@ export async function create(
     await bot.setStatus(owner, "active");
     return {
       ...show(owner), created: true, notes,
-      message: "Scheduled. Reports appear in the med-lit bot's chat and project updates folder. Hermes Desktop or its gateway must be running.",
+      message: `Scheduled. Reports appear in the '${cliBot.BOT_TITLE}' chat under Chats → Agents in Hermes Desktop (Bots in older versions) `
+        + "and in the project updates folder. Hermes Desktop or its gateway must be running.",
     };
   });
 }

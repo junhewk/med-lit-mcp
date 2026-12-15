@@ -35,14 +35,14 @@ export function serverEnvironment(command: string[], client: string): Record<str
 }
 
 /**
- * The PATH a registration gives the server: the folder of the command's executable first, then the
- * PATH of this setup (whose other folders the server may use: a browser opener, Hermes). None for
- * a command that is not an absolute path (it is found on the client's own PATH).
+ * Put the executable's folder first in the existing registration's PATH or this setup's PATH.
+ * Keep the other folders for tools such as a browser opener or Hermes. A relative command
+ * uses the client's own PATH.
  */
-export function launchPath(command: string[]): string | null {
+export function launchPath(command: string[], searchPath = process.env.PATH ?? ""): string | null {
   if (!command.length || !path.isAbsolute(command[0])) return null;
   const folder = path.dirname(command[0]);
-  const current = (process.env.PATH ?? "").split(path.delimiter).filter(part => part && part !== folder);
+  const current = searchPath.split(path.delimiter).filter(part => part && part !== folder);
   return [folder, ...current].join(path.delimiter);
 }
 

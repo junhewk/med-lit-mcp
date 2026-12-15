@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
 import { Writable } from "node:stream";
+import { stripVTControlCharacters } from "node:util";
 import { ArgumentParser, type Namespace, pyInt } from "./compat/argparse.ts";
 import { resolvePath } from "./compat/paths.ts";
 import { FileNotFoundError_, PermissionError_, PY_WS, PyException, SystemExit, ValueError, errorText, isOSError, repr } from "./compat/py.ts";
@@ -338,24 +339,64 @@ export function run(command: string[], stdin = "", timeout: number | null = 300)
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const tail = (s: string, n: number) => [...s].slice(-n).join("");
 
+export const HERMES_MCP_CONNECT_TIMEOUT = 180;
+
+/** Write a config key in the selected Hermes profile, returning any CLI diagnostic. */
+export async function setHermesConfig(hermesCommand: string[], key: string, value: string): Promise<string | null> {
+  try {
+    const result = await run([...hermesCommand, "config", "set", key, value]);
+    return result.returncode === 0 ? null : tail(pyStrip(result.stderr || result.stdout), 500) || "Hermes config set did not complete.";
+  } catch (error) {
+    if (isOSError(error) || error instanceof SubprocessError) return errorText(error);
+    throw error;
+  }
+}
+
+/** Add med-lit to the selected Hermes profile. Return a diagnostic if registration fails. */
+export async function addHermesServer(hermesCommand: string[], command: string[], envArgs: string[]): Promise<string | null> {
+  const add = [...hermesCommand, "mcp", "add"];
+  const help = await run([...add, "--help"]);
+  // Hermes releases that advertise the flag can extend the initial discovery probe.
+  const timeout = String(HERMES_MCP_CONNECT_TIMEOUT);
+  const usage = stripVTControlCharacters(help.stdout + "\n" + help.stderr);
+  const supportsFlag = help.returncode === 0 && /(?:^|[\s\[])--connect-timeout(?=[\s=,\]]|$)/u.test(usage);
+  const timeoutArgs = supportsFlag ? ["--connect-timeout", timeout] : [];
+  // For an existing entry, approve overwrite, then take the default (enable all tools
+  // on success, keep the old entry on a failed probe). A fresh add asks only once.
+  const added = await run(
+    [...add, SERVER_NAME, "--command", command[0], ...timeoutArgs, "--env", ...envArgs, "--args", ...command.slice(1)],
+    "y\n\n",
+  );
+  const output = stripVTControlCharacters(added.stdout + "\n" + added.stderr);
+  if (added.returncode !== 0 || !output.includes("Saved")) {
+    return tail(pyStrip(added.stderr || added.stdout), 500) || "Hermes did not save the MCP server.";
+  }
+  const disabled = output.includes("(disabled)");
+  if (!supportsFlag) {
+    const key = `mcp_servers.${SERVER_NAME}.connect_timeout`;
+    const error = await setHermesConfig(hermesCommand, key, timeout);
+    if (error !== null) {
+      const status = disabled ? "Hermes saved med-lit as disabled." : "Hermes saved med-lit.";
+      return `${status} Setting ${key} failed.\n${error}`;
+    }
+  }
+  if (disabled) {
+    return `Hermes saved med-lit as disabled. Test the server before enabling it.\n${tail(pyStrip(added.stderr || added.stdout), 500)}`;
+  }
+  return null;
+}
+
 export async function registerHermes(hermes: string, command: string[], console: Console): Promise<string> {
   const listed = (await run([hermes, "mcp", "list"])).stdout;
   if (new RegExp(`^[${PY_WS}]*${escapeRegExp(SERVER_NAME)}[${PY_WS}]`, "mu").test(listed)) {
     if (!(await console.confirm(`Hermes already has a '${SERVER_NAME}' server. Replace it?`))) {
       return "kept the existing Hermes registration";
     }
-    await run([hermes, "mcp", "remove", SERVER_NAME], "y\n");
   }
   const envArgs = Object.entries(clients.serverEnvironment(command, "hermes")).map(([name, value]) => `${name}=${value}`);
-  const result = await run(
-    [hermes, "mcp", "add", SERVER_NAME, "--command", command[0], "--connect-timeout", "180",
-      "--env", ...envArgs, "--args", ...command.slice(1)],
-    "y\n",
-  );
-  if (result.returncode !== 0 || !result.stdout.includes("Saved")) {
-    return `Hermes registration failed:\n${tail(pyStrip(result.stderr || result.stdout), 500)}`;
-  }
-  return "registered with Hermes; run /reload-mcp in open sessions";
+  const error = await addHermesServer([hermes], command, envArgs);
+  if (error) return `Hermes registration failed:\n${error}`;
+  return "registered with Hermes. Run /reload mcp (alias /reload-mcp) in open sessions";
 }
 
 /** Remove med-lit from Hermes (new in the port, for `med-lit-mcp remove hermes`); true when it was there. */
@@ -497,8 +538,8 @@ export async function setup(args: SetupArgs, console: Console): Promise<number> 
     }
     if (!args.ui) {
       const names = unique(args.client!).map(name => clients.CLIENT_NAMES[name]).join(", ");
-      const reload = args.client!.includes("hermes") ? " (or /reload-mcp in Hermes)" : "";
-      print(`Connected. Start a new conversation in ${names}${reload}, `
+      const conversation = args.client!.includes("hermes") ? "Use a new or reloaded chat" : "Start a new conversation";
+      print(`Connected. ${conversation} in ${names}, `
         + 'then say "Set up med-lit". Enter email and keys only in the private form it opens, never in chat.');
       return 0;
     }
@@ -652,8 +693,8 @@ Create a scheduled bot project (a Hermes cron job), or change one with --edit.
 
 options:
   -h, --help         show this help message and exit
-  --edit PROJECT     Change an existing bot: schedule, caps, criteria,
-                     question, pause, archive
+  --edit PROJECT     Update the shared bot server and edit the bot's
+                     schedule, caps, criteria, question or status
   --from-run RUN_ID  Copy the question and criteria from this search
   --name NAME        Name of the new bot project
   --schedule CRON    Cron schedule such as '0 5 * * *' (daily at 05:00)

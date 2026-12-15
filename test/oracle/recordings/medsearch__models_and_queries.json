@@ -1176,6 +1176,10 @@
   "error": "ValidationError",
   "message": "unsupported source 'bad'"
  },
+ "424e80fadc8a29ab56981b1d": {
+  "error": "ValidationError",
+  "message": "at least one source strategy is required"
+ },
  "466a1fe861680bc70c5dd042": {
   "error": "ValidationError",
   "message": "limit_per_source must be a positive integer or 'all'"
@@ -2188,6 +2192,10 @@
     "Comparison/outcome/context components are retained as optional precision additions and are not required by the default high-recall query."
    ]
   }
+ },
+ "6b0c57d30e8e0d1340c0049e": {
+  "error": "TypeError",
+  "message": "'int' object is not iterable"
  },
  "6c5978df0f7fd8e7882d0381": {
   "value": {
@@ -3867,6 +3875,10 @@
    "exclude_sources": []
   }
  },
+ "ca04a89d48d228c8e5bcf5f9": {
+  "error": "ValidationError",
+  "message": "limit_per_source must be a positive integer or 'all'"
+ },
  "ca64cd81de1ce5082caa1ed3": {
   "error": "ValidationError",
   "message": "sources must be an array of strings"
@@ -4076,6 +4088,105 @@
  "cad6fd9476734e12c9d80e1e": {
   "error": "ValidationError",
   "message": "limit_per_source must be a positive integer or 'all'"
+ },
+ "ccc30a8faa2f915e0a8ddf0c": {
+  "value": {
+   "schema_version": "2",
+   "tool_version": "0.5.5",
+   "mode": "review",
+   "created_at": "2026-08-08T00:00:00+00:00",
+   "question": {
+    "schema_version": "2",
+    "framework": "PICO",
+    "question": "Does CGM improve HbA1c in adults with type 2 diabetes?",
+    "components": {
+     "population": {
+      "groups": [
+       {
+        "label": "population",
+        "text": "adults with type 2 diabetes",
+        "synonyms": [
+         "T2DM"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Diabetes Mellitus, Type 2"
+        ]
+       }
+      ]
+     },
+     "intervention": {
+      "groups": [
+       {
+        "label": "intervention",
+        "text": "continuous glucose monitoring",
+        "synonyms": [
+         "CGM"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Continuous Glucose Monitoring"
+        ]
+       }
+      ]
+     },
+     "comparison": {
+      "groups": [
+       {
+        "label": "comparison",
+        "text": "self-monitoring",
+        "synonyms": [
+         "SMBG"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     },
+     "outcome": {
+      "groups": [
+       {
+        "label": "outcome",
+        "text": "glycated hemoglobin",
+        "synonyms": [
+         "HbA1c"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     }
+    },
+    "filters": {
+     "from_date": "2020-01-01",
+     "to_date": "2026-08-08",
+     "languages": [
+      "English"
+     ],
+     "publication_types": [
+      "Randomized Controlled Trial"
+     ],
+     "exclude_preprints": false
+    },
+    "sources": [],
+    "exclude_sources": []
+   },
+   "limit_per_source": 20,
+   "strategies": {
+    "pubmed": {
+     "source": "pubmed",
+     "query": "term",
+     "precision_query": null,
+     "selected_variant": "sensitivity",
+     "request_parameters": {},
+     "warnings": [],
+     "degradations": []
+    }
+   },
+   "warnings": [
+    "Comparison/outcome/context components are retained as optional precision additions and are not required by the default high-recall query."
+   ]
+  }
  },
  "d00d92a2f5a6a70d71c1294e": {
   "error": "ValidationError",
@@ -4912,9 +5023,21 @@
    "resolved_mesh": []
   }
  },
+ "f8ca34c20eed37cd7036b4b1": {
+  "error": "ValidationError",
+  "message": "v0.1 run directories cannot be resumed by v0.2; re-plan the v1 question"
+ },
  "faa1a1cf0ce0e7be45169b50": {
   "error": "ValidationError",
   "message": "unsupported schema_version 'None'; expected '1' or '2'"
+ },
+ "fae708048372b200ab462769": {
+  "error": "ValidationError",
+  "message": "mode must be quick or review"
+ },
+ "fb617c1097eb88058cb97e3e": {
+  "error": "ValidationError",
+  "message": "limit_per_source must be a positive integer or 'all'"
  },
  "fbedb6a19580f5cb9be7064b": {
   "value": {
