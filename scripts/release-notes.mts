@@ -20,7 +20,7 @@ const end = rest.search(/^## /m);
 const section = (end < 0 ? rest : rest.slice(0, end)).trim();
 process.stdout.write(
   `${section}\n\n`
-  + `[npm ${version}](https://www.npmjs.com/package/med-lit-mcp/v/${version}) · `
-  + `Claude Desktop: install \`med-lit-${version}.mcpb\` (below) under Settings → Extensions · `
-  + `[Setup](https://github.com/junhewk/med-lit-mcp/blob/v${version}/docs/setup.md)\n`,
+  + `[npm ${version}](https://www.npmjs.com/package/med-lit-mcp/v/${version})`
+  + ` - [Setup guide](https://github.com/junhewk/med-lit-mcp/blob/v${version}/docs/setup.md)\n\n`
+  + `For Claude Desktop, download \`med-lit-${version}.mcpb\` below and install it under Settings → Extensions.\n`,
 );

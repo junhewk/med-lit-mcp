@@ -15,8 +15,8 @@ PowerShell 7.
 Register with these clients: hermes, claude-code, codex or pi. Default: every one found.
 
 .PARAMETER ChatGPT
-For ChatGPT desktop Work/Codex: fill in the settings in a browser form instead of terminal prompts,
-then register and test the connection.
+Open the private browser form, then register and test the ChatGPT desktop connection.
+Start a new desktop chat with local computer access. Cloud-only chats cannot use the local server.
 
 .PARAMETER Email
 Contact email for PubMed and Unpaywall.
@@ -115,7 +115,7 @@ if ($Dev) {
     $runnerArgs = @((Join-Path $Dev 'server\med-lit-mcp.mjs'))
 } else {
     $runner = $npx.Source
-    $runnerArgs = @('-y', 'med-lit-mcp@0.5.3')
+    $runnerArgs = @('-y', 'med-lit-mcp@0.5.4')
 }
 
 try {

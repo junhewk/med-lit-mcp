@@ -1,6 +1,6 @@
 {
   "name": "med-lit",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "description": "Staged, auditable medical literature reviews that build an evidence-linked Obsidian wiki.",
   "author": {
     "name": "Junhewk Kim"
@@ -13,7 +13,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "med-lit-mcp@0.5.3",
+        "med-lit-mcp@0.5.4",
         "mcp"
       ]
     }

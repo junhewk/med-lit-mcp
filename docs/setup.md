@@ -4,7 +4,7 @@ med-lit-mcp is on [npm](https://www.npmjs.com/package/med-lit-mcp) and runs on [
 
 | Client | Installation | Email, folder and keys |
 | --- | --- | --- |
-| ChatGPT desktop Work/Codex | Plugin: add the marketplace `junhewk/med-lit-mcp`, install **med-lit** ([below](#codex-and-chatgpt-desktop-the-plugin)) | Say “Set up med-lit”; private local browser form |
+| ChatGPT desktop | Add the marketplace `junhewk/med-lit-mcp` and install the [**med-lit** plugin](#codex-and-chatgpt-desktop-the-plugin) | Say “Set up med-lit” in a new desktop chat with local computer access. The private form opens in your browser. |
 | Codex | Plugin: `codex plugin marketplace add junhewk/med-lit-mcp`, then `codex plugin add med-lit@med-lit` | Say “Set up med-lit” in a new Codex session; private local browser form |
 | Claude Code | Plugin: `/plugin marketplace add junhewk/med-lit-mcp`, then `/plugin install med-lit@med-lit` | Say “Set up med-lit” in a new Claude Code session; private local browser form |
 | Hermes (terminal or Desktop) | `npx -y med-lit-mcp connect hermes` | Say “Set up med-lit” in Hermes; private local browser form |
@@ -17,6 +17,8 @@ For a development checkout, build it (`pnpm install && pnpm build`), then run `n
 
 ## Codex and ChatGPT desktop: the plugin
 
+[Chat and Work now share the ChatGPT view](https://learn.chatgpt.com/docs/whats-new/chat-and-work). Codex has its own view in the desktop app. If your app still shows a separate **Work** tab, start your chat there.
+
 1. Install Node.js 22.13 or later (the [nodejs.org](https://nodejs.org/) LTS), then quit and reopen ChatGPT or Codex so it finds Node.
 2. Add the plugin marketplace `junhewk/med-lit-mcp` and install **med-lit**. In the Codex CLI:
 
@@ -25,27 +27,29 @@ For a development checkout, build it (`pnpm install && pnpm build`), then run `n
    codex plugin add med-lit@med-lit
    ```
 
-3. Start a new conversation and say:
-
-   > Set up med-lit.
+3. Start a new Codex session or a new ChatGPT desktop chat with local computer access. In ChatGPT, choose a local folder and approve access if prompted. Say **“Set up med-lit.”**
 
    A short-lived local browser form opens. Enter your contact email, reviews folder and optional database keys there and select **Save settings**, then return to the conversation and say you have finished.
 4. Ask: **“Start a med-lit review. Help me define the question, then wait for my approval before searching.”**
 
-The plugin starts the server with `npx -y med-lit-mcp@<version> mcp`. The first start downloads med-lit from npm, which can take a minute; later starts use npm's cache. The plugin allows 180 seconds for the server to start and 600 seconds for a tool call. Local computer access is needed: hosted Chat and mobile do not run the local server.
+The plugin starts the server with `npx -y med-lit-mcp@<version> mcp`. The first start downloads med-lit from npm, which can take a minute. Later starts use npm's cache. The plugin allows 180 seconds for the server to start and 600 seconds for a tool call. Cloud-only chats cannot launch this local stdio server.
 
-### Restore the med-lit plugin in Work
+The plugin forwards `MED_LIT_CONFIG_DIR` when set in the app server's environment. If it is unset, med-lit uses `~/.config/med-lit-mcp`, or `$XDG_CONFIG_HOME/med-lit-mcp` if `XDG_CONFIG_HOME` is available to the server. Enter credentials in the private local form.
 
-If the plugin is installed but Work mentions `uvx` or cannot find `med_lit_settings`, first start a new conversation. If the issue persists, an earlier manual connection may be taking precedence over the plugin.
+<a name="restore-the-med-lit-plugin-in-work"></a>
 
-1. Check that **med-lit** is installed and enabled in Work or Codex.
+### Restore the med-lit plugin connection
+
+If the agent mentions `uvx` or cannot find `med_lit_settings`, start a new desktop chat with local computer access or a new Codex session. If the issue persists, an earlier manual connection may be taking precedence over the plugin.
+
+1. Check that **med-lit** is installed and enabled in ChatGPT desktop or Codex.
 2. If you want to use the plugin, run the following from your home folder in Terminal or PowerShell. This removes the manual `med-lit` server registration from Codex. It keeps the plugin, other servers, saved email, keys and reviews.
 
    ```sh
    npx -y med-lit-mcp@latest remove codex
    ```
 
-3. Restart the desktop app, open a new conversation and ask it to check med-lit settings. Enter private values only in the local form.
+3. Restart the client. Open a new desktop chat with local computer access or a new Codex session, then ask the agent to check med-lit settings. Enter private values only in the local form.
 
 If you use a manual connection on purpose, update it with `npx -y med-lit-mcp@latest connect codex` instead.
 
@@ -105,7 +109,7 @@ bash install.sh                                              # macOS, Linux
 powershell -ExecutionPolicy Bypass -File .\install-windows.ps1   # Windows
 ```
 
-The same command installs and updates. The script needs Node.js 22.13 or later with npx: if it is missing, the script says where to get it. It then runs the release it names (`npx -y med-lit-mcp@0.5.3 setup`) and checks the saved configuration. Options: `--client NAME` (repeatable: `hermes`, `claude-code`, `codex`, `pi`; default: every one found), `--email`, `--projects-dir`, `--yes`, `--no-register`, `--terminal` (PowerShell: `-Client`, `-Email`, `-ProjectsDir`, `-Yes`, `-NoRegister`, `-Terminal`). The scripts only run `setup`, which you can also run yourself:
+The same command installs and updates. The script needs Node.js 22.13 or later with npx: if it is missing, the script says where to get it. It then runs the release it names (`npx -y med-lit-mcp@0.5.4 setup`) and checks the saved configuration. Options: `--client NAME` (repeatable: `hermes`, `claude-code`, `codex`, `pi`; default: every one found), `--email`, `--projects-dir`, `--yes`, `--no-register`, `--terminal` (PowerShell: `-Client`, `-Email`, `-ProjectsDir`, `-Yes`, `-NoRegister`, `-Terminal`). The scripts only run `setup`, which you can also run yourself:
 
 ```bash
 npx -y med-lit-mcp setup
@@ -140,7 +144,7 @@ This writes only the `med-lit` entry in `~/.codex/config.toml` (or `$CODEX_HOME/
 
 ## ChatGPT desktop: install script and browser form
 
-The plugin (above) is the simpler route. Without it, the install script registers the same native connection Codex uses and opens the settings form. This flow targets **desktop Work/Codex with local computer access** on macOS and Windows.
+The install script opens the settings form and registers a native connection through the configuration ChatGPT desktop shares with Codex. This route supports macOS and Windows.
 
 1. Install Node.js 22.13 or later from [nodejs.org](https://nodejs.org/) if you do not have it.
 2. Download the install script for your system (see above) and run it with the ChatGPT option:
@@ -152,8 +156,8 @@ The plugin (above) is the simpler route. Without it, the install script register
 
 3. Your browser opens the med-lit settings form. Fill in your contact email, reviews folder (use **Choose folder…** or keep the suggested path) and optional database keys.
 4. Select **Save and connect**. Wait for **med-lit is ready**, which means the actual server connection passed verification. If it fails, the form offers **Retry connection**.
-5. Restart ChatGPT. Open **Work** with the reviews folder as a local project, using **Choose project** or **File → Open Folder…**, and accept its normal folder trust prompt.
-6. Copy the message from the Ready page into ChatGPT, or ask: **“Start a med-lit review. Help me define the question, then wait for my approval before searching.”**
+5. Restart ChatGPT and start a new desktop chat with local computer access. Choose your reviews folder and approve access if prompted. If your app still shows a separate **Work** tab, start there and open the folder with **Choose project** or **File → Open Folder…**.
+6. Copy the message from the Ready page into ChatGPT, or ask **“Start a med-lit review. Help me define the question, then wait for my approval before searching.”**
 
 Run the script again to change settings, repair the connection or update med-lit.
 - Blank key fields keep saved keys; **Remove saved key** removes one.
@@ -181,9 +185,9 @@ In Claude Desktop, use the extension rather than the med-lit plugin (**Customize
 `connect` and `setup` run these for you. To register by hand, first save your settings without registering (`npx -y med-lit-mcp setup --no-register`), then:
 
 ```bash
-hermes mcp add med-lit --command npx --connect-timeout 180 --args -y med-lit-mcp@0.5.3 mcp
-claude mcp add med-lit --scope user -- npx -y med-lit-mcp@0.5.3 mcp
-codex mcp add med-lit -- npx -y med-lit-mcp@0.5.3 mcp
+hermes mcp add med-lit --command npx --connect-timeout 180 --args -y med-lit-mcp@0.5.4 mcp
+claude mcp add med-lit --scope user -- npx -y med-lit-mcp@0.5.4 mcp
+codex mcp add med-lit -- npx -y med-lit-mcp@0.5.4 mcp
 ```
 
 For manual Codex registration, use the absolute path to `npx` if the desktop app has a minimal `PATH` (and add Node's folder to the server's `PATH`), and set `startup_timeout_sec = 180` and `tool_timeout_sec = 600` in `[mcp_servers.med-lit]`. `connect codex` does this for you.
@@ -199,7 +203,7 @@ Instead of the extension, you can add the server to `claude_desktop_config.json`
   "mcpServers": {
     "med-lit": {
       "command": "/usr/local/bin/npx",
-      "args": ["-y", "med-lit-mcp@0.5.3", "mcp"],
+      "args": ["-y", "med-lit-mcp@0.5.4", "mcp"],
       "env": {"PATH": "/usr/local/bin:/usr/bin:/bin", "NCBI_EMAIL": "you@example.org"}
     }
   }
@@ -222,7 +226,7 @@ Do not run 0.4.0 and 0.5.0 on the same reviews at the same time: their review lo
 
 ## Updating
 
-**ChatGPT Work and Codex.** Refresh the `med-lit` marketplace and update the **med-lit** plugin. Start a new conversation and ask it to check med-lit settings. If you have the Codex CLI, you can update from a terminal on the same computer.
+**ChatGPT desktop and Codex.** Refresh the `med-lit` marketplace and update the **med-lit** plugin. Open a new desktop chat with local computer access or a new Codex session and ask the agent to check med-lit settings. If you have the Codex CLI, you can update from a terminal on the same computer.
 
 ```sh
 codex plugin marketplace upgrade med-lit
@@ -231,6 +235,6 @@ codex plugin add med-lit@med-lit
 
 **Claude Code.** Use `/plugin marketplace update`, update the plugin and start a new session.
 
-**Manual connections.** Run `npx -y med-lit-mcp@latest connect <agent>` or the current install script again. Restart the client, use `/reload-mcp` in Hermes, or use `/reload` in pi. The ChatGPT install script asks before replacing an earlier registration. Saved settings and reviews are kept.
+**Manual connections.** Run `npx -y med-lit-mcp@latest connect <agent>` or the current install script again. Restart the client, use `/reload-mcp` in Hermes, or use `/reload` in pi. The ChatGPT install script asks before replacing an earlier registration. Open a new desktop chat with local computer access after restarting ChatGPT. Saved settings and reviews are kept.
 
 **Scheduled bots.** After an update, open each bot with `npx -y med-lit-mcp setup bot --edit "<name>"` and choose done to refresh its launch command and instructions.

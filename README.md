@@ -11,7 +11,7 @@ med-lit-mcp is an MCP server for medical literature reviews. It takes a review t
 
 Your MCP client's model does the reading and writing (screening decisions, entity extraction, syntheses). med-lit-mcp searches the databases (PubMed, PMC, OpenAlex, Europe PMC, Semantic Scholar, Scopus), stores everything, checks the model's work against the source text, and exports the wiki. Every screening decision, extracted mention and synthesis citation must be a verbatim quote or a reference to the stored text.
 
-- **Clients:** Hermes (terminal and Desktop), Claude Code, Claude Desktop, Codex, pi and ChatGPT desktop Work/Codex.
+- **Clients:** Hermes (terminal and Desktop), Claude Code, Claude Desktop, Codex, pi and ChatGPT desktop.
 - **Platforms:** Linux, macOS and Windows.
 - **Requirements:** [Node.js](https://nodejs.org/) 22.13 or later and a contact email (`NCBI_EMAIL`). No embedding endpoint, model API key or build step.
 - **Bots:** configure a scheduled literature bot from Hermes, Claude Code or Codex chat; Hermes runs the schedule, screens new articles and adds them to the wiki.
@@ -22,7 +22,7 @@ Install [Node.js](https://nodejs.org/) 22.13 or later (the LTS from nodejs.org) 
 
 | Client | How |
 | --- | --- |
-| ChatGPT desktop Work/Codex | Add the plugin marketplace `junhewk/med-lit-mcp` and install **med-lit**, start a new chat, then say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
+| ChatGPT desktop | Add the plugin marketplace `junhewk/med-lit-mcp` and install **med-lit**. In a new desktop chat with local computer access, say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
 | Codex | `codex plugin marketplace add junhewk/med-lit-mcp`, then `codex plugin add med-lit@med-lit`. Start a new session and say **“Set up med-lit.”** |
 | Claude Code | `/plugin marketplace add junhewk/med-lit-mcp`, then `/plugin install med-lit@med-lit`. Start a new session and say **“Set up med-lit.”** |
 | Hermes | Run `npx -y med-lit-mcp connect hermes`, then `/reload-mcp` in Hermes and say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
@@ -31,7 +31,9 @@ Install [Node.js](https://nodejs.org/) 22.13 or later (the LTS from nodejs.org) 
 
 Codex and Claude Code can also be connected from a terminal with `npx -y med-lit-mcp connect codex` or `connect claude-code`. Credentials are stored in private local files and are not returned to the chat model. On the same computer and user account, these agents share med-lit's saved settings unless you choose separate configuration directories. Coming from 0.4.0 (`uvx med-lit-mcp`)? Your settings, reviews and bots carry over; see [Upgrading from 0.4.0](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#upgrading-from-040-and-earlier). See [Setup](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md) for every client, manual registration and updating.
 
-**Installed the plugin but ChatGPT Work has no setup tool?** An earlier manual connection can still start the old server. See [Restore the med-lit plugin in Work](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#restore-the-med-lit-plugin-in-work).
+If ChatGPT desktop still shows a separate **Work** tab, start your chat there. Cloud-only chats cannot run med-lit's local stdio server.
+
+**Missing med-lit tools in a local desktop chat?** An earlier manual connection can still start the old server. See [Restore the med-lit plugin connection](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#restore-the-med-lit-plugin-connection).
 
 ## Use
 
@@ -57,7 +59,15 @@ You can also run each stage yourself ("Screen it. Include … exclude …", "Fet
 
 **Full text from elsewhere.** When med-lit finds only an abstract but you know of a free PDF, ask the agent to add it. It stores the PDF from its address, or from a copy you downloaded in your browser when the site blocks automated downloads (`add_full_text`); for an issue or a collection, only the article's pages. To build the wiki only from articles read in full, ask for the project setting `wiki.full_text_only`. The report still covers every included article.
 
-**Long reviews in Claude Desktop and ChatGPT.** Clients that cannot hand work to subagents pause the wiki after a few tasks (`wiki.tasks_per_conversation`, 5 by default) and say how to go on: open a new conversation and say *Continue med-lit run \<run id\>*. Everything is saved in the project folder. Do the same after reinstalling or updating the plugin, since an old conversation may no longer reach med-lit.
+**Long reviews in Claude Desktop and ChatGPT.** Clients that cannot hand work to subagents pause the wiki after a few tasks (`wiki.tasks_per_conversation`, 5 by default). Open a new conversation and say *Continue med-lit run \<run id\>*. In ChatGPT desktop, give the new chat local computer access. Everything is saved in the project folder. Do the same after reinstalling or updating the plugin, since an old conversation may no longer reach med-lit.
+
+## What's new in 0.5.4
+
+- **ChatGPT desktop setup.** The setup guide and installer now reflect [OpenAI's combined Chat and Work experience](https://learn.chatgpt.com/docs/whats-new/chat-and-work). Start a new desktop chat with local computer access and say **“Set up med-lit.”** Codex remains a separate view.
+- **Custom settings folder.** The med-lit plugin now passes `MED_LIT_CONFIG_DIR` to the server when ChatGPT desktop or Codex starts with that variable set. Leave it unset to keep using the default folder.
+- **Viewer and wiki exports.** Review details and source information now use commas and hyphens between fields.
+
+Refresh the med-lit marketplace, update the plugin and start a new chat. If you use a custom settings folder, restart the app with `MED_LIT_CONFIG_DIR` set to that folder.
 
 ## What's new in 0.5.3
 

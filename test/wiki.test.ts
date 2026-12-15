@@ -358,7 +358,7 @@ describe("WikiTests", () => {
     assert.ok(target.includes('aliases: ["SDM"]'));
     assert.match(target, /- \[large language model\]\(.*\) supports this/);
     const source = fs.readFileSync(path.join(root, "sources", "Researcher 2026 - Oncology SDM.md"), "utf8");
-    assert.ok(source.includes("· TECHNOLOGY · intervention"));
+    assert.ok(source.includes("- TECHNOLOGY - intervention"));
   });
 
   test("test_duplicates_are_proposed_across_types_with_the_same_parent", async () => {
@@ -781,7 +781,9 @@ describe("PortComparisons", () => {
     // Since Python (test/since-python.ts): nested synthesis sections, the full text on source pages
     // (both checked in export_nests_synthesis_sections_and_shows_full_text), the hand-off text.
     for (const name of Object.keys(theirs.files)) {
-      assert.equal(levelled(withoutFullText(ours.files[name])), levelled(theirs.files[name]), name);
+      // The current exporter uses hyphens between metadata fields. Keep the original recording intact.
+      const expected = theirs.files[name].replaceAll("\u00B7", "-");
+      assert.equal(levelled(withoutFullText(ours.files[name])), levelled(expected), name);
     }
     assert.equal(ours.steps.length, theirs.steps.length);
     ours.steps.forEach((step, i) => assert.equal(

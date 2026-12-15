@@ -5,10 +5,13 @@
       "command": "npx",
       "args": [
         "-y",
-        "med-lit-mcp@0.5.3",
+        "med-lit-mcp@0.5.4",
         "mcp"
       ],
       "cwd": ".",
+      "env_vars": [
+        "MED_LIT_CONFIG_DIR"
+      ],
       "startup_timeout_sec": 180,
       "tool_timeout_sec": 600
     }

@@ -4,7 +4,7 @@
 
 | User | Entry point | Settings | Package source |
 | --- | --- | --- | --- |
-| ChatGPT desktop Work/Codex | The med-lit plugin from the `junhewk/med-lit-mcp` marketplace | Private browser form opened from chat | npm, the release the plugin pins |
+| ChatGPT desktop | The med-lit plugin from the `junhewk/med-lit-mcp` marketplace | Private browser form opened from chat | npm, the release the plugin pins |
 | Codex | The plugin, or `npx -y med-lit-mcp connect codex` | Private browser form opened from chat after connection | npm, the release the plugin or registration pins |
 | Claude Code | The plugin (`/plugin install med-lit@med-lit`), or `npx -y med-lit-mcp connect claude-code` | Private browser form opened from chat after connection | npm, the release the plugin or registration pins |
 | Hermes | `npx -y med-lit-mcp connect hermes`, `setup --client hermes`, or scripts with `--client hermes` / `-Client hermes` | Private browser form opened from chat after connection | npm, the release the registration pins |
@@ -13,7 +13,9 @@
 | ChatGPT desktop without the plugin | The install scripts with `--chatgpt` / `-ChatGPT` | Local browser form | npm release matching the form |
 | Claude Desktop | `med-lit-<version>.mcpb` | Claude extension form | The extension carries the server |
 
-See the [user installation steps](setup.md). Hosted Chat and mobile cannot run this local server.
+For either ChatGPT route, start a new desktop chat with local computer access. If your app still
+shows a separate **Work** tab, start there. Cloud-only chats cannot run the local stdio server.
+See the [user installation steps](setup.md).
 
 Every route needs Node.js 22.13 or later (`node:sqlite` without a flag), except Claude Desktop, which
 runs the extension with its own Node.js. Until 0.4.0 med-lit was a Python package started with
@@ -30,6 +32,9 @@ The repository is a plugin marketplace for both plugin systems:
   `.codex-plugin/mcp.json` starts `npx -y med-lit-mcp@<version> mcp` with a 180-second startup timeout
   and a 600-second tool timeout. Its `cwd` of `.` resolves to the installed plugin folder. This
   keeps npm from using the open project's package or registry settings to start the server.
+  Its `env_vars` list forwards only `MED_LIT_CONFIG_DIR` when set in the app server's environment.
+  When it is unset, med-lit uses its [default settings folder](configuration.md#email-folders-and-keys).
+  The server reads email and keys from private local files.
 - **Claude Code:** `.claude-plugin/marketplace.json` lists the same folder, whose
   `.claude-plugin/plugin.json` starts the same command.
 

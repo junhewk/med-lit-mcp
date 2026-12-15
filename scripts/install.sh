@@ -9,8 +9,9 @@
 # Usage: scripts/install.sh [options]
 #   --client NAME       Register with this client: hermes, claude-code, codex or pi (repeatable).
 #                       Default: every one found.
-#   --chatgpt           For ChatGPT desktop Work/Codex: fill in the settings in a browser form
-#                       instead of terminal prompts, then register and test the connection.
+#   --chatgpt           Open the private browser form, then register and test the ChatGPT desktop
+#                       connection. Start a new desktop chat with local computer access.
+#                       Cloud-only chats cannot use the local server.
 #   --email ADDRESS     Contact email for PubMed and Unpaywall.
 #   --projects-dir DIR  Folder for your reviews (default ~/med-lit).
 #   --yes               Accept defaults without asking (needs --email; keys are skipped).
@@ -73,7 +74,7 @@ if [ -n "$dev" ]; then
     dev="$(cd "$dev" && pwd)"
     runner=(node "$dev/server/med-lit-mcp.mjs")
 else
-    runner=(npx -y med-lit-mcp@0.5.3)
+    runner=(npx -y med-lit-mcp@0.5.4)
 fi
 echo "==> $("${runner[@]}" --version)"
 

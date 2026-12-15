@@ -19,6 +19,7 @@ test("the version is the same everywhere", () => {
   assert.deepEqual(codexMcp.args, ["-y", `med-lit-mcp@${VERSION}`, "mcp"]);
   // Codex resolves "." to the installed plugin folder, so npx works from projects with a same-name package.json or local .npmrc.
   assert.equal(codexMcp.cwd, ".");
+  assert.deepEqual(codexMcp.env_vars, ["MED_LIT_CONFIG_DIR"]);
   for (const file of ["README.md", "docs/setup.md", "docs/installation.md", "docs/bots.md", "docs/pi.md", "scripts/install.sh", "scripts/install-windows.ps1"]) {
     const text = fs.readFileSync(path.join(ROOT, file), "utf8");
     for (const [pin, version] of text.matchAll(/med-lit-mcp@v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g)) {

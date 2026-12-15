@@ -345,7 +345,7 @@ function relationshipLines(conn: Connection, entityId: number, limit = 30): stri
     const target = link(other.canonical_name, entityFile(conn, other.id), "../");
     const cite = link(evidence.article_uid, sourceFile(conn, evidence.article_uid), "../");
     const quoteText = ` — “${evidence.evidence}” (${cite})`;
-    const count = row.sources > 1 ? ` · ${row.sources} sources` : "";
+    const count = row.sources > 1 ? ` - ${row.sources} sources` : "";
     if (outward) outgoing.push(`- ${row.relationship_type} ${target}${count}${quoteText}`);
     else incoming.push(`- ${target} ${row.relationship_type} this${count}${quoteText}`);
   }
@@ -371,7 +371,7 @@ export function renderSource(conn: Connection, uid: string): [string, string] {
   if (article.content_type === "abstract_only") lines.push("> Only the abstract was available; this source was not read in full.", "");
   const byline = authors.slice(0, 6).join(", ") + (authors.length > 6 ? " et al." : "");
   const details = [byline, article.journal, article.pub_date].filter(part => truthy(part));
-  if (details.length) lines.push(details.join(" · "), "");
+  if (details.length) lines.push(details.join(" - "), "");
   if (truthy(article.abstract)) lines.push("## Abstract", "", article.abstract, "");
   const entities = conn.execute(
     `SELECT e.id, e.canonical_name, e.entity_type, GROUP_CONCAT(DISTINCT m.role) AS roles
@@ -382,8 +382,8 @@ export function renderSource(conn: Connection, uid: string): [string, string] {
   if (entities.length) {
     lines.push("## Entities", "");
     for (const row of entities) {
-      const role = truthy(row.roles) ? ` · ${sortedStrings(row.roles.split(",")).join(", ")}` : "";
-      lines.push(`- ${link(row.canonical_name, entityFile(conn, row.id), "../")} · ${row.entity_type}${role}`);
+      const role = truthy(row.roles) ? ` - ${sortedStrings(row.roles.split(",")).join(", ")}` : "";
+      lines.push(`- ${link(row.canonical_name, entityFile(conn, row.id), "../")} - ${row.entity_type}${role}`);
     }
     lines.push("");
   }
@@ -429,8 +429,8 @@ export function renderIndex(project: Project, conn: Connection): string {
     }
     const summary = squash(row.summary || "");
     lines.push(
-      `- ${link(row.canonical_name, entityFile(conn, row.id), "")} · `
-      + `${row.source_count} sources · ${pySlice(summary, 0, 200)}`,
+      `- ${link(row.canonical_name, entityFile(conn, row.id), "")} - `
+      + `${row.source_count} sources - ${pySlice(summary, 0, 200)}`,
     );
   }
   return rstrip(lines.join("\n")) + "\n";
@@ -466,7 +466,7 @@ export function renderLog(project: Project, conn: Connection): string {
   entries.sort((a, b) => compareEntries(b, a));
   const lines: string[] = [frontMatter({ type: "log" }), `# ${project.name}: updates`, ""];
   lines.push(...entries.map(([stamp, runId, uid, heading]) =>
-    `- ${str(stamp)} · Run \`${str(runId)}\` · ${link(escape(heading), sourceFile(conn, uid), "")} · \`${uid}\``));
+    `- ${str(stamp)} - Run \`${str(runId)}\` - ${link(escape(heading), sourceFile(conn, uid), "")} - \`${uid}\``));
   return rstrip(lines.join("\n")) + "\n";
 }
 

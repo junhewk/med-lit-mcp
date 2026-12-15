@@ -670,6 +670,10 @@
   "error": "ValidationError",
   "message": "question is required"
  },
+ "18c0caa2eab81d4552e0a082": {
+  "error": "TypeError",
+  "message": "'int' object is not iterable"
+ },
  "18c3fc62c00fbd10d80a874b": {
   "error": "ValidationError",
   "message": "filters.exclude_preprints must be true or false"
@@ -685,6 +689,105 @@
  "1e25226d9dc12215fc0bc8bb": {
   "error": "ValidationError",
   "message": "components must be an object"
+ },
+ "22cdf6b03d1bd9502c5c118a": {
+  "value": {
+   "schema_version": "2",
+   "tool_version": "0.5.4",
+   "mode": "review",
+   "created_at": "2026-08-08T00:00:00+00:00",
+   "question": {
+    "schema_version": "2",
+    "framework": "PICO",
+    "question": "Does CGM improve HbA1c in adults with type 2 diabetes?",
+    "components": {
+     "population": {
+      "groups": [
+       {
+        "label": "population",
+        "text": "adults with type 2 diabetes",
+        "synonyms": [
+         "T2DM"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Diabetes Mellitus, Type 2"
+        ]
+       }
+      ]
+     },
+     "intervention": {
+      "groups": [
+       {
+        "label": "intervention",
+        "text": "continuous glucose monitoring",
+        "synonyms": [
+         "CGM"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Continuous Glucose Monitoring"
+        ]
+       }
+      ]
+     },
+     "comparison": {
+      "groups": [
+       {
+        "label": "comparison",
+        "text": "self-monitoring",
+        "synonyms": [
+         "SMBG"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     },
+     "outcome": {
+      "groups": [
+       {
+        "label": "outcome",
+        "text": "glycated hemoglobin",
+        "synonyms": [
+         "HbA1c"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     }
+    },
+    "filters": {
+     "from_date": "2020-01-01",
+     "to_date": "2026-08-08",
+     "languages": [
+      "English"
+     ],
+     "publication_types": [
+      "Randomized Controlled Trial"
+     ],
+     "exclude_preprints": false
+    },
+    "sources": [],
+    "exclude_sources": []
+   },
+   "limit_per_source": 20,
+   "strategies": {
+    "pubmed": {
+     "source": "pubmed",
+     "query": "term",
+     "precision_query": null,
+     "selected_variant": "sensitivity",
+     "request_parameters": {},
+     "warnings": [],
+     "degradations": []
+    }
+   },
+   "warnings": [
+    "Comparison/outcome/context components are retained as optional precision additions and are not required by the default high-recall query."
+   ]
+  }
  },
  "24a913ba1cadfefe9fad20c4": {
   "value": {
@@ -933,6 +1036,10 @@
  "27c954bfbe7a0ce77a28f73e": {
   "error": "ValidationError",
   "message": "limit_per_source must be a positive integer or 'all'"
+ },
+ "2c266f9400002aad61405862": {
+  "error": "ValidationError",
+  "message": "mode must be quick or review"
  },
  "2d18e9fa0109022672e116d3": {
   "error": "ValidationError",
@@ -3256,6 +3363,10 @@
   "error": "ValidationError",
   "message": "at least one source strategy is required"
  },
+ "b00627dbc90dcee8c373b7d9": {
+  "error": "ValidationError",
+  "message": "v0.1 run directories cannot be resumed by v0.2; re-plan the v1 question"
+ },
  "b070a5130fe2676549a599c0": {
   "error": "ValidationError",
   "message": "group.label is required"
@@ -3592,6 +3703,10 @@
  "c1330bad0bba08641ad90949": {
   "error": "ValidationError",
   "message": "v0.1 run directories cannot be resumed by v0.2; re-plan the v1 question"
+ },
+ "c13f45846498d1b05d5b0f18": {
+  "error": "ValidationError",
+  "message": "limit_per_source must be a positive integer or 'all'"
  },
  "c2cd49452ce0dc3091a8f107": {
   "error": "ValidationError",
@@ -3957,6 +4072,10 @@
     "Comparison/outcome/context components are retained as optional precision additions and are not required by the default high-recall query."
    ]
   }
+ },
+ "cad6fd9476734e12c9d80e1e": {
+  "error": "ValidationError",
+  "message": "limit_per_source must be a positive integer or 'all'"
  },
  "d00d92a2f5a6a70d71c1294e": {
   "error": "ValidationError",
@@ -4998,5 +5117,9 @@
     "Comparison/outcome/context components are retained as optional precision additions and are not required by the default high-recall query."
    ]
   }
+ },
+ "fc6c5941bbdbdc2a7f36d6cb": {
+  "error": "ValidationError",
+  "message": "at least one source strategy is required"
  }
 }

@@ -1,11 +1,39 @@
 # Validation status
 
+## 0.5.4 desktop plugin and setup
+
+On December 15, 2026, the ChatGPT app servers on Windows 11 and macOS installed the marketplace plugin in isolated profiles. Each launched the packed 0.5.4 server from a temporary npm registry and listed 43 tools, even with a conflicting package and npm registry in the open project.
+
+We saved a synthetic contact address in a custom folder with Korean characters, spaces and brackets. With `MED_LIT_CONFIG_DIR` set, `med_lit_settings` reported configured. Without it, the same check found the empty default folder. Moving the test settings to the default folder reversed both results. Neither configuration check returned the contact address.
+
+In headless Chrome on macOS, both setup flows saved the test settings and cleared the password field. The installer verified the connection and directed the user to a new desktop chat with local computer access. The plugin form directed the user back to the existing chat. The tests covered the private browser form and local MCP connection. They did not automate the ChatGPT chat window.
+
 ## 0.5.3 Windows setup and ChatGPT Work
 
 - The [Windows regression run](https://github.com/junhewk/med-lit-mcp/actions/runs/49280879492/job/151623095683) reproduced HTTP 400 on 0.5.2 when the private settings path contained Korean characters. The same form test passed on [Windows with Node 22.13](https://github.com/junhewk/med-lit-mcp/actions/runs/49282961428/job/151630261251), [Node 22](https://github.com/junhewk/med-lit-mcp/actions/runs/49282961428/job/151630261612) and [Node 24](https://github.com/junhewk/med-lit-mcp/actions/runs/49282961428/job/151630260848). It saves a synthetic email, key and reviews folder, then reopens the form and checks that the key stays hidden.
 - A separate Windows test verified the access list on the settings folder and key file with a missing account domain and a deliberately incorrect username. Only the current user's security identifier had access. The Windows checks exercised the form over loopback and the installer in CI. They did not cover the Windows ChatGPT desktop UI or a managed PC that blocks PowerShell.
 - On macOS, a fresh thread in the app server bundled with ChatGPT returned 31 tools with a legacy manual registration and 43 after removing it. Both Work and the standalone Codex CLI loaded the plugin in a project containing a conflicting npm package and registry setting. A simulated browser saved test settings through the packaged server. The same Work connection reported the new settings without a restart.
 - The [release workflow](https://github.com/junhewk/med-lit-mcp/actions/runs/49283491365) published 0.5.3. A clean npm cache and a downloaded copy of the tagged install script passed setup on macOS with registration disabled. The published npm and Claude Desktop packages contained the same server and setup page as the tested build.
+
+### Native Windows and ChatGPT desktop checks on 2026-12-15
+
+We tested the published npm packages on Windows 11 Pro (build 26300.10248, Node 22.23.4). The tests used isolated profiles, a synthetic email and a dummy Scopus key. Both the private settings path and the reviews path contained Korean characters and spaces.
+
+| Save in the private form | 0.5.2 | 0.5.3 |
+| --- | --- | --- |
+| Loopback HTTP from the Windows Codex sandbox with the host account variables | HTTP 400 | HTTP 200 |
+| Headless Edge 159 with the host account variables | HTTP 200 | HTTP 200 |
+| Loopback HTTP and Edge with an incorrect username and no account domain | HTTP 400 | HTTP 200 |
+
+The 0.5.2 failure depended on the execution environment. With the host account variables, the sandbox returned `EPERM` when opening the temporary settings file under both ASCII and Korean settings paths. Outside the sandbox, Edge saved successfully with both paths. With an incorrect username, Windows could not map the name to a security identifier.
+
+On 0.5.3, a fresh MCP process reopened the exact reviews path. Edge showed an empty password field and a saved key indicator. Saving again with the field blank kept the key, and the running server reported it as configured. The settings directory, `config.json` and `keys.json` each had a protected access list with a single rule granting full control to the current Windows user.
+
+The PowerShell 5.1 installer passed both the offline `-Terminal -NoRegister -Yes` check and the `-ChatGPT` check. The latter saved settings and verified 43 tools under a temporary profile path containing Korean characters. The tests entered the folder path directly and did not cover the native folder picker.
+
+With only the marketplace plugin enabled, the app servers bundled with ChatGPT for Windows (26.1201.5006.0) and macOS (26.1212.21740) each listed 43 tools and answered `med_lit_settings(action="status")`. These checks covered the local server connection. They did not exercise the merged ChatGPT conversation UI.
+
+Both app servers launched the 0.5.3 plugin without forwarding a custom `MED_LIT_CONFIG_DIR` from the parent environment. In an isolated copy, adding `"env_vars": ["MED_LIT_CONFIG_DIR"]` to the plugin's stdio server entry honored the override and kept the default location when the variable was unset.
 
 ## 0.5.0: the TypeScript port
 
