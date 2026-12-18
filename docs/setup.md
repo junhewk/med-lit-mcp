@@ -7,7 +7,7 @@ med-lit-mcp is on [npm](https://www.npmjs.com/package/med-lit-mcp) and runs on [
 | ChatGPT desktop | Add the marketplace `junhewk/med-lit-mcp` and install the [**med-lit** plugin](#codex-and-chatgpt-desktop-the-plugin) | Say “Set up med-lit” in a new desktop chat with local computer access. The private form opens in your browser. |
 | Codex | Plugin: `codex plugin marketplace add junhewk/med-lit-mcp`, then `codex plugin add med-lit@med-lit` | Say “Set up med-lit” in a new Codex session; private local browser form |
 | Claude Code | Plugin: `/plugin marketplace add junhewk/med-lit-mcp`, then `/plugin install med-lit@med-lit` | Say “Set up med-lit” in a new Claude Code session; private local browser form |
-| Hermes (terminal or Desktop) | `npx -y med-lit-mcp@0.5.5 connect hermes` | Run `/reload mcp` in an existing session, then say “Set up med-lit” to open the private local browser form |
+| Hermes (terminal or Desktop) | `npx -y med-lit-mcp@0.5.6 connect hermes` | Run `/reload mcp` in an existing session, then say “Set up med-lit” to open the private local browser form |
 | pi | `npx -y med-lit-mcp setup --client pi`, or the [install script](#hermes-claude-code-codex-and-pi-install-script) | Terminal prompts |
 | Claude Desktop (Chat and Cowork) | [`.mcpb` extension](#claude-desktop-no-command-line) | Claude's settings form |
 
@@ -62,7 +62,7 @@ If saving still fails, follow the message in the form. For a reviews folder erro
 ## Hermes, Claude Code and Codex: connect first, configure privately
 
 ```bash
-npx -y med-lit-mcp@0.5.5 connect hermes
+npx -y med-lit-mcp@0.5.6 connect hermes
 npx -y med-lit-mcp connect claude-code
 npx -y med-lit-mcp connect codex
 ```
@@ -111,7 +111,7 @@ bash install.sh                                              # macOS, Linux
 powershell -ExecutionPolicy Bypass -File .\install-windows.ps1   # Windows
 ```
 
-The same command installs and updates. The script needs Node.js 22.13 or later with npx: if it is missing, the script says where to get it. It then runs the release it names (`npx -y med-lit-mcp@0.5.5 setup`) and checks the saved configuration. Options: `--client NAME` (repeatable: `hermes`, `claude-code`, `codex`, `pi`; default: every one found), `--email`, `--projects-dir`, `--yes`, `--no-register`, `--terminal` (PowerShell: `-Client`, `-Email`, `-ProjectsDir`, `-Yes`, `-NoRegister`, `-Terminal`). The scripts only run `setup`, which you can also run yourself:
+The same command installs and updates. The script needs Node.js 22.13 or later with npx: if it is missing, the script says where to get it. It then runs the release it names (`npx -y med-lit-mcp@0.5.6 setup`) and checks the saved configuration. Options: `--client NAME` (repeatable: `hermes`, `claude-code`, `codex`, `pi`; default: every one found), `--email`, `--projects-dir`, `--yes`, `--no-register`, `--terminal` (PowerShell: `-Client`, `-Email`, `-ProjectsDir`, `-Yes`, `-NoRegister`, `-Terminal`). The scripts only run `setup`, which you can also run yourself:
 
 ```bash
 npx -y med-lit-mcp setup
@@ -191,7 +191,7 @@ In Claude Desktop, use the extension rather than the med-lit plugin (**Customize
 **Hermes v1.0.4** saves the timeout after registration. Run the first command, confirm that Hermes saved the server, then run the next two commands.
 
 ```bash
-hermes mcp add med-lit --command npx --args -y med-lit-mcp@0.5.5 mcp
+hermes mcp add med-lit --command npx --args -y med-lit-mcp@0.5.6 mcp
 hermes config set mcp_servers.med-lit.connect_timeout 180
 hermes mcp test med-lit
 ```
@@ -200,15 +200,15 @@ If `hermes mcp add --help` lists `--connect-timeout`, put `--connect-timeout 180
 
 **If registration fails**, check what Hermes saved. On v1.0.4 the first tool discovery has a 30-second timeout. The 180-second setting applies to later connections.
 
-- If a slow download leaves the server marked `(disabled)`, run `npx -y med-lit-mcp@0.5.5 --version` to cache the package, then retry `npx -y med-lit-mcp@0.5.5 connect hermes` in your usual profile.
+- If a slow download leaves the server marked `(disabled)`, run `npx -y med-lit-mcp@0.5.6 --version` to cache the package, then retry `npx -y med-lit-mcp@0.5.6 connect hermes` in your usual profile.
 - If only the timeout failed to save, retry the `config set` command above. Check the result with `hermes config get mcp_servers.med-lit.connect_timeout` and `hermes mcp test med-lit`.
 - For a bot, use `hermes -p medlitbot` for these checks. If creation stopped before scheduling, retry the same bot setup after fixing the connection. For an existing schedule, follow the [bot update steps](#updating).
 
 **Claude Code and Codex** each need one command. Run the one for your client.
 
 ```bash
-claude mcp add med-lit --scope user -- npx -y med-lit-mcp@0.5.5 mcp
-codex mcp add med-lit -- npx -y med-lit-mcp@0.5.5 mcp
+claude mcp add med-lit --scope user -- npx -y med-lit-mcp@0.5.6 mcp
+codex mcp add med-lit -- npx -y med-lit-mcp@0.5.6 mcp
 ```
 
 For manual Codex registration, use the absolute path to `npx` if the desktop app has a minimal `PATH` (and add Node's folder to the server's `PATH`), and set `startup_timeout_sec = 180` and `tool_timeout_sec = 600` in `[mcp_servers.med-lit]`. `connect codex` does this for you.
@@ -222,7 +222,7 @@ Instead of the extension, you can add the server to `claude_desktop_config.json`
   "mcpServers": {
     "med-lit": {
       "command": "/usr/local/bin/npx",
-      "args": ["-y", "med-lit-mcp@0.5.5", "mcp"],
+      "args": ["-y", "med-lit-mcp@0.5.6", "mcp"],
       "env": {"PATH": "/usr/local/bin:/usr/bin:/bin", "NCBI_EMAIL": "you@example.org"}
     }
   }
@@ -237,7 +237,7 @@ Until 0.4.0 med-lit was a Python package that clients started with `uvx med-lit-
 | --- | --- |
 | Codex, ChatGPT desktop | Install the plugin (above), then `npx -y med-lit-mcp remove codex`: an existing `med-lit` entry in Codex's `config.toml` (written by 0.4.0's setup or its ChatGPT form) would otherwise take the plugin's place. Or keep a native entry: `npx -y med-lit-mcp connect codex`, or the install script with `--chatgpt`, which asks before replacing the old registration. |
 | Claude Code | `npx -y med-lit-mcp connect claude-code` replaces the old registration. To use the plugin instead, run `npx -y med-lit-mcp remove claude-code` before installing it, so the tools are not listed twice. |
-| Hermes | Run `npx -y med-lit-mcp@0.5.5 connect hermes`, then `/reload mcp` in Hermes. To update the separate `medlitbot` profile's pinned server version, run `npx -y med-lit-mcp@0.5.5 setup bot --edit "<project name>"` for each scheduled project and choose **7. done**. |
+| Hermes | Run `npx -y med-lit-mcp@0.5.6 connect hermes`, then `/reload mcp` in Hermes. To update the separate `medlitbot` profile's pinned server version, run `npx -y med-lit-mcp@0.5.6 setup bot --edit "<project name>"` for each scheduled project and choose **7. done**. |
 | pi | `npx -y med-lit-mcp connect pi`. |
 | Claude Desktop | Install the new `.mcpb`; it replaces the old extension. |
 
@@ -254,12 +254,12 @@ codex plugin add med-lit@med-lit
 
 **Claude Code.** Use `/plugin marketplace update`, update the plugin and start a new session.
 
-**Manual connections.** Run `npx -y med-lit-mcp@latest connect <agent>` or the current install script again. For Hermes, run `npx -y med-lit-mcp@0.5.5 connect hermes` and then `/reload mcp`. For pi, run `/reload`. Restart other clients. The ChatGPT install script asks before replacing an earlier registration. Open a new desktop chat with local computer access after restarting ChatGPT. Saved settings and reviews are kept.
+**Manual connections.** Run `npx -y med-lit-mcp@latest connect <agent>` or the current install script again. For Hermes, run `npx -y med-lit-mcp@0.5.6 connect hermes` and then `/reload mcp`. For pi, run `/reload`. Restart other clients. The ChatGPT install script asks before replacing an earlier registration. Open a new desktop chat with local computer access after restarting ChatGPT. Saved settings and reviews are kept.
 
 **Scheduled bots.** `connect hermes` updates the current profile. Scheduled jobs use a separate server pinned in the shared `medlitbot` profile. Run the following command for each scheduled bot project, replacing `SDM watch` with the project's name.
 
 ```bash
-npx -y med-lit-mcp@0.5.5 setup bot --edit "SDM watch"
+npx -y med-lit-mcp@0.5.6 setup bot --edit "SDM watch"
 ```
 
 Choose **7. done** to keep the schedule and review settings. Opening the editor updates the shared server command and refreshes that project's job instructions. Check the pinned package with `hermes -p medlitbot config get mcp_servers.med-lit.args` and the schedules with `hermes -p medlitbot cron list`.

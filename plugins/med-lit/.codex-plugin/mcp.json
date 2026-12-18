@@ -5,7 +5,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "med-lit-mcp@0.5.5",
+        "med-lit-mcp@0.5.6",
         "mcp"
       ],
       "cwd": ".",

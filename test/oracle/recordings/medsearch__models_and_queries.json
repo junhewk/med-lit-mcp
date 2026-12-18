@@ -678,6 +678,10 @@
   "error": "ValidationError",
   "message": "filters.exclude_preprints must be true or false"
  },
+ "1acae4844a50acb1d1eab3f6": {
+  "error": "ValidationError",
+  "message": "at least one source strategy is required"
+ },
  "1cf060bfc2d5343ee685adc2": {
   "error": "TypeError",
   "message": "cannot convert dictionary update sequence element #0 to a sequence"
@@ -1192,9 +1196,17 @@
   "error": "ValidationError",
   "message": "degradation.feature is required"
  },
+ "477057e6cdfd0a950b2946ac": {
+  "error": "ValidationError",
+  "message": "mode must be quick or review"
+ },
  "4d1196aeaf47832bcb45c99f": {
   "error": "ValidationError",
   "message": "limit_per_source must be a positive integer or 'all'"
+ },
+ "4d8823fec583aa4d63e3fe68": {
+  "error": "ValidationError",
+  "message": "v0.1 run directories cannot be resumed by v0.2; re-plan the v1 question"
  },
  "4d9c9c5a1687289d9813225f": {
   "error": "ValidationError",
@@ -1203,6 +1215,10 @@
  "4dd07e0912f8b00c53802ce8": {
   "error": "ValidationError",
   "message": "mode must be quick or review"
+ },
+ "4e1f606b1a9cada97e66420d": {
+  "error": "ValidationError",
+  "message": "limit_per_source must be a positive integer or 'all'"
  },
  "4fa531f4d2bb41588a000231": {
   "value": {
@@ -1389,6 +1405,10 @@
   "message": "v0.1 run directories cannot be resumed by v0.2; re-plan the v1 question"
  },
  "59e01c5148e383243fd28d78": {
+  "error": "TypeError",
+  "message": "'int' object is not iterable"
+ },
+ "5b9ae20f25192632de6df025": {
   "error": "TypeError",
   "message": "'int' object is not iterable"
  },
@@ -3396,6 +3416,105 @@
    "exclude_preprints": false
   }
  },
+ "b7bbc2d4e0ea8ffbad6d7426": {
+  "value": {
+   "schema_version": "2",
+   "tool_version": "0.5.6",
+   "mode": "review",
+   "created_at": "2026-08-08T00:00:00+00:00",
+   "question": {
+    "schema_version": "2",
+    "framework": "PICO",
+    "question": "Does CGM improve HbA1c in adults with type 2 diabetes?",
+    "components": {
+     "population": {
+      "groups": [
+       {
+        "label": "population",
+        "text": "adults with type 2 diabetes",
+        "synonyms": [
+         "T2DM"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Diabetes Mellitus, Type 2"
+        ]
+       }
+      ]
+     },
+     "intervention": {
+      "groups": [
+       {
+        "label": "intervention",
+        "text": "continuous glucose monitoring",
+        "synonyms": [
+         "CGM"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Continuous Glucose Monitoring"
+        ]
+       }
+      ]
+     },
+     "comparison": {
+      "groups": [
+       {
+        "label": "comparison",
+        "text": "self-monitoring",
+        "synonyms": [
+         "SMBG"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     },
+     "outcome": {
+      "groups": [
+       {
+        "label": "outcome",
+        "text": "glycated hemoglobin",
+        "synonyms": [
+         "HbA1c"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     }
+    },
+    "filters": {
+     "from_date": "2020-01-01",
+     "to_date": "2026-08-08",
+     "languages": [
+      "English"
+     ],
+     "publication_types": [
+      "Randomized Controlled Trial"
+     ],
+     "exclude_preprints": false
+    },
+    "sources": [],
+    "exclude_sources": []
+   },
+   "limit_per_source": 20,
+   "strategies": {
+    "pubmed": {
+     "source": "pubmed",
+     "query": "term",
+     "precision_query": null,
+     "selected_variant": "sensitivity",
+     "request_parameters": {},
+     "warnings": [],
+     "degradations": []
+    }
+   },
+   "warnings": [
+    "Comparison/outcome/context components are retained as optional precision additions and are not required by the default high-recall query."
+   ]
+  }
+ },
  "b9018947773aad4efdf89549": {
   "value": {
    "schema_version": "2",
@@ -4688,6 +4807,10 @@
  "e489fef3bf4b28dd5da2a245": {
   "error": "ValidationError",
   "message": "unsupported source ''"
+ },
+ "e67b394ee5048806a3200544": {
+  "error": "ValidationError",
+  "message": "limit_per_source must be a positive integer or 'all'"
  },
  "e8c27d6f160dc3d5209d15d7": {
   "value": {

@@ -74,7 +74,7 @@ if [ -n "$dev" ]; then
     dev="$(cd "$dev" && pwd)"
     runner=(node "$dev/server/med-lit-mcp.mjs")
 else
-    runner=(npx -y med-lit-mcp@0.5.5)
+    runner=(npx -y med-lit-mcp@0.5.6)
 fi
 echo "==> $("${runner[@]}" --version)"
 

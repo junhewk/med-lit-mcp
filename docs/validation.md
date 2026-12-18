@@ -1,5 +1,11 @@
 # Validation status
 
+## 0.5.6 dependency security update
+
+On December 18, 2026, we checked all 82 packages in `pnpm-lock.yaml` and `uv.lock` against the GitHub Advisory Database. Before the update, 21 advisories applied: 18 to pypdf 6.19.0, 1 to certifi 2026.7.22 and 2 to fast-xml-parser 5.11.2. After the update, none applied.
+
+On macOS with Node.js 22.23.4, typecheck and lint passed, and the Node tests passed (597 passed, 1 skipped). The packed 0.5.6 tarball bundles fast-xml-parser 5.12.1. Run through `npx` from another folder, it reported version 0.5.6 and listed 43 tools in `--check`. The Python tests ran with pypdf 6.21.4 and certifi 2026.11.20: 307 passed. The four `install.sh` tests in `tests/test_install_scripts.py` failed as they already did on 0.5.5, because they still expect the uv-based script.
+
 ## 0.5.5 Hermes registration and scheduled bots
 
 On December 15, 2026, we served the local `npm pack` build from a temporary loopback registry on macOS. We ran `npx -y med-lit-mcp@0.5.5` with Node.js 22.23.4 and isolated Hermes homes. The tests used synthetic review data with the scheduler stopped. No search or report delivery ran.

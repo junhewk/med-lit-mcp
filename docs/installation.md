@@ -7,7 +7,7 @@
 | ChatGPT desktop | The med-lit plugin from the `junhewk/med-lit-mcp` marketplace | Private browser form opened from chat | npm, the release the plugin pins |
 | Codex | The plugin, or `npx -y med-lit-mcp connect codex` | Private browser form opened from chat after connection | npm, the release the plugin or registration pins |
 | Claude Code | The plugin (`/plugin install med-lit@med-lit`), or `npx -y med-lit-mcp connect claude-code` | Private browser form opened from chat after connection | npm, the release the plugin or registration pins |
-| Hermes | `npx -y med-lit-mcp@0.5.5 connect hermes`, `setup --client hermes`, or scripts with `--client hermes` / `-Client hermes` | Run `/reload mcp` in an open chat, then say “Set up med-lit” to open the private browser form | npm, the release the registration pins |
+| Hermes | `npx -y med-lit-mcp@0.5.6 connect hermes`, `setup --client hermes`, or scripts with `--client hermes` / `-Client hermes` | Run `/reload mcp` in an open chat, then say “Set up med-lit” to open the private browser form | npm, the release the registration pins |
 | pi on macOS or Linux | `scripts/install.sh --client pi` (or `npx -y med-lit-mcp setup --client pi`) | Terminal prompts | npm, the release the registration pins |
 | pi on Windows | `scripts\install-windows.ps1 -Client pi` (or `npx -y med-lit-mcp setup --client pi`) | Terminal prompts | npm, the release the registration pins |
 | ChatGPT desktop without the plugin | The install scripts with `--chatgpt` / `-ChatGPT` | Local browser form | npm release matching the form |
