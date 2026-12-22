@@ -12,6 +12,7 @@ import { VERSION } from "../src/version.ts";
 import { installService, readState, serviceHooks } from "../src/local_service.ts";
 import { configDir } from "../src/keys.ts";
 import * as cliSetup from "../src/cli_setup.ts";
+import { capture } from "./capture.ts";
 import { patch, useCase } from "./helpers.ts";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -118,25 +119,20 @@ test("the evidence-review-viewer entry runs the viewer once, not twice", async (
   // run() prepends "viewer" only for the viewer wrapper's own name; a doubled "viewer"
   // would reach web.main as an unrecognized argument and exit 2.
   const argv = process.argv;
-  const writes: string[] = [];
-  const write = process.stdout.write.bind(process.stdout);
   const exitCode = process.exitCode;
-  process.stdout.write = ((chunk: string) => { writes.push(String(chunk)); return true; }) as typeof process.stdout.write;
   try {
     process.argv = [process.execPath, path.join(ROOT, "server", "evidence-review-viewer.mjs"), "--help"];
-    await cli.run();
+    const viewer = await capture(() => cli.run());
     assert.equal(process.exitCode ?? 0, 0, `viewer exited ${process.exitCode}`);
-    assert.match(writes.join(""), /^usage: evidence-review-viewer/);
+    assert.match(viewer.out, /^usage: evidence-review-viewer/);
     process.exitCode = exitCode;
     // The plain dispatcher keeps its own usage, without a "viewer" word.
-    writes.length = 0;
     process.argv = [process.execPath, path.join(ROOT, "server", "evidence-review.mjs"), "--help"];
-    await cli.run();
+    const main = await capture(() => cli.run());
     assert.equal(process.exitCode ?? 0, 0);
-    assert.match(writes.join(""), /^usage: evidence-review /);
+    assert.match(main.out, /^usage: evidence-review /);
   } finally {
     process.argv = argv;
-    process.stdout.write = write;
     process.exitCode = exitCode;
   }
 });
