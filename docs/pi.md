@@ -9,7 +9,7 @@ and Evidence Review never changes them. Evidence Review adds two things.
 npx -y evidence-review setup --client pi
 ```
 
-Setup writes one entry, `Evidence Review`, into pi's `mcp.json` in its agent folder (`$PI_CODING_AGENT_DIR`,
+Setup writes one entry, `evidence-review`, into pi's `mcp.json` in its agent folder (`$PI_CODING_AGENT_DIR`,
 default `~/.pi/agent`) and leaves every other server and setting in the file as it was.
 
 - **Tool exposure.** The entry declares Evidence Review's tools to the model directly (`"exposure": "direct"`)
@@ -26,15 +26,19 @@ pi install git:github.com/junhewk/evidence-review@v0.6.0   # the tag matching yo
 
 The package is one extension, installed separately from the server.
 
-- **Research policy, in study folders only.** In a folder that holds a Evidence Review project
+**Upgrading from 0.5.x?** Remove the old `med-lit-mcp` pi package (installed from the
+`junhewk/med-lit-mcp` repository) before or after installing this one, so both extensions do not
+load together.
+
+- **Research policy, in study folders only.** In a folder that holds an Evidence Review project
   (`.med-lit/project.json`), it adds a short research policy to the system prompt as its own
   section. Elsewhere it adds nothing.
 - **`run_subtask`.** This tool gives one task from `wiki_tasks` to a fresh `pi` process.
   - The worker starts with an empty context and gets the task text verbatim; the task already carries
     its rules.
-  - It gets only the Evidence Review tools the task names ("Use only these Evidence Review tools: …"), plus `read`. An
+  - It gets only the Evidence Review tools the task names ("Use only these med-lit tools: …"), plus `read`. An
     extraction worker therefore cannot resolve duplicates or change settings.
-  - Workers run one after another. Their pi sessions are kept in the study's `.pi-Evidence Review/sessions`.
+  - Workers run one after another. Their pi sessions are kept in the study's `.pi-med-lit/sessions`.
 - **Optional whole-task budget.** Set `MED_LIT_PI_MAX_REQUESTS` and `MED_LIT_PI_MAX_SECONDS` before
   starting pi. Model requests of the main session and of its workers are counted together, and pi
   stops before the next request once a limit is reached; the research state is saved in the study.

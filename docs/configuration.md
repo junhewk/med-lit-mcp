@@ -10,6 +10,10 @@ to the open connection, including key removal. Database calls still send the ema
 required by the chosen provider. Local files use restricted permissions, not encryption or isolation
 from an agent with unrestricted access to your account's files.
 
+Since 0.6.0, the `MED_LIT_*` settings below also have an `EVIDENCE_REVIEW_*` alias (for example
+`EVIDENCE_REVIEW_CONFIG_DIR`). A non-blank `EVIDENCE_REVIEW_*` value wins, and startup folds it into
+the matching `MED_LIT_*` setting. `MED_LIT_SCOPE` and `MED_LIT_COMPACT` are deliberately not aliased.
+
 | Variable | Purpose |
 |---|---|
 | `NCBI_EMAIL` | **Required** for PubMed/PMC search and for fetching. Also sent to Unpaywall, which requires a contact email. Use a real address. |

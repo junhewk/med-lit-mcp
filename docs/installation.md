@@ -11,25 +11,25 @@
 | pi on macOS or Linux | `scripts/install.sh --client pi` (or `npx -y evidence-review setup --client pi`) | Terminal prompts | npm, the release the registration pins |
 | pi on Windows | `scripts\install-windows.ps1 -Client pi` (or `npx -y evidence-review setup --client pi`) | Terminal prompts | npm, the release the registration pins |
 | ChatGPT desktop without the plugin | The install scripts with `--chatgpt` / `-ChatGPT` | Local browser form | npm release matching the form |
-| Claude Desktop | `Evidence Review-<version>.mcpb` | Claude extension form | The extension carries the server |
+| Claude Desktop | `evidence-review-<version>.mcpb` | Claude extension form | The extension carries the server |
 
 For Work, keep ChatGPT desktop running and this computer connected. Start an ordinary new Work chat.
-See [setup](setup.md) and [troubleshooting](setup.md#restore-the-Evidence Review-plugin-connection).
+See [setup](setup.md) and [troubleshooting](setup.md#restore-the-evidence-review-plugin-connection).
 
 Every route needs Node.js 22.13 or later (`node:sqlite` without a flag), except Claude Desktop, which
 runs the extension with its own Node.js. Until 0.4.0 Evidence Review was a Python package started with
 `uvx med-lit-mcp`; [Upgrading from 0.4.0](setup.md#upgrading-from-040-and-earlier) lists what each
 client needs once. Until 0.2.0, ChatGPT desktop users had a signed macOS `.dmg` and a Windows
-`Install Evidence Review.bat`; their test records stay in [validation](validation.md).
+`Install med-lit.bat`; their test records stay in [validation](validation.md).
 
 ## Plugins
 
 The repository is a plugin marketplace for both plugin systems:
 
-- **Codex and ChatGPT desktop:** `.agents/plugins/marketplace.json` lists `plugins/Evidence Review`, whose
+- **Codex and ChatGPT desktop:** `.agents/plugins/marketplace.json` lists `plugins/evidence-review`, whose
   `.codex-plugin/plugin.json` declares [`requires_local_executor`](https://developers.openai.com/plugins/deploy/desktop-only) and points to the Codex-only skill in
   `.codex-plugin/skills/`. For [marketplace installs](validation.md#chatgpt-desktop-run-location), the tested app server did not surface the flag.
-  `.codex-plugin/mcp.json` starts the committed copy in `plugins/Evidence Review/server` with `node`, so it needs
+  `.codex-plugin/mcp.json` starts the committed copy in `plugins/evidence-review/server` with `node`, so it needs
   no npm download. The startup timeout is 180 seconds and the tool timeout 600 seconds. Its `cwd` of `.`
   resolves to the installed plugin folder. Its `env_vars` list forwards the settings folders and the
   variables that show whether a desktop session or an unattended one started the server.
@@ -41,7 +41,7 @@ The repository is a plugin marketplace for both plugin systems:
   `.claude-plugin/plugin.json` starts `npx -y evidence-review@<version> mcp`.
 
 The plugins carry no settings. The researcher says “Set up Evidence Review” and enters email and keys in the
-private browser form. A `Evidence Review` server registered in the client's own configuration (Codex's
+private browser form. A `med-lit` server registered in the client's own configuration (Codex's
 `config.toml`) takes the place of the plugin's server of the same name, so local sessions see one set of tools.
 
 ### ChatGPT Work service
@@ -54,7 +54,7 @@ bundle and `serve`. No npm download is needed at login. If the recorded Node.js 
 `npx -y evidence-review@0.6.0 connect codex`.
 
 The Windows fallback uses the same limited task without a trigger. Setup starts it immediately.
-A second Codex entry, `Evidence Review-start`, runs the installed bundle during discovery and exposes
+A second Codex entry, `med-lit-start`, runs the installed bundle during discovery and exposes
 no tools. It checks the enable file and running process before asking Task Scheduler to start
 the matching stopped task. Removing the service removes both managed entries and the task.
 No registry or Startup folder changes are needed.
@@ -72,7 +72,7 @@ service again until you connect or turn on explicitly. It keeps the plugin, revi
 ### First use from the app
 
 With the build dependencies and Python 3 installed, `pnpm build:codex-plugin` builds the server, copies it
-to `plugins/Evidence Review/server` and packs the same plugin as a local test marketplace in
+to `plugins/evidence-review/server` and packs the same plugin as a local test marketplace in
 `dist/evidence-review-work.zip` with Korean instructions. Node.js 22.13 or later must be on the app's PATH.
 
 Only the bundled plugin starts the installation. The helper checks the
@@ -110,8 +110,8 @@ The helper uses the same registration as `connect codex`. Work still opens the p
 Removal sends the tool reply before requesting native confirmation. A request alone does
 not establish that setup or removal succeeded.
 
-The plugin has a second entry, `Evidence Review-update`, with no tools. Codex does not start the plugin's own
-`Evidence Review` server once the service is registered under that name, so this entry checks for updates.
+The plugin has a second entry, `evidence-review-update`, with no tools. Codex does not start the plugin's own
+`med-lit` server once the service is registered under that name, so this entry checks for updates.
 
 ### Compact MCP for Codex and ChatGPT
 
@@ -133,7 +133,7 @@ takes it out. None of these commands changes saved settings, keys, reviews or bo
 
 For Hermes, Evidence Review checks `hermes mcp add --help` first. If the command supports
 `--connect-timeout`, Evidence Review passes `--connect-timeout 180` during registration. On Hermes v1.0.4
-it runs `hermes config set mcp_servers.med-lit.connect_timeout 180` immediately after Hermes saves
+it runs `hermes config set mcp_servers.evidence-review.connect_timeout 180` immediately after Hermes saves
 the entry. Bot registration uses `hermes -p medlitbot` for all three commands. See the
 [setup guide](setup.md#hermes-claude-code-or-codex) for initial discovery and troubleshooting.
 
@@ -215,7 +215,7 @@ character maps), the pi extension, `README.md`, `LICENSE` and `NOTICE`. `npm pac
 
 1. **Set the version** everywhere it is pinned: `pnpm version:set X.Y.Z` (package.json, src/version.ts,
    both plugin manifests, the Claude Code plugin's npx pin, the docs' commands). Then run
-   `pnpm build:codex-plugin` and commit `plugins/Evidence Review/server`. `test/release.test.ts` checks them.
+   `pnpm build:codex-plugin` and commit `plugins/evidence-review/server`. `test/release.test.ts` checks them.
    The search engine's comparisons with Python pass the version to Python, so record them once for the
    new version: `MED_LIT_ORACLE_PYTHON=.venv/bin/python pnpm test`, with 0.4.0 in `.venv` on the
    reference Python (3.12.3; see [Comparing with Python](development.md#comparing-with-python)).
@@ -225,7 +225,7 @@ character maps), the pi extension, `README.md`, `LICENSE` and `NOTICE`. `npm pac
 4. **Push the tag `vX.Y.Z`.** The release workflow then:
    1. checks that the tag matches the version and that the README has its notes;
    2. type-checks, runs the test suite and checks that the Codex plugin carries the same build;
-   3. publishes the npm package with npm trusted publishing (no stored token; provenance attached);
+   3. publishes `evidence-review` and the deprecated `med-lit-mcp` shim to npm with trusted publishing (no stored token; provenance attached), the shim after the package it depends on;
    4. builds the Claude Desktop extension and attaches it to a new GitHub release, "evidence-review X.Y.Z".
 
 CI runs the tests, the build, `npm pack` with `npx` from another folder and both install scripts on

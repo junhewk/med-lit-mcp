@@ -318,7 +318,9 @@ function stageCopy(sourceEntry: string, installed: string) {
   fs.mkdirSync(path.dirname(dir), { recursive: true });
   const staging = fs.mkdtempSync(dir + ".tmp-");
   try {
-    for (const name of ["setup", "viewer", "pdfjs-dist", "THIRD_PARTY_LICENSES.md", "evidence-review-viewer.mjs"]) {
+    // The standalone viewer wrapper is not copied: the installed folder runs the bundle under the
+    // frozen med-lit-mcp.mjs name below, and the wrapper would import a name that is not there.
+    for (const name of ["setup", "viewer", "pdfjs-dist", "THIRD_PARTY_LICENSES.md"]) {
       const source = path.join(path.dirname(sourceEntry), name);
       if (fs.existsSync(source)) fs.cpSync(source, path.join(staging, name), { recursive: true });
     }

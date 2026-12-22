@@ -38,7 +38,7 @@ For later reviews, start a normal Work chat and ask **“@evidence-review help m
 
 Local Codex sessions can still use the plugin alone. In the Codex CLI, install it with `codex plugin marketplace add junhewk/evidence-review` and `codex plugin add evidence-review@med-lit`. If both are present, the configured service takes precedence.
 
-<a name="restore-the-Evidence Review-plugin-in-work"></a>
+<a name="restore-the-evidence-review-plugin-connection"></a>
 
 ### Restore the Evidence Review plugin connection
 
@@ -134,7 +134,7 @@ npx -y evidence-review setup
 
 Terminal setup asks for your contact email (needed for PubMed and Unpaywall), a folder for your reviews (default `~/med-lit`), optionally API keys, and optionally your default [review settings](configuration.md#review-settings), including how many articles a Hermes bot screens per run. Each key is typed with hidden input, tested against its provider right away, and saved in `~/.config/med-lit-mcp/keys.json` with restricted file permissions. Keys never go into the chat or into the clients' configuration files. An explicit `--client hermes`, `--client claude-code` or `--client codex` uses the connect-first flow above; `--terminal` opts into terminal prompts.
 
-Setup then registers Evidence Review with every Hermes, Claude Code, Codex and pi CLI it finds on the machine. For pi it writes only the `Evidence Review` entry of pi's `mcp.json`. Install the optional pi package with `pi install` ([Evidence Review in pi](pi.md)).
+Setup then registers Evidence Review with every Hermes, Claude Code, Codex and pi CLI it finds on the machine. For pi it writes only the `evidence-review` entry of pi's `mcp.json`. Install the optional pi package with `pi install` ([Evidence Review in pi](pi.md)).
 
 Hermes Desktop shares the CLI configuration. Setup can find Desktop's `hermes` launcher even when it is missing from your `PATH`. Start a new chat or run `/reload mcp` to load the tools. If you use the Node.js bundled with Hermes Desktop under `~/.hermes/tools`, run the command with that folder's `npx` so Hermes uses the same Node.js to start Evidence Review.
 
@@ -178,7 +178,7 @@ The install script opens the settings form and registers a native connection thr
 3. Your browser opens the Evidence Review settings form. Fill in your contact email, reviews folder (use **Choose folder…** or keep the suggested path) and optional database keys.
 4. Select **Save and connect** to install the background service. The installer checks initialization and tool listing before showing **Evidence Review is ready**.
 5. Restart ChatGPT desktop once. Keep this computer connected and start a normal Work chat.
-6. Copy the message from the Ready page into ChatGPT, or ask **“Start a Evidence Review review. Help me define the question, then wait for my approval before searching.”**
+6. Copy the message from the Ready page into ChatGPT, or ask **“Start an Evidence Review review. Help me define the question, then wait for my approval before searching.”**
 
 Run the script again to change settings, repair the connection or update Evidence Review.
 - Blank key fields keep saved keys; **Remove saved key** removes one.
@@ -189,7 +189,7 @@ The form needs neither a setup plugin nor the standalone Codex CLI. See [Install
 
 ## Claude Desktop (no command line)
 
-1. Download `Evidence Review-<version>.mcpb` from the [latest release](https://github.com/junhewk/evidence-review/releases/latest).
+1. Download `evidence-review-<version>.mcpb` from the [latest release](https://github.com/junhewk/evidence-review/releases/latest).
 2. In Claude Desktop open **Settings → Extensions → Advanced settings → Install Extension…** and choose the file.
 3. Fill in the form: your email address (needed for PubMed and Unpaywall), optionally a folder for your reviews (default `~/med-lit`) and any API keys. Claude Desktop stores the keys encrypted.
 4. **Switch the extension on.** Its switch shows "Disabled" until you turn it on.
@@ -209,8 +209,8 @@ In Claude Desktop, use the extension rather than the Evidence Review plugin (**C
 
 ```bash
 hermes mcp add evidence-review --command npx --args -y evidence-review@0.6.0 mcp
-hermes config set mcp_servers.med-lit.connect_timeout 180
-hermes mcp test Evidence Review
+hermes config set mcp_servers.evidence-review.connect_timeout 180
+hermes mcp test evidence-review
 ```
 
 If `hermes mcp add --help` lists `--connect-timeout`, put `--connect-timeout 180` before `--args` and skip `config set`. Put any `--env` settings before `--args` too. Hermes treats everything after `--args` as part of the server command. Evidence Review reads email and keys from its settings folder, so leave them out of the command.
@@ -218,7 +218,7 @@ If `hermes mcp add --help` lists `--connect-timeout`, put `--connect-timeout 180
 **If registration fails**, check what Hermes saved. On v1.0.4 the first tool discovery has a 30-second timeout. The 180-second setting applies to later connections.
 
 - If a slow download leaves the server marked `(disabled)`, run `npx -y evidence-review@0.6.0 --version` to cache the package, then retry `npx -y evidence-review@0.6.0 connect hermes` in your usual profile.
-- If only the timeout failed to save, retry the `config set` command above. Check the result with `hermes config get mcp_servers.med-lit.connect_timeout` and `hermes mcp test Evidence Review`.
+- If only the timeout failed to save, retry the `config set` command above. Check the result with `hermes config get mcp_servers.evidence-review.connect_timeout` and `hermes mcp test evidence-review`.
 - For a bot, use `hermes -p medlitbot` for these checks. If creation stopped before scheduling, retry the same bot setup after fixing the connection. For an existing schedule, follow the [bot update steps](#updating).
 
 For Claude Code use `claude mcp add evidence-review --scope user -- npx -y evidence-review@0.6.0 mcp`. For Codex and ChatGPT Work use [the local service](#codex) so the installer creates and protects the access token.
@@ -230,7 +230,7 @@ Instead of the extension, you can add the server to `claude_desktop_config.json`
 ```json
 {
   "mcpServers": {
-    "Evidence Review": {
+    "evidence-review": {
       "command": "/usr/local/bin/npx",
       "args": ["-y", "evidence-review@0.6.0", "mcp"],
       "env": {"PATH": "/usr/local/bin:/usr/bin:/bin", "NCBI_EMAIL": "you@example.org"}
@@ -258,7 +258,7 @@ Do not run 0.4.0 and 0.5.0 on the same reviews at the same time: their review lo
 **ChatGPT desktop and Codex.** Refresh the marketplace, update the plugin and restart ChatGPT desktop. The local service then updates itself. Without the plugin, or if you use only the Codex CLI, run `npx -y evidence-review@0.6.0 connect codex`. Check settings in a new Work chat. The Codex CLI can update the plugin with the following commands.
 
 ```sh
-codex plugin marketplace upgrade Evidence Review
+codex plugin marketplace upgrade med-lit
 codex plugin add evidence-review@med-lit
 ```
 
@@ -274,4 +274,4 @@ npx -y evidence-review@0.6.0 setup bot --edit "SDM watch"
 
 Choose **7. done** to keep the schedule and review settings. Opening the editor updates the shared server command and refreshes that project's job instructions. Check the pinned package with `hermes -p medlitbot config get mcp_servers.med-lit.args` and the schedules with `hermes -p medlitbot cron list`.
 
-If an earlier upgrade removed the bot's MCP entry, the editor registers it again. An existing disabled entry stays disabled. Run `hermes -p medlitbot mcp test Evidence Review` and fix any connection error. Once the test passes, run `hermes -p medlitbot mcp enable Evidence Review` if you want the server active, then reopen the editor to refresh the job.
+If an earlier upgrade removed the bot's MCP entry, the editor registers it again. An existing disabled entry stays disabled. Run `hermes -p medlitbot mcp test med-lit` and fix any connection error. Once the test passes, run `hermes -p medlitbot mcp enable med-lit` if you want the server active, then reopen the editor to refresh the job.

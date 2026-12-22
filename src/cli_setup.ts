@@ -403,8 +403,12 @@ async function removeLegacyServer(hermesCommand: string[], name: string): Promis
 
 export async function registerHermes(hermes: string, command: string[], console: Console): Promise<string> {
   const listed = (await run([hermes, "mcp", "list"])).stdout;
-  if (new RegExp(`^[${PY_WS}]*${escapeRegExp(SERVER_NAME)}[${PY_WS}]`, "mu").test(listed)) {
-    if (!(await console.confirm(`Hermes already has a '${SERVER_NAME}' server. Replace it?`))) {
+  // The legacy 'med-lit' entry is replaced too: ask before removing it, as pi does.
+  const present = [SERVER_NAME, LEGACY_SERVER_NAME]
+    .filter(name => new RegExp(`^[${PY_WS}]*${escapeRegExp(name)}[${PY_WS}]`, "mu").test(listed));
+  if (present.length > 0) {
+    const label = present.length === 2 ? `'${SERVER_NAME}' or '${LEGACY_SERVER_NAME}'` : `'${present[0]}'`;
+    if (!(await console.confirm(`Hermes already has a ${label} server. Replace it?`))) {
       return "kept the existing Hermes registration";
     }
   }
@@ -429,11 +433,15 @@ export async function unregisterHermes(hermes: string): Promise<boolean> {
 }
 
 export async function registerClaudeCode(claude: string, command: string[], console: Console): Promise<string> {
-  if ((await run([claude, "mcp", "get", SERVER_NAME])).returncode === 0) {
-    if (!(await console.confirm(`Claude Code already has a '${SERVER_NAME}' server. Replace it?`))) {
+  const hasNew = (await run([claude, "mcp", "get", SERVER_NAME])).returncode === 0;
+  const hasLegacy = (await run([claude, "mcp", "get", LEGACY_SERVER_NAME])).returncode === 0;
+  // The legacy 'med-lit' entry is replaced too: ask before removing it, as pi does.
+  if (hasNew || hasLegacy) {
+    const label = hasNew && hasLegacy ? `'${SERVER_NAME}' or '${LEGACY_SERVER_NAME}'` : `'${hasNew ? SERVER_NAME : LEGACY_SERVER_NAME}'`;
+    if (!(await console.confirm(`Claude Code already has a ${label} server. Replace it?`))) {
       return "kept the existing Claude Code registration";
     }
-    await run([claude, "mcp", "remove", SERVER_NAME, "--scope", "user"]);
+    if (hasNew) await run([claude, "mcp", "remove", SERVER_NAME, "--scope", "user"]);
   }
   const envArgs = Object.entries(clients.serverEnvironment(command, "claude-code")).map(([name, value]) => `${name}=${value}`);
   const result = await run([claude, "mcp", "add", SERVER_NAME, "--scope", "user", "--env", ...envArgs, "--", ...command]);

@@ -168,11 +168,11 @@ export async function main(args: string[]) {
     marker = path.join(process.cwd(), "work-task-" + args[1]);
     if (!fs.existsSync(marker)) return 0;
   } else if (args.length === 2 && args[0] === "--config-dir") process.env.MED_LIT_CONFIG_DIR = args[1];
-  else if (args.length) throw new ValueError("usage: med-lit-mcp serve");
+  else if (args.length) throw new ValueError("usage: evidence-review serve");
   process.env.MED_LIT_CLIENT = "chatgpt";
   process.env.MED_LIT_LAUNCH_COMMAND = JSON.stringify(selfCommand("mcp"));
   const token = readToken();
-  if (!token) throw new ValueError("No local access token. Run med-lit-mcp connect codex first.");
+  if (!token) throw new ValueError("No local access token. Run evidence-review connect codex first.");
   // The real service publishes its instance on whichever port its state file records.
   const server = await listen(token, readState()?.port ?? PORT, definition(), { publishInstance: true });
   if (marker) {

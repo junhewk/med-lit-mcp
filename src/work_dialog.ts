@@ -28,11 +28,12 @@ const texts = {
   ],
   done: [
     "Evidence Review is ready. Fully quit and reopen ChatGPT, then use @evidence-review in a new Work chat. It runs in the background on this computer and starts by itself when you sign in or open ChatGPT. To stop it, ask @evidence-review to turn off the background service.",
-    "Evidence Review이 준비되었습니다. ChatGPT를 완전히 종료했다가 다시 열고 새 Work 채팅에서 @evidence-review을 사용하세요. 이 컴퓨터에서 백그라운드로 실행되며, 로그인하거나 ChatGPT를 열 때 저절로 시작됩니다. 끄려면 @evidence-review에 백그라운드 서비스를 꺼 달라고 하세요.",
+    "Evidence Review가 준비되었습니다. ChatGPT를 완전히 종료했다가 다시 열고 새 Work 채팅에서 @evidence-review를 사용하세요. 이 컴퓨터에서 백그라운드로 실행되며, 로그인하거나 ChatGPT를 열 때 저절로 시작됩니다. 끄려면 @evidence-review에 백그라운드 서비스를 꺼 달라고 하세요.",
   ],
   updated: [
-    `Evidence Review was updated to version ${VERSION}. If @evidence-review does not respond, fully quit and reopen ChatGPT.`,
-    `Evidence Review이 ${VERSION} 버전으로 업데이트되었습니다. @evidence-review이 응답하지 않으면 ChatGPT를 완전히 종료한 뒤 다시 여세요.`,
+    // 0.5.7 users update through the med-lit plugin and do not have @evidence-review yet.
+    `Evidence Review was updated to version ${VERSION}. If the Evidence Review plugin does not respond, fully quit and reopen ChatGPT.`,
+    `Evidence Review가 ${VERSION} 버전으로 업데이트되었습니다. Evidence Review 플러그인이 응답하지 않으면 ChatGPT를 완전히 종료한 뒤 다시 여세요.`,
   ],
   removed: [
     "The Evidence Review background service is off. Fully quit and reopen ChatGPT desktop.",

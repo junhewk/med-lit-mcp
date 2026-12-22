@@ -26,6 +26,9 @@ importers:
       tsx:
         specifier: 4.23.15
         version: 4.23.15
+      typebox:
+        specifier: 1.4.11
+        version: 1.4.11
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -237,6 +240,9 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
+  typebox@1.4.11:
+    resolution: {integrity: sha512-CWtbC/RHc/4B7Mboz+8pBLAfCkbFTrSB19+TvWOxPgmHjdPBu8LdyetsXqKYCsvqCry2FuoeDyKFbrxwOUzk5Q==}
+
   typescript@5.9.3:
     resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
     engines: {node: '>=14.17'}
@@ -403,6 +409,8 @@ snapshots:
       esbuild: 0.28.2
     optionalDependencies:
       fsevents: 2.3.3
+
+  typebox@1.4.11: {}
 
   typescript@5.9.3: {}
 

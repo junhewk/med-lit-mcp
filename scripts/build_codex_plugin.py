@@ -44,6 +44,8 @@ def build():
         if committed.exists():
             shutil.rmtree(committed)
         shutil.copytree(REPO / "server", committed)
+    # The test ZIP carries the plugin the marketplace installs, server included.
+    shutil.copytree(REPO / "plugins" / "evidence-review" / "server", PLUGIN / "server")
     shutil.copyfile(SOURCE / "mcp.json", TARGET / "mcp.json")
     guide = (REPO / "scripts" / "codex-install-ko.txt").read_text(encoding="utf-8")
     (ROOT / "설치안내.txt").write_bytes(guide.replace("\n", "\r\n").encode("utf-8-sig"))
@@ -68,6 +70,11 @@ def build():
     with zipfile.ZipFile(archive) as bundle:
         if bundle.testzip() is not None:
             raise ValueError("ZIP verification failed")
+        names = set(bundle.namelist())
+        for required in ("plugins/evidence-review/server/evidence-review.mjs",
+                         "plugins/evidence-review/server/evidence-review-viewer.mjs"):
+            if required not in names:
+                raise ValueError(f"The test ZIP is missing {required}")
         guide = bundle.getinfo("설치안내.txt")
         if not guide.flag_bits & 0x800:
             raise ValueError("Missing UTF-8 filename flag")

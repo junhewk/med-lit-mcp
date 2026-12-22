@@ -104,7 +104,7 @@ Refresh the med-lit marketplace, update the plugin and start a new chat. If you 
 - **Windows setup** saves email, database keys and the reviews folder when the path to your private settings contains Korean characters. The form now distinguishes a reviews folder it cannot write to from a problem protecting private settings.
 - **ChatGPT Work and Codex** start med-lit from the installed plugin folder. This fixes startup in a project where npm would otherwise try to run a local copy of med-lit.
 
-Update the plugin and start a new conversation. If you still see the old Python tools, [restore the plugin connection](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#restore-the-med-lit-plugin-in-work). Your saved settings and reviews stay in place.
+Update the plugin and start a new conversation. If you still see the old Python tools, [restore the plugin connection](https://github.com/junhewk/evidence-review/blob/main/docs/setup.md#restore-the-evidence-review-plugin-connection). Your saved settings and reviews stay in place.
 
 ## What's new in 0.5.2
 
@@ -162,17 +162,17 @@ Tested on Hermes and pi, interactive and one-shot, in every mode: [research mode
 
 | Topic | |
 | --- | --- |
-| [Setup](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md) | Installing for each client, manual registration, updating |
-| [Configuration](https://github.com/junhewk/med-lit-mcp/blob/main/docs/configuration.md) | Email, keys and environment variables; per-review settings and defaults |
-| [Running a review](https://github.com/junhewk/med-lit-mcp/blob/main/docs/workflow.md) | Projects, how search, screening, fetch and wiki work, tools, the viewer |
-| [med-lit in pi](https://github.com/junhewk/med-lit-mcp/blob/main/docs/pi.md) | Registration, the optional pi package (research policy, scoped workers), recommended settings |
-| [Bots](https://github.com/junhewk/med-lit-mcp/blob/main/docs/bots.md) | Keeping a review up to date with Hermes scheduled jobs |
-| [The wiki](https://github.com/junhewk/med-lit-mcp/blob/main/docs/wiki.md) | Obsidian, entity types, roles and relationships, Simple Graph Builder |
-| [Ontology](https://github.com/junhewk/med-lit-mcp/blob/main/docs/ontology.md) | The full knowledge-graph contract and graph export format |
-| [Development](https://github.com/junhewk/med-lit-mcp/blob/main/docs/development.md) | Running from a checkout, tests, compatibility |
-| [Installation and release](https://github.com/junhewk/med-lit-mcp/blob/main/docs/installation.md) | The install scripts, the Claude Desktop extension, releasing |
-| [Validation](https://github.com/junhewk/med-lit-mcp/blob/main/docs/validation.md) | Platform test records, including the earlier desktop installers |
+| [Setup](https://github.com/junhewk/evidence-review/blob/main/docs/setup.md) | Installing for each client, manual registration, updating |
+| [Configuration](https://github.com/junhewk/evidence-review/blob/main/docs/configuration.md) | Email, keys and environment variables; per-review settings and defaults |
+| [Running a review](https://github.com/junhewk/evidence-review/blob/main/docs/workflow.md) | Projects, how search, screening, fetch and wiki work, tools, the viewer |
+| [Evidence Review in pi](https://github.com/junhewk/evidence-review/blob/main/docs/pi.md) | Registration, the optional pi package (research policy, scoped workers), recommended settings |
+| [Bots](https://github.com/junhewk/evidence-review/blob/main/docs/bots.md) | Keeping a review up to date with Hermes scheduled jobs |
+| [The wiki](https://github.com/junhewk/evidence-review/blob/main/docs/wiki.md) | Obsidian, entity types, roles and relationships, Simple Graph Builder |
+| [Ontology](https://github.com/junhewk/evidence-review/blob/main/docs/ontology.md) | The full knowledge-graph contract and graph export format |
+| [Development](https://github.com/junhewk/evidence-review/blob/main/docs/development.md) | Running from a checkout, tests, compatibility |
+| [Installation and release](https://github.com/junhewk/evidence-review/blob/main/docs/installation.md) | The install scripts, the Claude Desktop extension, releasing |
+| [Validation](https://github.com/junhewk/evidence-review/blob/main/docs/validation.md) | Platform test records, including the earlier desktop installers |
 
 ## License
 
-med-lit-mcp is licensed under the [PolyForm Noncommercial License 1.0.0](https://github.com/junhewk/med-lit-mcp/blob/main/LICENSE). You may use, modify and share it for any noncommercial purpose, including research, teaching, and use by educational institutions, public research organizations and public health organizations. Commercial use needs a separate license; open an issue to ask. [NOTICE](https://github.com/junhewk/med-lit-mcp/blob/main/NOTICE) records the MIT-licensed origin of the search engine.
+Evidence Review is licensed under the [PolyForm Noncommercial License 1.0.0](https://github.com/junhewk/evidence-review/blob/main/LICENSE). You may use, modify and share it for any noncommercial purpose, including research, teaching, and use by educational institutions, public research organizations and public health organizations. Commercial use needs a separate license; open an issue to ask. [NOTICE](https://github.com/junhewk/evidence-review/blob/main/NOTICE) records the MIT-licensed origin of the search engine.

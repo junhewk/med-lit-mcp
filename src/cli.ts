@@ -11,11 +11,12 @@ import path from "node:path";
 
 /**
  * The EVIDENCE_REVIEW_* names that alias the internal MED_LIT_* settings since the 0.6.0 rename.
- * MED_LIT_SCOPE and MED_LIT_COMPACT are deliberately not aliased.
+ * MED_LIT_SCOPE and MED_LIT_COMPACT are deliberately not aliased; MED_LIT_PRIVATE_PATTERNS is a
+ * build-time setting (scripts/build.mts) and reads its own names there.
  */
 export const ENV_ALIASES = [
   "CONFIG_DIR", "STATE_DIR", "PROJECTS_DIR", "STAGES", "RESPONSE_BYTES", "DEBUG",
-  "DESKTOP_PLUGIN", "CLIENT", "LAUNCH_COMMAND", "HEADLESS", "PRIVATE_PATTERNS",
+  "DESKTOP_PLUGIN", "CLIENT", "LAUNCH_COMMAND", "HEADLESS",
 ] as const;
 
 /**

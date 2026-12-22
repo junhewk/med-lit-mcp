@@ -77,7 +77,9 @@ test("the version is the same everywhere", () => {
   assert.equal(json("plugins/evidence-review/.codex-plugin/plugin.json").version, VERSION);
   assert.equal(json("plugins/med-lit/.codex-plugin/plugin.json").version, VERSION);
   // The Codex server key stays "med-lit" (frozen): existing installs update in place.
-  const codexMcp = json("plugins/evidence-review/.codex-plugin/mcp.json").mcpServers["med-lit"];
+  const evidenceMcp = json("plugins/evidence-review/.codex-plugin/mcp.json").mcpServers;
+  assert.deepEqual(Object.keys(evidenceMcp), ["med-lit", "evidence-review-update"]);
+  const codexMcp = evidenceMcp["med-lit"];
   assert.equal(codexMcp.command, "node");
   assert.deepEqual(codexMcp.args, ["server/evidence-review.mjs", "mcp", "--compact"]);
   assert.deepEqual(codexMcp.env, { MED_LIT_DESKTOP_PLUGIN: "1" });
@@ -87,7 +89,7 @@ test("the version is the same everywhere", () => {
   }
   assert.equal(claude.mcpServers["evidence-review"].env?.MED_LIT_COMPACT, undefined);
   // The configured service hides the plugin's own entry, so updates have a separate one.
-  const update = json("plugins/evidence-review/.codex-plugin/mcp.json").mcpServers["evidence-review-update"];
+  const update = evidenceMcp["evidence-review-update"];
   assert.deepEqual(update.args, ["server/evidence-review.mjs", "work-update"]);
   for (const key of ["command", "cwd", "env", "env_vars", "startup_timeout_sec"]) assert.deepEqual(update[key], codexMcp[key]);
   // Codex resolves "." to the installed plugin folder.
@@ -95,10 +97,21 @@ test("the version is the same everywhere", () => {
   // The unattended guards need these to reach the server, under both environment names.
   for (const name of ["MED_LIT_CONFIG_DIR", "MED_LIT_STATE_DIR", "EVIDENCE_REVIEW_CONFIG_DIR", "EVIDENCE_REVIEW_STATE_DIR",
     "XDG_DATA_HOME", "CODEX_HOME", "CI", "SSH_CONNECTION", "HEADLESS"]) assert.ok(codexMcp.env_vars.includes(name), name);
+  // The legacy bridge carries the same build under the frozen names, so 0.5.x installs update in place.
+  const bridge = json("plugins/med-lit/.codex-plugin/mcp.json").mcpServers;
+  assert.deepEqual(Object.keys(bridge), ["med-lit", "med-lit-update"]);
+  assert.equal(bridge["med-lit"].command, "node");
+  assert.deepEqual(bridge["med-lit"].args, ["server/evidence-review.mjs", "mcp", "--compact"]);
+  assert.deepEqual(bridge["med-lit"].env, { MED_LIT_DESKTOP_PLUGIN: "1" });
+  assert.equal(bridge["med-lit"].cwd, ".");
+  for (const name of ["MED_LIT_CONFIG_DIR", "EVIDENCE_REVIEW_CONFIG_DIR", "MED_LIT_STATE_DIR", "EVIDENCE_REVIEW_STATE_DIR",
+    "XDG_DATA_HOME", "CODEX_HOME", "CI", "SSH_CONNECTION", "HEADLESS"]) assert.ok(bridge["med-lit"].env_vars.includes(name), name);
+  assert.deepEqual(bridge["med-lit-update"].args, ["server/evidence-review.mjs", "work-update"]);
+  for (const key of ["command", "cwd", "env", "env_vars", "startup_timeout_sec"]) assert.deepEqual(bridge["med-lit-update"][key], bridge["med-lit"][key]);
   for (const file of ["README.md", "docs/setup.md", "docs/installation.md", "docs/bots.md", "docs/pi.md", "scripts/install.sh", "scripts/install-windows.ps1"]) {
     const text = fs.readFileSync(path.join(ROOT, file), "utf8");
-    for (const [pin, version] of text.matchAll(/evidence-review@v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g)) {
-      assert.equal(version, VERSION, `${file}: ${pin}`);
-    }
+    const pins = [...text.matchAll(/evidence-review@v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g)];
+    assert.ok(pins.length > 0, `${file}: carries no evidence-review@ pin`);
+    for (const [pin, version] of pins) assert.equal(version, VERSION, `${file}: ${pin}`);
   }
 });

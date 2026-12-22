@@ -132,7 +132,7 @@ export function dialog(message: string, accept: string, cancel?: string, windows
     const buttons = cancel ? [cancel, accept] : [accept];
     const script = `try
   activate
-  set answer to display dialog ${JSON.stringify(message)} with title "med-lit" buttons {${buttons.map(s => JSON.stringify(s)).join(", ")}} default button 1 giving up after 115
+  set answer to display dialog ${JSON.stringify(message)} with title "Evidence Review" buttons {${buttons.map(s => JSON.stringify(s)).join(", ")}} default button 1 giving up after 115
   if (gave up of answer) then return "dismissed"
   if (button returned of answer) is ${JSON.stringify(accept)} then return "accepted"
   ${cancel ? `if (button returned of answer) is ${JSON.stringify(cancel)} then return "declined"` : ""}
@@ -156,7 +156,7 @@ public static extern bool IsWindowVisible(System.IntPtr handle);
 '@
 [Windows.Forms.Application]::EnableVisualStyles()
 $form = New-Object Windows.Forms.Form
-$form.Text = 'med-lit'
+$form.Text = 'Evidence Review'
 $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedDialog'
 $form.MaximizeBox = $false
@@ -248,14 +248,14 @@ $form.Dispose()`;
   }
   if (nativeHooks.exists("/usr/bin/zenity")) {
     const mode = cancel ? ["--question", "--default-cancel", "--cancel-label", cancel] : ["--info"];
-    const result = nativeHooks.execute("/usr/bin/zenity", [...mode, "--title", "med-lit", "--no-markup", "--text", message, "--ok-label", accept], timeout);
+    const result = nativeHooks.execute("/usr/bin/zenity", [...mode, "--title", "Evidence Review", "--no-markup", "--text", message, "--ok-label", accept], timeout);
     // The negative button and closing the window can both return 1. Timeout returns 5.
     if (result.timedOut || result.status === 1 || result.status === 5) return "dismissed";
     return result.status === 0 ? "accepted" : "error";
   }
   if (nativeHooks.exists("/usr/bin/kdialog")) {
     const mode = cancel ? ["--yesno", message, "--defaultno", "--yes-label", accept, "--no-label", cancel] : ["--msgbox", message];
-    const result = nativeHooks.execute("/usr/bin/kdialog", ["--title", "med-lit", ...mode], timeout);
+    const result = nativeHooks.execute("/usr/bin/kdialog", ["--title", "Evidence Review", ...mode], timeout);
     // Two-button kdialog versions may also report No for Escape or window close.
     if (result.timedOut || result.status === 1 || result.status === 2) return "dismissed";
     return result.status === 0 ? "accepted" : "error";

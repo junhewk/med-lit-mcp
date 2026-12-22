@@ -3042,7 +3042,7 @@ function dialog(message2, accept, cancel, windowsSeconds = 110) {
     const buttons = cancel ? [cancel, accept] : [accept];
     const script = `try
   activate
-  set answer to display dialog ${JSON.stringify(message2)} with title "med-lit" buttons {${buttons.map((s) => JSON.stringify(s)).join(", ")}} default button 1 giving up after 115
+  set answer to display dialog ${JSON.stringify(message2)} with title "Evidence Review" buttons {${buttons.map((s) => JSON.stringify(s)).join(", ")}} default button 1 giving up after 115
   if (gave up of answer) then return "dismissed"
   if (button returned of answer) is ${JSON.stringify(accept)} then return "accepted"
   ${cancel ? `if (button returned of answer) is ${JSON.stringify(cancel)} then return "declined"` : ""}
@@ -3066,7 +3066,7 @@ public static extern bool IsWindowVisible(System.IntPtr handle);
 '@
 [Windows.Forms.Application]::EnableVisualStyles()
 $form = New-Object Windows.Forms.Form
-$form.Text = 'med-lit'
+$form.Text = 'Evidence Review'
 $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedDialog'
 $form.MaximizeBox = $false
@@ -3158,13 +3158,13 @@ $form.Dispose()`;
   }
   if (nativeHooks.exists("/usr/bin/zenity")) {
     const mode = cancel ? ["--question", "--default-cancel", "--cancel-label", cancel] : ["--info"];
-    const result = nativeHooks.execute("/usr/bin/zenity", [...mode, "--title", "med-lit", "--no-markup", "--text", message2, "--ok-label", accept], timeout);
+    const result = nativeHooks.execute("/usr/bin/zenity", [...mode, "--title", "Evidence Review", "--no-markup", "--text", message2, "--ok-label", accept], timeout);
     if (result.timedOut || result.status === 1 || result.status === 5) return "dismissed";
     return result.status === 0 ? "accepted" : "error";
   }
   if (nativeHooks.exists("/usr/bin/kdialog")) {
     const mode = cancel ? ["--yesno", message2, "--defaultno", "--yes-label", accept, "--no-label", cancel] : ["--msgbox", message2];
-    const result = nativeHooks.execute("/usr/bin/kdialog", ["--title", "med-lit", ...mode], timeout);
+    const result = nativeHooks.execute("/usr/bin/kdialog", ["--title", "Evidence Review", ...mode], timeout);
     if (result.timedOut || result.status === 1 || result.status === 2) return "dismissed";
     return result.status === 0 ? "accepted" : "error";
   }
@@ -3567,7 +3567,7 @@ function stageCopy(sourceEntry, installed) {
   fs8.mkdirSync(path11.dirname(dir), { recursive: true });
   const staging = fs8.mkdtempSync(dir + ".tmp-");
   try {
-    for (const name of ["setup", "viewer", "pdfjs-dist", "THIRD_PARTY_LICENSES.md", "evidence-review-viewer.mjs"]) {
+    for (const name of ["setup", "viewer", "pdfjs-dist", "THIRD_PARTY_LICENSES.md"]) {
       const source = path11.join(path11.dirname(sourceEntry), name);
       if (fs8.existsSync(source)) fs8.cpSync(source, path11.join(staging, name), { recursive: true });
     }
@@ -118932,11 +118932,12 @@ var init_work_dialog = __esm({
       ],
       done: [
         "Evidence Review is ready. Fully quit and reopen ChatGPT, then use @evidence-review in a new Work chat. It runs in the background on this computer and starts by itself when you sign in or open ChatGPT. To stop it, ask @evidence-review to turn off the background service.",
-        "Evidence Review\uC774 \uC900\uBE44\uB418\uC5C8\uC2B5\uB2C8\uB2E4. ChatGPT\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD588\uB2E4\uAC00 \uB2E4\uC2DC \uC5F4\uACE0 \uC0C8 Work \uCC44\uD305\uC5D0\uC11C @evidence-review\uC744 \uC0AC\uC6A9\uD558\uC138\uC694. \uC774 \uCEF4\uD4E8\uD130\uC5D0\uC11C \uBC31\uADF8\uB77C\uC6B4\uB4DC\uB85C \uC2E4\uD589\uB418\uBA70, \uB85C\uADF8\uC778\uD558\uAC70\uB098 ChatGPT\uB97C \uC5F4 \uB54C \uC800\uC808\uB85C \uC2DC\uC791\uB429\uB2C8\uB2E4. \uB044\uB824\uBA74 @evidence-review\uC5D0 \uBC31\uADF8\uB77C\uC6B4\uB4DC \uC11C\uBE44\uC2A4\uB97C \uAEBC \uB2EC\uB77C\uACE0 \uD558\uC138\uC694."
+        "Evidence Review\uAC00 \uC900\uBE44\uB418\uC5C8\uC2B5\uB2C8\uB2E4. ChatGPT\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD588\uB2E4\uAC00 \uB2E4\uC2DC \uC5F4\uACE0 \uC0C8 Work \uCC44\uD305\uC5D0\uC11C @evidence-review\uB97C \uC0AC\uC6A9\uD558\uC138\uC694. \uC774 \uCEF4\uD4E8\uD130\uC5D0\uC11C \uBC31\uADF8\uB77C\uC6B4\uB4DC\uB85C \uC2E4\uD589\uB418\uBA70, \uB85C\uADF8\uC778\uD558\uAC70\uB098 ChatGPT\uB97C \uC5F4 \uB54C \uC800\uC808\uB85C \uC2DC\uC791\uB429\uB2C8\uB2E4. \uB044\uB824\uBA74 @evidence-review\uC5D0 \uBC31\uADF8\uB77C\uC6B4\uB4DC \uC11C\uBE44\uC2A4\uB97C \uAEBC \uB2EC\uB77C\uACE0 \uD558\uC138\uC694."
       ],
       updated: [
-        `Evidence Review was updated to version ${VERSION}. If @evidence-review does not respond, fully quit and reopen ChatGPT.`,
-        `Evidence Review\uC774 ${VERSION} \uBC84\uC804\uC73C\uB85C \uC5C5\uB370\uC774\uD2B8\uB418\uC5C8\uC2B5\uB2C8\uB2E4. @evidence-review\uC774 \uC751\uB2F5\uD558\uC9C0 \uC54A\uC73C\uBA74 ChatGPT\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD55C \uB4A4 \uB2E4\uC2DC \uC5EC\uC138\uC694.`
+        // 0.5.7 users update through the med-lit plugin and do not have @evidence-review yet.
+        `Evidence Review was updated to version ${VERSION}. If the Evidence Review plugin does not respond, fully quit and reopen ChatGPT.`,
+        `Evidence Review\uAC00 ${VERSION} \uBC84\uC804\uC73C\uB85C \uC5C5\uB370\uC774\uD2B8\uB418\uC5C8\uC2B5\uB2C8\uB2E4. Evidence Review \uD50C\uB7EC\uADF8\uC778\uC774 \uC751\uB2F5\uD558\uC9C0 \uC54A\uC73C\uBA74 ChatGPT\uB97C \uC644\uC804\uD788 \uC885\uB8CC\uD55C \uB4A4 \uB2E4\uC2DC \uC5EC\uC138\uC694.`
       ],
       removed: [
         "The Evidence Review background service is off. Fully quit and reopen ChatGPT desktop.",
@@ -124239,8 +124240,10 @@ Removed the legacy '${name}' entry.`;
 }
 async function registerHermes(hermes, command2, console2) {
   const listed = (await run3([hermes, "mcp", "list"])).stdout;
-  if (new RegExp(`^[${PY_WS}]*${escapeRegExp(SERVER_NAME2)}[${PY_WS}]`, "mu").test(listed)) {
-    if (!await console2.confirm(`Hermes already has a '${SERVER_NAME2}' server. Replace it?`)) {
+  const present = [SERVER_NAME2, LEGACY_SERVER_NAME2].filter((name) => new RegExp(`^[${PY_WS}]*${escapeRegExp(name)}[${PY_WS}]`, "mu").test(listed));
+  if (present.length > 0) {
+    const label2 = present.length === 2 ? `'${SERVER_NAME2}' or '${LEGACY_SERVER_NAME2}'` : `'${present[0]}'`;
+    if (!await console2.confirm(`Hermes already has a ${label2} server. Replace it?`)) {
       return "kept the existing Hermes registration";
     }
   }
@@ -124264,11 +124267,14 @@ ${tail2(pyStrip2(result.stderr || result.stdout), 500)}`);
   return removed;
 }
 async function registerClaudeCode(claude, command2, console2) {
-  if ((await run3([claude, "mcp", "get", SERVER_NAME2])).returncode === 0) {
-    if (!await console2.confirm(`Claude Code already has a '${SERVER_NAME2}' server. Replace it?`)) {
+  const hasNew = (await run3([claude, "mcp", "get", SERVER_NAME2])).returncode === 0;
+  const hasLegacy = (await run3([claude, "mcp", "get", LEGACY_SERVER_NAME2])).returncode === 0;
+  if (hasNew || hasLegacy) {
+    const label2 = hasNew && hasLegacy ? `'${SERVER_NAME2}' or '${LEGACY_SERVER_NAME2}'` : `'${hasNew ? SERVER_NAME2 : LEGACY_SERVER_NAME2}'`;
+    if (!await console2.confirm(`Claude Code already has a ${label2} server. Replace it?`)) {
       return "kept the existing Claude Code registration";
     }
-    await run3([claude, "mcp", "remove", SERVER_NAME2, "--scope", "user"]);
+    if (hasNew) await run3([claude, "mcp", "remove", SERVER_NAME2, "--scope", "user"]);
   }
   const envArgs = Object.entries(serverEnvironment(command2, "claude-code")).map(([name, value]) => `${name}=${value}`);
   const result = await run3([claude, "mcp", "add", SERVER_NAME2, "--scope", "user", "--env", ...envArgs, "--", ...command2]);
@@ -126919,11 +126925,11 @@ async function main7(args) {
     marker2 = path30.join(process.cwd(), "work-task-" + args[1]);
     if (!fs25.existsSync(marker2)) return 0;
   } else if (args.length === 2 && args[0] === "--config-dir") process.env.MED_LIT_CONFIG_DIR = args[1];
-  else if (args.length) throw new ValueError("usage: med-lit-mcp serve");
+  else if (args.length) throw new ValueError("usage: evidence-review serve");
   process.env.MED_LIT_CLIENT = "chatgpt";
   process.env.MED_LIT_LAUNCH_COMMAND = JSON.stringify(selfCommand("mcp"));
   const token = readToken();
-  if (!token) throw new ValueError("No local access token. Run med-lit-mcp connect codex first.");
+  if (!token) throw new ValueError("No local access token. Run evidence-review connect codex first.");
   const server = await listen(token, readState()?.port ?? PORT, definition(), { publishInstance: true });
   if (marker2) {
     try {
@@ -127476,8 +127482,7 @@ var ENV_ALIASES = [
   "DESKTOP_PLUGIN",
   "CLIENT",
   "LAUNCH_COMMAND",
-  "HEADLESS",
-  "PRIVATE_PATTERNS"
+  "HEADLESS"
 ];
 function normalizeEnvAliases(env = process.env) {
   for (const name of ENV_ALIASES) {

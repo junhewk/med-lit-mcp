@@ -48,8 +48,9 @@ function registeredServer(): string {
   return "evidence-review";
 }
 
-const SERVER = registeredServer();
-const PREFIX = `mcp__${SERVER.replace(/[^A-Za-z0-9_]/g, "_")}__`;
+/** The server name and tool prefix pi derives from it; exported so tests can check the detection. */
+export const SERVER = registeredServer();
+export const PREFIX = `mcp__${SERVER.replace(/[^A-Za-z0-9_]/g, "_")}__`;
 const WORKER_ENV = "MED_LIT_PI_WORKER";
 const THIS_FILE = fileURLToPath(import.meta.url);
 

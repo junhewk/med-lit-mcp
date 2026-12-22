@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 - 2026-12-22
+
+- Renamed to Evidence Review. The npm package is now `evidence-review`, with the `evidence-review` and `evidence-review-viewer` commands; `med-lit-mcp` stays on npm as a deprecated shim that forwards to it, so existing `npx med-lit-mcp …` commands keep working.
+- The ChatGPT desktop plugin is Evidence Review (`@evidence-review`); the legacy `med-lit` plugin remains listed, hidden from new installs, so 0.5.x installs update in place. The Codex/ChatGPT Work server key stays `med-lit` and the Claude Desktop extension keeps its internal name `med-lit`.
+- Data and tools are unchanged: settings, keys and reviews stay in `~/.config/med-lit-mcp`, `~/.local/share/med-lit-mcp`, `~/med-lit`, `.med-lit/` and `med-lit.settings.json`, and the tools keep their names (`med_lit_read`, `med_lit_run`, `med_lit_bot`, `med_lit_settings`).
+- New `EVIDENCE_REVIEW_*` environment names (for example `EVIDENCE_REVIEW_CONFIG_DIR`) are accepted and normalized to the existing `MED_LIT_*` settings at startup.
+- Hermes, Claude Code and pi registrations move from the old `med-lit` key to `evidence-review` when they re-register; the old entry is removed only after the new one is saved, and interactive setup asks before replacing a legacy entry.
+- `evidence-review-viewer` no longer passes `viewer` to the server twice.
+
 ## 0.5.7 - 2026-12-22
 
 - The Codex plugin carries the server in `plugins/med-lit/server` and starts it with `node` instead of `npx`, so the marketplace plugin can set up the service without an npm download.

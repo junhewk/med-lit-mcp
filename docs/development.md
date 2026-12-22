@@ -40,7 +40,7 @@ For the release steps, see [Installation and release](installation.md).
 | `src/bot.ts`, `bot_management.ts`, `cli_bot.ts` | Scheduled Hermes bots |
 | `src/compat/` | Python's behaviour where Node differs: JSON formatting, `repr`, `round`, string methods, URL quoting, `html.unescape`, `difflib`, tomlkit formatting, pydantic validation |
 | `scripts/build.mts`, `build-mcpb.mts`, `version.mts` | The bundle, the Claude Desktop extension, the version pins |
-| `plugins/Evidence Review/`, `.agents/plugins/`, `.claude-plugin/` | The Codex/ChatGPT and Claude Code plugins and their marketplaces |
+| `plugins/evidence-review/`, `.agents/plugins/`, `.claude-plugin/` | The Codex/ChatGPT and Claude Code plugins and their marketplaces |
 
 ## Search engine
 

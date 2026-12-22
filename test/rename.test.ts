@@ -96,9 +96,14 @@ test("the shim notice appears only on a terminal for the commands a person types
   const script = spawnSync("bash", ["-c", "command -v script"], { encoding: "utf8" });
   if (script.status !== 0) return; // No pty helper on this system.
   const tmp = stubPackage();
-  const under = (bin: string, args: string) =>
-    spawnSync("script", ["-qec", `${process.execPath} ${path.join(tmp, "bin", bin)} ${args}`, "/dev/null"],
-      { encoding: "utf8", timeout: 20_000 }).stdout ?? "";
+  // Linux script(1) runs a command string with -c; macOS script(1) has no -c and takes the
+  // command as arguments after the typescript file.
+  const under = (bin: string, args: string) => {
+    const argv = process.platform === "darwin"
+      ? ["-q", "/dev/null", process.execPath, path.join(tmp, "bin", bin), ...args.split(" ")]
+      : ["-qec", `${process.execPath} ${path.join(tmp, "bin", bin)} ${args}`, "/dev/null"];
+    return spawnSync("script", argv, { encoding: "utf8", timeout: 20_000 }).stdout ?? "";
+  };
   assert.match(under("med-lit-mcp.mjs", "setup"), /now published as evidence-review/);
   assert.match(under("med-lit-mcp.mjs", "connect hermes"), /now published as evidence-review/);
   assert.match(under("med-lit-viewer.mjs", "--port 8123"), /now published as evidence-review/);
@@ -189,8 +194,10 @@ test("a 0.5.x checkout with the old bundle name still installs", async () => {
   assert.equal(fs.readFileSync(state.entry, "utf8"), "an unbuilt 0.5.x checkout");
 });
 
-/** A console that never confirms; the migration tests below never reach a prompt. */
+/** A console that never confirms: an existing registration, new or legacy, is kept. */
 const noConsole = { assumeYes: true, confirm: async () => false } as any;
+/** A console that always confirms; connect and --yes replace an existing registration. */
+const yesConsole = { assumeYes: true, confirm: async () => true } as any;
 
 test("Claude Code registration saves evidence-review first, then removes med-lit", async () => {
   const calls: string[][] = [];
@@ -200,13 +207,27 @@ test("Claude Code registration saves evidence-review first, then removes med-lit
     if (args[2] === "get" && args[3] === "evidence-review") return { ...result, returncode: 1 };
     return result; // "get med-lit" succeeds: the legacy entry is there.
   });
-  const message = await cliSetup.registerClaudeCode("/opt/claude", ["/opt/node/bin/npx", "-y", `evidence-review@${VERSION}`, "mcp"], noConsole);
+  const message = await cliSetup.registerClaudeCode("/opt/claude", ["/opt/node/bin/npx", "-y", `evidence-review@${VERSION}`, "mcp"], yesConsole);
   assert.match(message, /^registered with Claude Code/);
   assert.match(message, /Removed the legacy 'med-lit' entry\./);
   const add = calls.findIndex(args => args[2] === "add" && args[3] === "evidence-review");
   const remove = calls.findIndex(args => args[2] === "remove" && args[3] === "med-lit");
   assert.ok(add >= 0, "evidence-review was registered");
   assert.ok(remove > add, "med-lit is removed only after the new entry is saved");
+});
+
+test("Claude Code asks before replacing a legacy-only med-lit entry", async () => {
+  const calls: string[][] = [];
+  patch(c, cliSetup.hooks, "runCommand", async (args) => {
+    calls.push([...args]);
+    const result = { args, returncode: 0, stdout: "", stderr: "" };
+    if (args[2] === "get" && args[3] === "evidence-review") return { ...result, returncode: 1 };
+    return result; // "get med-lit" succeeds: the legacy entry is the only one.
+  });
+  const message = await cliSetup.registerClaudeCode("/opt/claude", ["/opt/node/bin/npx", "-y", `evidence-review@${VERSION}`, "mcp"], noConsole);
+  assert.equal(message, "kept the existing Claude Code registration");
+  // Only the two lookups ran: nothing was added and the legacy entry was not touched.
+  assert.deepEqual(calls.map(args => args.slice(2, 4)), [["get", "evidence-review"], ["get", "med-lit"]]);
 });
 
 test("a failed legacy cleanup is a note, never a failed registration", async () => {
@@ -216,7 +237,7 @@ test("a failed legacy cleanup is a note, never a failed registration", async () 
     if (args[2] === "remove" && args[3] === "med-lit") return { ...result, returncode: 1, stderr: "locked" };
     return result;
   });
-  const message = await cliSetup.registerClaudeCode("/opt/claude", ["/opt/node/bin/npx", "-y", `evidence-review@${VERSION}`, "mcp"], noConsole);
+  const message = await cliSetup.registerClaudeCode("/opt/claude", ["/opt/node/bin/npx", "-y", `evidence-review@${VERSION}`, "mcp"], yesConsole);
   assert.match(message, /^registered with Claude Code/);
   assert.match(message, /legacy 'med-lit' entry could not be removed/);
 });
@@ -231,10 +252,23 @@ test("Hermes registration migrates the legacy med-lit entry after saving", async
     if (args[1] === "mcp" && args[2] === "remove") { servers.delete(args[3]); return result; }
     return result; // config set connect_timeout and anything else succeeds.
   });
-  const message = await cliSetup.registerHermes("/opt/hermes", ["/opt/node/bin/npx", "-y", `evidence-review@${VERSION}`, "mcp"], noConsole);
+  const message = await cliSetup.registerHermes("/opt/hermes", ["/opt/node/bin/npx", "-y", `evidence-review@${VERSION}`, "mcp"], yesConsole);
   assert.match(message, /^registered with Hermes/);
   assert.match(message, /Removed the legacy 'med-lit' entry\./);
   assert.deepEqual([...servers], ["evidence-review"]);
+});
+
+test("Hermes asks before replacing a legacy-only med-lit entry", async () => {
+  const servers = new Set(["med-lit"]);
+  patch(c, cliSetup.hooks, "runCommand", async (args) => {
+    const result = { args, returncode: 0, stdout: "", stderr: "" };
+    if (args[1] === "mcp" && args[2] === "list") return { ...result, stdout: [...servers].join("\n") + "\n" };
+    if (args[1] === "mcp" && args[2] === "remove") { servers.delete(args[3]); return result; }
+    return result;
+  });
+  const message = await cliSetup.registerHermes("/opt/hermes", ["/opt/node/bin/npx", "-y", `evidence-review@${VERSION}`, "mcp"], noConsole);
+  assert.equal(message, "kept the existing Hermes registration");
+  assert.deepEqual([...servers], ["med-lit"]);
 });
 
 test("Hermes unregister removes both the new and the legacy entry", async () => {
