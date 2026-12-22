@@ -97,12 +97,13 @@ test("the shim notice appears only on a terminal for the commands a person types
   if (script.status !== 0) return; // No pty helper on this system.
   const tmp = stubPackage();
   // Linux script(1) runs a command string with -c; macOS script(1) has no -c and takes the
-  // command as arguments after the typescript file.
+  // command as arguments after the typescript file. stdin stays off the pty: on macOS script(1)
+  // fails on Node's piped stdin socket (tcgetattr/ioctl: Operation not supported on socket).
   const under = (bin: string, args: string) => {
     const argv = process.platform === "darwin"
       ? ["-q", "/dev/null", process.execPath, path.join(tmp, "bin", bin), ...args.split(" ")]
       : ["-qec", `${process.execPath} ${path.join(tmp, "bin", bin)} ${args}`, "/dev/null"];
-    return spawnSync("script", argv, { encoding: "utf8", timeout: 20_000 }).stdout ?? "";
+    return spawnSync("script", argv, { encoding: "utf8", timeout: 20_000, stdio: ["ignore", "pipe", "pipe"] }).stdout ?? "";
   };
   assert.match(under("med-lit-mcp.mjs", "setup"), /now published as evidence-review/);
   assert.match(under("med-lit-mcp.mjs", "connect hermes"), /now published as evidence-review/);

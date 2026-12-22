@@ -8,11 +8,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { useCase } from "./helpers.ts";
 
 useCase({ project: false });
-const EXTENSION = fileURLToPath(new URL("../integrations/pi/evidence-review.ts", import.meta.url));
+// A file URL, not a raw path: the dynamic import needs the URL scheme on every platform.
+const EXTENSION = new URL("../integrations/pi/evidence-review.ts", import.meta.url).href;
 let loads = 0;
 
 /** Import the extension again: its top-level normalization and server detection run now. */

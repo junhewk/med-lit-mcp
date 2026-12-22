@@ -38,7 +38,10 @@ For later reviews, start a normal Work chat and ask **“@evidence-review help m
 
 Local Codex sessions can still use the plugin alone. In the Codex CLI, install it with `codex plugin marketplace add junhewk/evidence-review` and `codex plugin add evidence-review@med-lit`. If both are present, the configured service takes precedence.
 
-<a name="restore-the-evidence-review-plugin-connection"></a>
+<!-- The two anchors keep links from the 0.5.7 README and docs resolving; the heading itself
+     generates #restore-the-evidence-review-plugin-connection. -->
+<a id="restore-the-med-lit-plugin-in-work"></a>
+<a id="restore-the-med-lit-plugin-connection"></a>
 
 ### Restore the Evidence Review plugin connection
 

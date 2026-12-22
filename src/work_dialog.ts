@@ -27,8 +27,10 @@ const texts = {
     "Evidence Review 백그라운드 서비스를 끌까요? 로그인 시작 항목, 서비스 접속 토큰과 Codex 연결 항목을 삭제합니다. 리뷰, 키, 설정과 플러그인은 그대로 둡니다.",
   ],
   done: [
-    "Evidence Review is ready. Fully quit and reopen ChatGPT, then use @evidence-review in a new Work chat. It runs in the background on this computer and starts by itself when you sign in or open ChatGPT. To stop it, ask @evidence-review to turn off the background service.",
-    "Evidence Review가 준비되었습니다. ChatGPT를 완전히 종료했다가 다시 열고 새 Work 채팅에서 @evidence-review를 사용하세요. 이 컴퓨터에서 백그라운드로 실행되며, 로그인하거나 ChatGPT를 열 때 저절로 시작됩니다. 끄려면 @evidence-review에 백그라운드 서비스를 꺼 달라고 하세요.",
+    // Upgrading from 0.5.6 or earlier goes through the med-lit plugin, so the notice names the
+    // plugin rather than the mention, which differs until the client re-registers.
+    "Evidence Review is ready. Fully quit and reopen ChatGPT, then use the Evidence Review plugin in a new Work chat. It runs in the background on this computer and starts by itself when you sign in or open ChatGPT. To stop it, ask the Evidence Review plugin to turn off the background service.",
+    "Evidence Review가 준비되었습니다. ChatGPT를 완전히 종료했다가 다시 열고 새 Work 채팅에서 Evidence Review 플러그인을 사용하세요. 이 컴퓨터에서 백그라운드로 실행되며, 로그인하거나 ChatGPT를 열 때 저절로 시작됩니다. 끄려면 Evidence Review 플러그인에 백그라운드 서비스를 꺼 달라고 하세요.",
   ],
   updated: [
     // 0.5.7 users update through the med-lit plugin and do not have @evidence-review yet.

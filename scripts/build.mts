@@ -70,7 +70,7 @@ const forbidden: Array<[string, RegExp]> = [
 // newline-separated). This is a build-time setting, so it reads the names here rather than through
 // the server's startup aliases.
 const privateFile = path.join(repo, ".private-patterns");
-const privateLines = [process.env.EVIDENCE_REVIEW_PRIVATE_PATTERNS ?? process.env.MED_LIT_PRIVATE_PATTERNS ?? "", fs.existsSync(privateFile) ? fs.readFileSync(privateFile, "utf8") : ""]
+const privateLines = [(process.env.EVIDENCE_REVIEW_PRIVATE_PATTERNS || process.env.MED_LIT_PRIVATE_PATTERNS) ?? "", fs.existsSync(privateFile) ? fs.readFileSync(privateFile, "utf8") : ""]
   .join("\n").split("\n").map(line => line.trim()).filter(line => line && !line.startsWith("#"));
 for (const line of privateLines) forbidden.push(["private pattern", new RegExp(line, "i")]);
 const scanned = [path.join(out, entry), ...["setup", "viewer"].map(p => path.join(out, p, "index.html")).filter(f => fs.existsSync(f))];
