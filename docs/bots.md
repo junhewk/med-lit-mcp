@@ -1,6 +1,6 @@
 # Bots: keep a review up to date (Hermes)
 
-A **bot project** re-runs a search you have already tried, on a schedule, and adds what is new: it screens new articles, fetches the included ones, extracts them into the wiki and updates the entity pages their evidence changes. Bots run as Hermes scheduled jobs. You can configure them from Hermes, Claude Code or Codex chat; Hermes must be installed on the machine running med-lit to schedule and run them.
+A **bot project** re-runs a search you have already tried, on a schedule, and adds what is new: it screens new articles, fetches the included ones, extracts them into the wiki and updates the entity pages their evidence changes. Bots run as Hermes scheduled jobs. You can configure them from Hermes, Claude Code or Codex chat; Hermes must be installed on the machine running Evidence Review to schedule and run them.
 
 ## Creating a bot
 
@@ -13,12 +13,12 @@ and limits with `create_bot`. After you approve the proposal, it creates the bot
 Hermes routine. Creating a routine does not run a review immediately. You can also use the terminal:
 
 ```bash
-npx -y med-lit-mcp@0.5.7 setup bot
+npx -y evidence-review@0.6.0 setup bot
 ```
 
 Setup lists the searches that have screening criteria and asks which one to keep running, a name, daily or weekly and at what time, and the per-run limits. It then:
 - creates the bot project, which starts empty and holds only what the bot finds from now on;
-- creates the Hermes profile `medlitbot` once, shared by all bots. It starts as a copy of your current Hermes profile (model included), but its scheduled runs and its chats get only the med-lit tools and subagents, and its med-lit server sees only bot projects;
+- creates the Hermes profile `medlitbot` once, shared by all bots. It starts as a copy of your current Hermes profile (model included), but its scheduled runs and its chats get only the Evidence Review tools and subagents, and its Evidence Review server sees only bot projects;
 - adds one scheduled job per bot. Several bots are fine; setup suggests start times 30 minutes apart so they do not share your model at once.
 
 To run a bot now instead of waiting for its time, answer yes to setup's last question, or run `hermes -p medlitbot cron run <job id>` (the job id is printed by setup and listed by `hermes -p medlitbot cron list`). Either way the run happens in that terminal and takes as long as a scheduled run, so keep the terminal open until it prints its result.
@@ -51,7 +51,7 @@ updating both the saved review state and the Hermes routine. It also versions qu
 changes. A bot that is currently running must finish before its review configuration can change.
 Archiving keeps the review folder, wiki and history.
 
-In a terminal, run `npx -y med-lit-mcp@0.5.7 setup bot --edit "SDM watch"`. For a scheduled bot, this updates the shared profile's pinned server version and the project's job instructions before opening the menu. Choose **7. done** to leave the schedule and review settings unchanged.
+In a terminal, run `npx -y evidence-review@0.6.0 setup bot --edit "SDM watch"`. For a scheduled bot, this updates the shared profile's pinned server version and the project's job instructions before opening the menu. Choose **7. done** to leave the schedule and review settings unchanged.
 
 | Change | What happens |
 |---|---|
@@ -85,4 +85,4 @@ Set your own defaults for new bots under `"bot"` in `defaults.json` (see [Defaul
 - Check **Routines** or run `hermes -p medlitbot cron list` to see schedules. When only Desktop is running, the CLI may warn that the gateway scheduler is unavailable even though Desktop runs the jobs. Use `hermes -p medlitbot cron runs <job id>` for past runs.
 - An [OpenAlex key](https://openalex.org/settings/api) is worth adding for bots: without one, OpenAlex may refuse searches when it is busy.
 - Europe PMC cannot be searched by a bot.
-- After updating med-lit, open each bot once with `setup bot --edit` (see [Updating](setup.md#updating)).
+- After updating Evidence Review, open each bot once with `setup bot --edit` (see [Updating](setup.md#updating)).

@@ -17,7 +17,7 @@ import { pyInt } from "./compat/argparse.ts";
 import { PY_WS, SystemExit, ValueError, errorText, pySlice, repr, same, truthy } from "./compat/py.ts";
 import * as bot from "./bot.ts";
 import {
-  addHermesServer, type Completed, Console, HERMES_MCP_CONNECT_TIMEOUT, SERVER_NAME,
+  addHermesServer, type Completed, Console, HERMES_MCP_CONNECT_TIMEOUT,
   findHermes as findHermesDefault, run, serverCommand, setHermesConfig, which,
 } from "./cli_setup.ts";
 import { launchPath } from "./clients.ts";
@@ -28,12 +28,17 @@ import * as settings from "./settings.ts";
 import { RUN_FILE, readJson } from "./store.ts";
 
 export const PROFILE = "medlitbot";
+/**
+ * The bot profile's server keeps the pre-rename name: scheduled runs and chats with the profile
+ * get only this server and subagents, and existing 0.5.x bot profiles already carry it.
+ */
+export const BOT_SERVER = "med-lit";
 // Scheduled runs (cron) and chats with the profile, including Hermes Desktop's Bot Chat (cli), get only
 // med-lit and subagents. Bot Mode would also give the Bot Chat message_agent, which hands work to other
 // Bots such as the main profile, whose med-lit server is not bot-scoped; the protocol switch removes it.
 export const PROFILE_CONFIG: [string, string][] = [
-  ["platform_toolsets.cron", `[delegation, ${SERVER_NAME}]`],
-  ["platform_toolsets.cli", `[delegation, ${SERVER_NAME}]`],
+  ["platform_toolsets.cron", `[delegation, ${BOT_SERVER}]`],
+  ["platform_toolsets.cli", `[delegation, ${BOT_SERVER}]`],
   ["agent.bot_mode_protocol", "false"],
 ];
 // Hermes Desktop labels the profile with this title and uses its Bot Chat for routine reports.
@@ -82,7 +87,7 @@ export async function ensureProfile(hermes: string, command: string[]): Promise<
   const names = [...listed.matchAll(new RegExp(`^[${PY_WS}]{2}([^${PY_WS}]+)[${PY_WS}]{2,}[^${PY_WS}]`, "gmu"))].map(m => m[1]);
   for (const name of names) {
     // Discard an unscoped clone, but keep a working bot server until Hermes can replace it.
-    if (exists && name === SERVER_NAME) continue;
+    if (exists && name === BOT_SERVER) continue;
     if (name !== "Name" && !name.startsWith("─")) await hooks.hermes(hermes, ["mcp", "remove", name], { stdin: "y\n" });
   }
   await registerBotServer(hermes, command);
@@ -99,14 +104,14 @@ async function registerBotServer(hermes: string, command: string[]): Promise<voi
   // Port: the folder of the registered Node, as for the other clients (clients.serverEnvironment).
   const searchPath = launchPath(command);
   if (searchPath) envArgs.push(`PATH=${searchPath}`);
-  const error = await addHermesServer([hermes, "-p", PROFILE], command, envArgs);
+  const error = await addHermesServer([hermes, "-p", PROFILE], command, envArgs, BOT_SERVER);
   if (error) throw new SystemExit(`Could not register med-lit in the ${PROFILE} profile:\n${error}`);
 }
 
 /** Refresh the shared launch command during edit, keeping the profile's other MCP settings. */
 async function refreshProfileServer(hermes: string, command: string[]): Promise<void> {
   const profileCommand = [hermes, "-p", PROFILE];
-  const key = `mcp_servers.${SERVER_NAME}`;
+  const key = `mcp_servers.${BOT_SERVER}`;
   const failure = `Could not refresh med-lit in the ${PROFILE} profile.`;
   // Read Hermes' masked config and write only the fields owned by the launcher.
   const result = await hooks.hermes(hermes, ["config", "get", key, "--json"]);
@@ -148,7 +153,7 @@ async function refreshProfileServer(hermes: string, command: string[]): Promise<
     }
   }
   if (saved.enabled === false || saved.disabled === true) {
-    throw new SystemExit(`The ${PROFILE} launcher is up to date, but med-lit is disabled. Run hermes -p ${PROFILE} mcp test ${SERVER_NAME} before enabling it.`);
+    throw new SystemExit(`The ${PROFILE} launcher is up to date, but med-lit is disabled. Run hermes -p ${PROFILE} mcp test ${BOT_SERVER} before enabling it.`);
   }
 }
 

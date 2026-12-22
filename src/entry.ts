@@ -1,6 +1,6 @@
 /**
  * How this program starts itself again (the background search process, connection checks): the
- * same Node executable on the same entry file, server/med-lit-mcp.mjs in the bundle or
+ * same Node executable on the same entry file, server/evidence-review.mjs in the bundle or
  * src/main.ts from a checkout (with tsx loaded, as the parent had it).
  */
 import path from "node:path";
@@ -12,7 +12,7 @@ export function entryPath(): string {
   return bundled ?? path.join(path.dirname(fileURLToPath(import.meta.url)), "main.ts");
 }
 
-/** argv that runs `med-lit-mcp <args…>` with this Node: [node, (--import tsx,) entry, …args]. */
+/** argv that runs `evidence-review <args…>` with this Node: [node, (--import tsx,) entry, …args]. */
 export function selfCommand(...args: string[]): string[] {
   const entry = entryPath();
   // tsx by its absolute location: the child may start in another folder (a run's folder), from

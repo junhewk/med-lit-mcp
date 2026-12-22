@@ -1,2 +1,3 @@
 # Built by build:codex-plugin; keep the bytes the release was tested with.
+plugins/evidence-review/server/** -text linguist-generated
 plugins/med-lit/server/** -text linguist-generated

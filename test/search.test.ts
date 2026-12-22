@@ -264,10 +264,12 @@ test("test_search_engine_runs_in_a_worker_thread_with_its_output_in_the_run_logs
   const version = await search.startSearchThread([...search.searchCommand(), "--version"], { cwd: dir });
   assert.equal(version.pid, undefined);
   const code = await stopped(version);
-  // Older Node 22 releases (22.13.0 and 22.20.0 here) do not apply the tests' TypeScript loader in a
-  // worker thread. The published bundle needs no loader; it runs in a thread on 22.13.0, and Claude
-  // Desktop's built-in Node is 24.
-  if (code !== 0 && fs.readFileSync(path.join(dir, "search.stderr.log"), "utf8").includes('Unknown file extension ".ts"')) {
+  // Older Node 22 releases (22.13.0 and 22.20.0 here) do not apply the tests' TypeScript loader in
+  // a worker thread; newer ones (22.18+) fall back to their own type stripping, which rejects the
+  // sources' TypeScript syntax. The published bundle needs no loader; it runs in a thread on
+  // 22.13.0, and Claude Desktop's built-in Node is 24.
+  const stderr = fs.readFileSync(path.join(dir, "search.stderr.log"), "utf8");
+  if (code !== 0 && (stderr.includes('Unknown file extension ".ts"') || stderr.includes("strip-only mode"))) {
     return t.skip("this Node does not apply --import loaders in worker threads; the bundle needs none");
   }
   assert.equal(code, 0);

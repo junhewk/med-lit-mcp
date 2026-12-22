@@ -22,7 +22,7 @@ dialogHooks.windowsDesktop = () => {
 dialogHooks.hasDisplay = () => true;
 dialogHooks.korean = () => false;
 dialogHooks.dialog = (text, button, cancel, seconds) => {
-  if (cancel || seconds !== 20 || button !== "OK" || !text.includes("med-lit is ready")) throw Error("unexpected notice");
+  if (cancel || seconds !== 20 || button !== "OK" || !text.includes("Evidence Review is ready")) throw Error("unexpected notice");
   record("before-notice");
   pause(100);
   record("finished");

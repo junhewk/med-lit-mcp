@@ -52,7 +52,7 @@ function desktop() {
   patch(c, dialogHooks, "desktopOrigin", () => "42:1000");
   patch(c, dialogHooks, "korean", () => false);
   patch(c, dialogHooks, "dialog", (text, accept) => { messages.push(text, accept); return "declined"; });
-  const entry = path.join(c.root, "server", "med-lit-mcp.mjs");
+  const entry = path.join(c.root, "server", "evidence-review.mjs");
   fs.mkdirSync(path.dirname(entry));
   fs.writeFileSync(entry, "fake server");
   patch(c, dialogHooks, "configureWork", (action, _, fromService, onValidated) => configureWork(action, c.root, fromService, onValidated));
@@ -100,7 +100,7 @@ for (const platform of ["win32", "darwin", "linux"] as const) {
     const [message, accept, cancel, seconds] = calls[0];
     assert.equal(cancel, undefined);
     assert.equal(accept, "OK");
-    assert.match(message, /med-lit is ready/);
+    assert.match(message, /Evidence Review is ready/);
     assert.equal(seconds, platform === "win32" ? 20 : undefined);
     assert.ok(commands.length > 0);
     assert.ok(fs.existsSync(tokenPath()));
@@ -121,7 +121,7 @@ for (const platform of ["win32", "darwin", "linux"] as const) {
     const [message, accept, cancel, seconds] = calls[0];
     assert.equal(cancel, undefined);
     assert.equal(accept, "OK");
-    assert.match(message, /med-lit is ready/);
+    assert.match(message, /Evidence Review is ready/);
     assert.equal(seconds, platform === "win32" ? 20 : undefined);
     assert.ok(commands.length > 0);
     assert.ok(fs.existsSync(tokenPath()));
@@ -456,7 +456,7 @@ test("Windows rollback disarms failed generations and restores a fresh superviso
   await configureWork("connect", c.root);
   const active = () => fs.readdirSync(configDir()).filter(name => name.startsWith("work-task-"));
   const original = active();
-  fs.writeFileSync(path.join(c.root, "server", "med-lit-mcp.mjs"), "upgrade");
+  fs.writeFileSync(path.join(c.root, "server", "evidence-review.mjs"), "upgrade");
   serviceHooks.ready = async () => scripts().filter(s => s.includes("Register-ScheduledTask")).length === 3;
   await assert.rejects(configureWork("connect", c.root), /did not start/);
   assert.equal(active().length, 1);
@@ -703,7 +703,7 @@ for (const platform of ["win32", "darwin", "linux"] as const) {
     assert.ok(await runDialog("offer", 123));
     const older = olderCopy();
     const before = JSON.parse(fs.readFileSync(stateFile(), "utf8"));
-    fs.writeFileSync(path.join(c.root, "server", "med-lit-mcp.mjs"), "update");
+    fs.writeFileSync(path.join(c.root, "server", "evidence-review.mjs"), "update");
     const config = fs.readFileSync(codexConfig(), "utf8");
     const token = fs.readFileSync(tokenPath(), "utf8");
     // A new app launch discovers the newer plugin.
@@ -742,8 +742,8 @@ test("the update check compares versions numerically and never guesses", () => {
   // replace each other in turn. A newer installed copy is never downgraded.
   assert.equal(updateNeeded(state(folder(VERSION + "-" + "a".repeat(16)))), false);
   assert.equal(updateNeeded(state(folder("99.0.0-" + "a".repeat(16)))), false);
-  // Numeric, not textual: 0.5.10 is newer than 0.5.6, so it is not downgraded to.
-  assert.equal(updateNeeded(state(folder("0.5.10-" + "a".repeat(16)))), false);
+  // Numeric, not textual: 0.6.10 is newer than 0.6.6, so it is not downgraded to.
+  assert.equal(updateNeeded(state(folder("0.6.10-" + "a".repeat(16)))), false);
   // An unreadable version or an entry outside our folder: never act.
   assert.equal(updateNeeded(state(folder("0.5.5"))), false);
   assert.equal(updateNeeded(state(folder("garbage-" + "a".repeat(16)))), false);
@@ -810,7 +810,7 @@ test("a failed update restores the previous copy and keeps config.toml", async (
   desktop();
   assert.ok(await runDialog("offer", 123));
   const older = olderCopy();
-  fs.writeFileSync(path.join(c.root, "server", "med-lit-mcp.mjs"), "update");
+  fs.writeFileSync(path.join(c.root, "server", "evidence-review.mjs"), "update");
   const config = fs.readFileSync(codexConfig(), "utf8");
   const token = fs.readFileSync(tokenPath(), "utf8");
   // The new copy never becomes ready; the previous one does.

@@ -1,15 +1,40 @@
 /**
- * The med-lit-mcp command (bundled into server/med-lit-mcp.mjs):
+ * The evidence-review command (bundled into server/evidence-review.mjs):
  *
- *   med-lit-mcp [mcp] [--check] [--version]   the stdio MCP server
- *   med-lit-mcp setup …, med-lit-mcp keys …   setup and saved API keys (cli_setup)
- *   med-lit-mcp connect <agent>, remove <agent>  register med-lit with an agent, or remove it
- *   med-lit-mcp viewer …                      the local review viewer (also `med-lit-viewer`)
- *   med-lit-mcp medsearch …                   the search engine, run by start_search as a background process
+ *   evidence-review [mcp] [--check] [--version]   the stdio MCP server
+ *   evidence-review setup …, evidence-review keys …   setup and saved API keys (cli_setup)
+ *   evidence-review connect <agent>, remove <agent>  register Evidence Review with an agent, or remove it
+ *   evidence-review viewer …                      the local review viewer (also `evidence-review-viewer`)
+ *   evidence-review medsearch …                   the search engine, run by start_search as a background process
  */
 import path from "node:path";
 
+/**
+ * The EVIDENCE_REVIEW_* names that alias the internal MED_LIT_* settings since the 0.6.0 rename.
+ * MED_LIT_SCOPE and MED_LIT_COMPACT are deliberately not aliased.
+ */
+export const ENV_ALIASES = [
+  "CONFIG_DIR", "STATE_DIR", "PROJECTS_DIR", "STAGES", "RESPONSE_BYTES", "DEBUG",
+  "DESKTOP_PLUGIN", "CLIENT", "LAUNCH_COMMAND", "HEADLESS", "PRIVATE_PATTERNS",
+] as const;
+
+/**
+ * Normalize EVIDENCE_REVIEW_* onto MED_LIT_* once, at startup, before dispatching: a non-blank
+ * EVIDENCE_REVIEW_X wins over MED_LIT_X, and the new name is deleted so keys.loadIntoEnviron(),
+ * --config-dir and a saved config.json can never fight an explicit setting. Exported for tests.
+ */
+export function normalizeEnvAliases(env: NodeJS.ProcessEnv = process.env): void {
+  for (const name of ENV_ALIASES) {
+    const legacy = `MED_LIT_${name}`;
+    const value = env[`EVIDENCE_REVIEW_${name}`];
+    if (value === undefined) continue;
+    if (value.trim()) env[legacy] = value;
+    delete env[`EVIDENCE_REVIEW_${name}`];
+  }
+}
+
 export async function main(argv: string[]): Promise<number> {
+  normalizeEnvAliases();
   const [command, ...rest] = argv;
   switch (command) {
     case "work-start":
@@ -35,12 +60,13 @@ export async function main(argv: string[]): Promise<number> {
   }
 }
 
-/** Run as a program: `med-lit-viewer` is the viewer, anything else the dispatcher above. */
+/** Run as a program: `evidence-review-viewer` is the viewer, anything else the dispatcher above.
+ *  The viewer wrapper adds "viewer" here, once; the med-lit-viewer shim splices it instead. */
 export async function run(): Promise<void> {
   const invoked = path.basename(process.argv[1] ?? "").replace(/\.(mjs|js|ts)$/, "");
   const argv = process.argv.slice(2);
   try {
-    const code = await main(invoked === "med-lit-viewer" ? ["viewer", ...argv] : argv);
+    const code = await main(invoked === "evidence-review-viewer" ? ["viewer", ...argv] : argv);
     process.exitCode = code;
   } catch (error) {
     const { SystemExit, errorText } = await import("./compat/py.ts");
@@ -53,7 +79,7 @@ export async function run(): Promise<void> {
       }
       return;
     }
-    process.stderr.write(`med-lit-mcp: ${errorText(error)}\n`);
+    process.stderr.write(`evidence-review: ${errorText(error)}\n`);
     if (process.env.MED_LIT_DEBUG && error instanceof Error) process.stderr.write(`${error.stack}\n`);
     process.exitCode = 1;
   }

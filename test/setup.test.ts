@@ -24,7 +24,7 @@ case "$1 $2" in
     if [ "$3" = "--help" ]; then
       echo "usage: hermes mcp add {addOptions} name"
     else
-      echo "  Saved 'med-lit'"
+      echo "  Saved 'evidence-review'"
     fi ;;
   "mcp get") exit 1 ;;
 esac
@@ -109,13 +109,13 @@ describe("SetupTests", () => {
     assert.equal(stored.NCBI_EMAIL, "me@example.org");
     assert.equal(stored.MED_LIT_PROJECTS_DIR, path.join(process.env.HOME!, "reviews"));
     const hermes = read(path.join(c.root, "hermes.log"));
-    assert.ok(hermes.includes(`mcp add med-lit --command ${bin}/npx --connect-timeout 180`), hermes);
-    assert.ok(!hermes.includes("config set mcp_servers.med-lit.connect_timeout"), hermes);
-    assert.ok(hermes.includes(`--args -y med-lit-mcp@${VERSION} mcp`), hermes);
-    assert.ok(!hermes.includes("NCBI_EMAIL")); // settings and keys stay in the med-lit config folder
+    assert.ok(hermes.includes(`mcp add evidence-review --command ${bin}/npx --connect-timeout 180`), hermes);
+    assert.ok(!hermes.includes("config set mcp_servers.evidence-review.connect_timeout"), hermes);
+    assert.ok(hermes.includes(`--args -y evidence-review@${VERSION} mcp`), hermes);
+    assert.ok(!hermes.includes("NCBI_EMAIL")); // settings and keys stay in the Evidence Review config folder
     const claude = read(path.join(c.root, "claude.log"));
-    assert.ok(claude.includes("mcp add med-lit --scope user --env MED_LIT_CLIENT=claude-code"), claude);
-    assert.ok(claude.includes(` -- ${bin}/npx -y med-lit-mcp@${VERSION} mcp`), claude);
+    assert.ok(claude.includes("mcp add evidence-review --scope user --env MED_LIT_CLIENT=claude-code"), claude);
+    assert.ok(claude.includes(` -- ${bin}/npx -y evidence-review@${VERSION} mcp`), claude);
     for (const name of ["MED_LIT_CONFIG_DIR", "MED_LIT_STATE_DIR", "MED_LIT_PROJECTS_DIR"]) {
       assert.ok(claude.includes(`${name}=${process.env[name]}`), name);
     }
@@ -131,8 +131,8 @@ describe("SetupTests", () => {
 
     const commands = read(path.join(c.root, "hermes.log")).split("\n");
     const help = commands.findIndex(line => line.endsWith("mcp add --help"));
-    const add = commands.findIndex(line => line.includes(`mcp add med-lit --command ${bin}/npx`));
-    const config = commands.findIndex(line => line.endsWith("config set mcp_servers.med-lit.connect_timeout 180"));
+    const add = commands.findIndex(line => line.includes(`mcp add evidence-review --command ${bin}/npx`));
+    const config = commands.findIndex(line => line.endsWith("config set mcp_servers.evidence-review.connect_timeout 180"));
     assert.ok(help >= 0 && add === help + 1 && config === add + 1, commands.join("\n"));
     assert.doesNotMatch(commands[add], /--connect-timeout/);
   });
@@ -142,24 +142,24 @@ describe("SetupTests", () => {
     patch(c, cliSetup.hooks, "runCommand", async args => {
       const result = { args, returncode: 0, stdout: "", stderr: "" };
       if (args[1] === "config") return { ...result, returncode: 1, stderr: "Could not write config" };
-      if (args[3] === "med-lit") return { ...result, stdout: "Saved 'med-lit'" };
+      if (args[3] === "evidence-review") return { ...result, stdout: "Saved 'evidence-review'" };
       return result;
     });
     const result = await captured(() => connect(["connect", "hermes", "--dev", c.root]));
     assert.equal(result.value, 1);
-    assert.match(result.out, /Hermes saved med-lit\. Setting mcp_servers\.med-lit\.connect_timeout failed/);
+    assert.match(result.out, /Hermes saved evidence-review\. Setting mcp_servers\.evidence-review\.connect_timeout failed/);
     assert.match(result.out, /Could not write config/);
   });
 
   test("setup --client hermes reports a saved but disabled server as a failure", async () => {
     patch(c, cliSetup.hooks, "findHermes", () => "hermes");
     patch(c, cliSetup.hooks, "runCommand", async args => ({
-      args, returncode: 0, stdout: args[3] === "med-lit" ? "Saved 'med-lit' to config (disabled)" : "", stderr: "",
+      args, returncode: 0, stdout: args[3] === "evidence-review" ? "Saved 'evidence-review' to config (disabled)" : "", stderr: "",
     }));
     const result = await captured(() => cliSetup.main(["setup", "--client", "hermes", "--dev", c.root, "--yes"]));
     assert.equal(result.value, 1);
     assert.match(result.out, /registration failed/);
-    assert.match(result.out, /saved med-lit as disabled/);
+    assert.match(result.out, /saved evidence-review as disabled/);
     assert.doesNotMatch(result.out, /Connected\./);
   });
 
@@ -172,7 +172,7 @@ describe("SetupTests", () => {
     process.env.PATH = `${bin}:/usr/bin:/bin`;
     const code = await quiet(() => cliSetup.main(["setup", "--email", "me@example.org", "--yes", "--client", "hermes"]));
     assert.equal(code, 0);
-    assert.ok(read(path.join(c.root, "hermes.log")).includes(`${launcher} mcp add med-lit --command ${bin}/npx`));
+    assert.ok(read(path.join(c.root, "hermes.log")).includes(`${launcher} mcp add evidence-review --command ${bin}/npx`));
   });
 
   test("test_hermes_desktop_uvx_is_used_when_uv_is_not_on_path", { skip: !POSIX && "Hermes Desktop ships npx.cmd beside node.exe there" }, () => {
@@ -185,7 +185,7 @@ describe("SetupTests", () => {
     fs.writeFileSync(path.join(bin, "node"), "#!/bin/sh\n", { mode: 0o755 });
     fs.symlinkSync(path.join("..", "lib", "node_modules", "npm", "bin", "npx-cli.js"), path.join(bin, "npx"));
     patch(c, cliSetup.hooks, "which", () => null);
-    assert.deepEqual(cliSetup.serverCommand(null), [path.join(bin, "node"), fs.realpathSync(cli), "-y", `med-lit-mcp@${VERSION}`, "mcp"]);
+    assert.deepEqual(cliSetup.serverCommand(null), [path.join(bin, "node"), fs.realpathSync(cli), "-y", `evidence-review@${VERSION}`, "mcp"]);
   });
 
   test("test_interactive_keys_are_hidden_tested_and_only_kept_when_valid", async () => {
@@ -211,7 +211,7 @@ describe("SetupTests", () => {
   test("test_dev_checkout_runs_through_uv_run", () => {
     // Port: a checkout runs its built bundle with this Node (Python: `uv run --directory <checkout>`).
     const command = cliSetup.serverCommand(c.root);
-    assert.deepEqual(command, [process.execPath, path.join(fs.realpathSync(c.root), "server", "med-lit-mcp.mjs"), "mcp"]);
+    assert.deepEqual(command, [process.execPath, path.join(fs.realpathSync(c.root), "server", "evidence-review.mjs"), "mcp"]);
   });
 
   test("test_hermes_connects_without_collecting_or_storing_private_values", { skip: !POSIX && "Hermes fixture uses a Unix shell" }, async () => {
@@ -222,7 +222,7 @@ describe("SetupTests", () => {
     assert.equal(await quiet(() => cliSetup.main(["setup", "--client", "hermes"])), 0);
     assert.deepEqual(keys.readConfig(), {});
     assert.deepEqual(keys.readKeys(), {});
-    const registration = read(path.join(c.root, "hermes.log")).split("\n").find(line => line.includes("mcp add med-lit"))!;
+    const registration = read(path.join(c.root, "hermes.log")).split("\n").find(line => line.includes("mcp add evidence-review"))!;
     assert.equal(registration.split("--env").length - 1, 1); // Hermes uses nargs='*', not repeated flags.
     for (const name of ["MED_LIT_CONFIG_DIR", "MED_LIT_STATE_DIR", "MED_LIT_PROJECTS_DIR"]) {
       assert.ok(registration.includes(`${name}=${process.env[name]}`), name);
@@ -303,24 +303,24 @@ describe("SetupTests", () => {
 describe("command line (argparse texts, new in the port)", () => {
   // Python 0.4.0's output for each command line, at 80 columns.
   const cases: [string[], number, string, string][] = [
-    [["frob"], 2, "", "usage: med-lit-mcp [-h] {setup,keys} ...\nmed-lit-mcp: error: argument command: invalid choice: 'frob' (choose from 'setup', 'keys')\n"],
-    [[], 2, "", "usage: med-lit-mcp [-h] {setup,keys} ...\nmed-lit-mcp: error: the following arguments are required: command\n"],
-    [["-x"], 2, "", "usage: med-lit-mcp [-h] {setup,keys} ...\nmed-lit-mcp: error: the following arguments are required: command\n"],
-    [["keys", "set", "ncbi", "extra"], 2, "", "usage: med-lit-mcp [-h] {setup,keys} ...\nmed-lit-mcp: error: unrecognized arguments: extra\n"],
-    [["keys", "-x", "set"], 2, "", "usage: med-lit-mcp [-h] {setup,keys} ...\nmed-lit-mcp: error: unrecognized arguments: -x\n"],
-    [["keys", "set", "--email", "x"], 2, "", "usage: med-lit-mcp [-h] {setup,keys} ...\nmed-lit-mcp: error: unrecognized arguments: --email x\n"],
-    [["--bogus", "keys"], 2, "", "usage: med-lit-mcp [-h] {setup,keys} ...\nmed-lit-mcp: error: unrecognized arguments: --bogus\n"],
-    [["keys", "bogus"], 2, "", "usage: med-lit-mcp keys [-h] [{list,set,remove,test}] [name]\nmed-lit-mcp keys: error: argument action: invalid choice: 'bogus' (choose from 'list', 'set', 'remove', 'test')\n"],
-    [["setup", "--client", "x"], 2, "", "usage: med-lit-mcp setup [-h] [--email EMAIL] [--projects-dir PROJECTS_DIR]\n                         [--client {hermes,claude-code,codex,pi,chatgpt}]\n                         [--ui] [--terminal] [--no-register] [--dev CHECKOUT]\n                         [--yes]\nmed-lit-mcp setup: error: argument --client: invalid choice: 'x' (choose from 'hermes', 'claude-code', 'codex', 'pi', 'chatgpt')\n"],
-    [["setup", "--proj"], 2, "", "usage: med-lit-mcp setup [-h] [--email EMAIL] [--projects-dir PROJECTS_DIR]\n                         [--client {hermes,claude-code,codex,pi,chatgpt}]\n                         [--ui] [--terminal] [--no-register] [--dev CHECKOUT]\n                         [--yes]\nmed-lit-mcp setup: error: argument --projects-dir: expected one argument\n"],
-    [["setup", "--yes=1"], 2, "", "usage: med-lit-mcp setup [-h] [--email EMAIL] [--projects-dir PROJECTS_DIR]\n                         [--client {hermes,claude-code,codex,pi,chatgpt}]\n                         [--ui] [--terminal] [--no-register] [--dev CHECKOUT]\n                         [--yes]\nmed-lit-mcp setup: error: argument --yes: ignored explicit argument '1'\n"],
-    [["setup", "--e=a@b.c", "--yes", "--no", "--bogus"], 2, "", "usage: med-lit-mcp [-h] {setup,keys} ...\nmed-lit-mcp: error: unrecognized arguments: --bogus\n"],
-    [["setup", "--ui", "--client", "hermes", "--client", "codex"], 2, "", "usage: med-lit-mcp [-h] {setup,keys} ...\nmed-lit-mcp: error: --ui supports one --client: hermes, claude-code, codex or chatgpt\n"],
-    [["setup", "--ui", "--terminal"], 2, "", "usage: med-lit-mcp [-h] {setup,keys} ...\nmed-lit-mcp: error: Choose --ui or --terminal\n"],
-    [["setup", "--client", "chatgpt"], 2, "", "usage: med-lit-mcp [-h] {setup,keys} ...\nmed-lit-mcp: error: --client chatgpt needs --ui\n"],
-    [["setup", "bot", "--nam"], 2, "", "usage: med-lit-mcp setup bot [-h] [--edit PROJECT] [--from-run RUN_ID]\n                             [--name NAME] [--schedule CRON] [--dev CHECKOUT]\n                             [--yes]\nmed-lit-mcp setup bot: error: argument --name: expected one argument\n"],
-    [["setup", "bot", "--x"], 2, "", "usage: med-lit-mcp setup bot [-h] [--edit PROJECT] [--from-run RUN_ID]\n                             [--name NAME] [--schedule CRON] [--dev CHECKOUT]\n                             [--yes]\nmed-lit-mcp setup bot: error: unrecognized arguments: --x\n"],
-    [["setup", "bot", "--schedule", "5 * * * *"], 2, "", "usage: med-lit-mcp setup bot [-h] [--edit PROJECT] [--from-run RUN_ID]\n                             [--name NAME] [--schedule CRON] [--dev CHECKOUT]\n                             [--yes]\nmed-lit-mcp setup bot: error: --schedule must look like 'M H * * *' (daily) or 'M H * * D' (weekly, D = 0-6, 0 = Sunday)\n"],
+    [["frob"], 2, "", "usage: evidence-review [-h] {setup,keys} ...\nevidence-review: error: argument command: invalid choice: 'frob' (choose from 'setup', 'keys')\n"],
+    [[], 2, "", "usage: evidence-review [-h] {setup,keys} ...\nevidence-review: error: the following arguments are required: command\n"],
+    [["-x"], 2, "", "usage: evidence-review [-h] {setup,keys} ...\nevidence-review: error: the following arguments are required: command\n"],
+    [["keys", "set", "ncbi", "extra"], 2, "", "usage: evidence-review [-h] {setup,keys} ...\nevidence-review: error: unrecognized arguments: extra\n"],
+    [["keys", "-x", "set"], 2, "", "usage: evidence-review [-h] {setup,keys} ...\nevidence-review: error: unrecognized arguments: -x\n"],
+    [["keys", "set", "--email", "x"], 2, "", "usage: evidence-review [-h] {setup,keys} ...\nevidence-review: error: unrecognized arguments: --email x\n"],
+    [["--bogus", "keys"], 2, "", "usage: evidence-review [-h] {setup,keys} ...\nevidence-review: error: unrecognized arguments: --bogus\n"],
+    [["keys", "bogus"], 2, "", "usage: evidence-review keys [-h] [{list,set,remove,test}] [name]\nevidence-review keys: error: argument action: invalid choice: 'bogus' (choose from 'list', 'set', 'remove', 'test')\n"],
+    [["setup", "--client", "x"], 2, "", "usage: evidence-review setup [-h] [--email EMAIL] [--projects-dir PROJECTS_DIR]\n                         [--client {hermes,claude-code,codex,pi,chatgpt}]\n                         [--ui] [--terminal] [--no-register] [--dev CHECKOUT]\n                         [--yes]\nevidence-review setup: error: argument --client: invalid choice: 'x' (choose from 'hermes', 'claude-code', 'codex', 'pi', 'chatgpt')\n"],
+    [["setup", "--proj"], 2, "", "usage: evidence-review setup [-h] [--email EMAIL] [--projects-dir PROJECTS_DIR]\n                         [--client {hermes,claude-code,codex,pi,chatgpt}]\n                         [--ui] [--terminal] [--no-register] [--dev CHECKOUT]\n                         [--yes]\nevidence-review setup: error: argument --projects-dir: expected one argument\n"],
+    [["setup", "--yes=1"], 2, "", "usage: evidence-review setup [-h] [--email EMAIL] [--projects-dir PROJECTS_DIR]\n                         [--client {hermes,claude-code,codex,pi,chatgpt}]\n                         [--ui] [--terminal] [--no-register] [--dev CHECKOUT]\n                         [--yes]\nevidence-review setup: error: argument --yes: ignored explicit argument '1'\n"],
+    [["setup", "--e=a@b.c", "--yes", "--no", "--bogus"], 2, "", "usage: evidence-review [-h] {setup,keys} ...\nevidence-review: error: unrecognized arguments: --bogus\n"],
+    [["setup", "--ui", "--client", "hermes", "--client", "codex"], 2, "", "usage: evidence-review [-h] {setup,keys} ...\nevidence-review: error: --ui supports one --client: hermes, claude-code, codex or chatgpt\n"],
+    [["setup", "--ui", "--terminal"], 2, "", "usage: evidence-review [-h] {setup,keys} ...\nevidence-review: error: Choose --ui or --terminal\n"],
+    [["setup", "--client", "chatgpt"], 2, "", "usage: evidence-review [-h] {setup,keys} ...\nevidence-review: error: --client chatgpt needs --ui\n"],
+    [["setup", "bot", "--nam"], 2, "", "usage: evidence-review setup bot [-h] [--edit PROJECT] [--from-run RUN_ID]\n                             [--name NAME] [--schedule CRON] [--dev CHECKOUT]\n                             [--yes]\nevidence-review setup bot: error: argument --name: expected one argument\n"],
+    [["setup", "bot", "--x"], 2, "", "usage: evidence-review setup bot [-h] [--edit PROJECT] [--from-run RUN_ID]\n                             [--name NAME] [--schedule CRON] [--dev CHECKOUT]\n                             [--yes]\nevidence-review setup bot: error: unrecognized arguments: --x\n"],
+    [["setup", "bot", "--schedule", "5 * * * *"], 2, "", "usage: evidence-review setup bot [-h] [--edit PROJECT] [--from-run RUN_ID]\n                             [--name NAME] [--schedule CRON] [--dev CHECKOUT]\n                             [--yes]\nevidence-review setup bot: error: --schedule must look like 'M H * * *' (daily) or 'M H * * D' (weekly, D = 0-6, 0 = Sunday)\n"],
   ];
   for (const [argv, code, out, err] of cases) {
     test(argv.join(" ") || "(nothing)", async () => {
@@ -337,9 +337,9 @@ describe("command line (argparse texts, new in the port)", () => {
   }
 
   test("help texts", async () => {
-    for (const [argv, start] of [[["--help"], "usage: med-lit-mcp [-h] {setup,keys} ...\n\npositional arguments:\n"],
-      [["setup", "-h", "--bogus"], "usage: med-lit-mcp setup [-h] [--email EMAIL]"], [["keys", "--help", "set"], "usage: med-lit-mcp keys"],
-      [["setup", "bot", "--he"], "usage: med-lit-mcp setup bot [-h]"]] as [string[], string][]) {
+    for (const [argv, start] of [[["--help"], "usage: evidence-review [-h] {setup,keys} ...\n\npositional arguments:\n"],
+      [["setup", "-h", "--bogus"], "usage: evidence-review setup [-h] [--email EMAIL]"], [["keys", "--help", "set"], "usage: evidence-review keys"],
+      [["setup", "bot", "--he"], "usage: evidence-review setup bot [-h]"]] as [string[], string][]) {
       const result = await captured(async () => {
         try {
           return await cliSetup.main(argv);

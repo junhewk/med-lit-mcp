@@ -121,7 +121,7 @@ describe("ClientTests", () => {
       t.skip("Codex CLI is not installed");
       return;
     }
-    const command = [path.join(c.root, "npx"), "-y", `med-lit-mcp@${VERSION}`, "mcp"];
+    const command = [path.join(c.root, "npx"), "-y", `evidence-review@${VERSION}`, "mcp"];
     await clients.registerCodex(command);
     const result = spawnSync(codex, ["mcp", "get", "med-lit", "--json"], { encoding: "utf8", timeout: 20_000, env: process.env });
     assert.equal(result.status, 0, result.stderr);
@@ -144,22 +144,25 @@ describe("PiRegistrationTests", () => {
     const saved = JSON.parse(fs.readFileSync(file, "utf8"));
     assert.equal(saved.autoEnableCodemode, false);
     assert.deepEqual(saved.mcpServers.other, original.mcpServers.other);
-    assert.deepEqual(saved.mcpServers["med-lit"], clients.piRegistration(command));
-    assert.equal(saved.mcpServers["med-lit"].exposure, "direct");
+    assert.deepEqual(saved.mcpServers["evidence-review"], clients.piRegistration(command));
+    assert.equal(saved.mcpServers["evidence-review"].exposure, "direct");
     // The researcher's own change to the entry survives a repeated setup.
-    saved.mcpServers["med-lit"].exposure = "codemode";
+    saved.mcpServers["evidence-review"].exposure = "codemode";
     fs.writeFileSync(file, JSON.stringify(saved));
     assert.match(await clients.registerPi(command), /already registered/);
-    assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).mcpServers["med-lit"].exposure, "codemode");
+    assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).mcpServers["evidence-review"].exposure, "codemode");
   });
 
   test("test_a_different_pi_registration_needs_confirmation_and_bad_json_is_untouched", async () => {
     const file = clients.piConfig();
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, JSON.stringify({ mcpServers: { "med-lit": { command: "old", args: [] } } }));
-    await assert.rejects(clients.registerPi(["uvx", "med-lit-mcp"]), clients.RegistrationConflict);
-    await clients.registerPi(["uvx", "med-lit-mcp"], { replace: true });
-    assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).mcpServers["med-lit"].command, "uvx");
+    await assert.rejects(clients.registerPi(["uvx", "evidence-review"]), clients.RegistrationConflict);
+    await clients.registerPi(["uvx", "evidence-review"], { replace: true });
+    const migrated = JSON.parse(fs.readFileSync(file, "utf8")).mcpServers;
+    assert.equal(migrated["evidence-review"].command, "uvx");
+    // The legacy med-lit entry is migrated away once the new registration is written.
+    assert.equal(migrated["med-lit"], undefined);
     fs.writeFileSync(file, "{not json");
     await assert.rejects(clients.registerPi(["uvx", "med-lit-mcp"]), clients.ClientConfigurationError);
     assert.equal(fs.readFileSync(file, "utf8"), "{not json");
@@ -179,7 +182,7 @@ describe("PiRegistrationTests", () => {
     patch(c, cliSetup.hooks, "which", whichFrom({ npx: "/usr/bin/npx-not-here", pi: "/usr/bin/pi" }));
     const code = await quiet(() => cliSetup.main(["setup", "--email", "me@example.org", "--yes", "--client", "pi"]));
     assert.equal(code, 0);
-    const entry = JSON.parse(fs.readFileSync(clients.piConfig(), "utf8")).mcpServers["med-lit"];
+    const entry = JSON.parse(fs.readFileSync(clients.piConfig(), "utf8")).mcpServers["evidence-review"];
     assert.equal(entry.command, "/usr/bin/npx-not-here");
     assert.ok(!("env" in entry)); // keys stay in med-lit's own config folder
   });
@@ -237,7 +240,7 @@ describe("registered command (new in the port)", () => {
     fs.mkdirSync(path.dirname(cli), { recursive: true });
     fs.symlinkSync(process.execPath, path.join(bin, "node"));
     // The stand-in for npx: it starts the package's bin as npm does, through `#!/usr/bin/env node`.
-    const program = path.join(c.root, "med-lit-mcp-bin");
+    const program = path.join(c.root, "evidence-review-bin");
     fs.writeFileSync(program, "#!/usr/bin/env node\nprocess.stdout.write('started ' + process.argv.slice(2).join(' '));\n", { mode: 0o755 });
     fs.writeFileSync(cli, `const { spawnSync } = require("node:child_process");\n`
       + `const r = spawnSync(${JSON.stringify(program)}, process.argv.slice(2), { encoding: "utf8" });\n`
@@ -250,13 +253,13 @@ describe("registered command (new in the port)", () => {
     process.env.PATH = empty;
 
     const command = cliSetup.serverCommand(null);
-    assert.deepEqual(command, [path.join(bin, "node"), fs.realpathSync(cli), "-y", `med-lit-mcp@${VERSION}`, "mcp"]);
+    assert.deepEqual(command, [path.join(bin, "node"), fs.realpathSync(cli), "-y", `evidence-review@${VERSION}`, "mcp"]);
     const env = clients.registration(command).env;
     assert.equal(env.PATH, [bin, empty].join(path.delimiter));
     // As a desktop client starts it: the registered command and env, nothing else on PATH.
     const started = spawnSync(command[0], command.slice(1), { encoding: "utf8", env: { PATH: env.PATH }, timeout: 20_000 });
     assert.equal(started.status, 0, started.stderr);
-    assert.equal(started.stdout, `started -y med-lit-mcp@${VERSION} mcp`);
+    assert.equal(started.stdout, `started -y evidence-review@${VERSION} mcp`);
     // Without the registration's PATH the bin's `env node` fails: the PATH entry is what makes it work.
     const bare = spawnSync(command[0], command.slice(1), { encoding: "utf8", env: { PATH: empty }, timeout: 20_000 });
     assert.notEqual(bare.status, 0);
@@ -272,7 +275,7 @@ describe("registered command (new in the port)", () => {
     fs.symlinkSync(path.join("..", "lib", "node_modules", "npm", "bin", "npx-cli.js"), path.join(bin, "npx"));
     fs.chmodSync(cli, 0o755);
     patch(c, cliSetup.hooks, "which", () => null);
-    assert.deepEqual(cliSetup.serverCommand(null), [path.join(bin, "node"), fs.realpathSync(cli), "-y", `med-lit-mcp@${VERSION}`, "mcp"]);
+    assert.deepEqual(cliSetup.serverCommand(null), [path.join(bin, "node"), fs.realpathSync(cli), "-y", `evidence-review@${VERSION}`, "mcp"]);
   });
 
   test("no Node at all is reported", () => {
@@ -280,15 +283,15 @@ describe("registered command (new in the port)", () => {
     assert.throws(() => cliSetup.serverCommand(null), /npx was not found\. Install Node\.js first/);
   });
 
-  test("unregister removes only med-lit", async () => {
+  test("unregister removes only Evidence Review entries", async () => {
     const file = clients.codexConfig();
     fs.mkdirSync(path.dirname(file));
     fs.writeFileSync(file, 'model = "x"\n\n[mcp_servers.other]\ncommand = "o"\n');
-    await clients.registerCodex(["/usr/bin/npx", "-y", "med-lit-mcp", "mcp"]);
+    await clients.registerCodex(["/usr/bin/npx", "-y", "evidence-review", "mcp"]);
     assert.equal(await clients.unregisterCodex(), true);
     assert.equal(fs.readFileSync(file, "utf8"), 'model = "x"\n\n[mcp_servers.other]\ncommand = "o"\n');
     assert.equal(await clients.unregisterCodex(), false);
-    await clients.registerPi(["/usr/bin/npx", "-y", "med-lit-mcp", "mcp"]);
+    await clients.registerPi(["/usr/bin/npx", "-y", "evidence-review", "mcp"]);
     assert.equal(await clients.unregisterPi(), true);
     assert.deepEqual(JSON.parse(fs.readFileSync(clients.piConfig(), "utf8")), { mcpServers: {} });
     assert.equal(await clients.unregisterPi(), false);

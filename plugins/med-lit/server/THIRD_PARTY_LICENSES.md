@@ -1,6 +1,6 @@
 # Bundled third-party packages
 
-server/med-lit-mcp.mjs and server/pdfjs-dist/ include the following packages.
+server/evidence-review.mjs and server/pdfjs-dist/ include the following packages.
 
 ## @nodable/entities 3.1.0 (MIT)
 

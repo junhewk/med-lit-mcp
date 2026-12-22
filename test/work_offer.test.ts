@@ -21,7 +21,7 @@ function events() {
 // Each test server has its own process group. End the entire group on receipt of
 // tools/list, as Windows Codex can do when it drops the MCP job.
 async function discover(t: TestContext, launch: number, killAt = "") {
-  const entry = path.join(c.root, "server", "med-lit-mcp.mjs");
+  const entry = path.join(c.root, "server", "evidence-review.mjs");
   fs.mkdirSync(path.dirname(entry), { recursive: true });
   if (!fs.existsSync(entry)) fs.writeFileSync(entry, "fake server");
   const preload = new URL("./fixtures/windows_offer.mts", import.meta.url);

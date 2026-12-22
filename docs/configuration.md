@@ -4,8 +4,8 @@
 
 `setup` stores your email and reviews folder in `~/.config/med-lit-mcp/config.json` and your keys in `keys.json` next to it. Environment variables set in an MCP client's configuration take precedence over both.
 
-In Hermes, Claude Code or Codex, ask to open med-lit settings to change these values through the private local form.
-The form submits directly to med-lit; the model receives only configuration status. Changes apply
+In Hermes, Claude Code or Codex, ask to open Evidence Review settings to change these values through the private local form.
+The form submits directly to Evidence Review; the model receives only configuration status. Changes apply
 to the open connection, including key removal. Database calls still send the email and credentials
 required by the chosen provider. Local files use restricted permissions, not encryption or isolation
 from an agent with unrestricted access to your account's files.

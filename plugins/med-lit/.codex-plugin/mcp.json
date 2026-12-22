@@ -4,7 +4,7 @@
       "type": "stdio",
       "command": "node",
       "args": [
-        "server/med-lit-mcp.mjs",
+        "server/evidence-review.mjs",
         "mcp",
         "--compact"
       ],
@@ -15,8 +15,10 @@
       "env_vars": [
         "CODEX_HOME",
         "MED_LIT_CONFIG_DIR",
+        "EVIDENCE_REVIEW_CONFIG_DIR",
         "XDG_CONFIG_HOME",
         "MED_LIT_STATE_DIR",
+        "EVIDENCE_REVIEW_STATE_DIR",
         "XDG_DATA_HOME",
         "DISPLAY",
         "WAYLAND_DISPLAY",
@@ -34,7 +36,8 @@
         "SSH_CONNECTION",
         "SSH_CLIENT",
         "HEADLESS",
-        "MED_LIT_HEADLESS"
+        "MED_LIT_HEADLESS",
+        "EVIDENCE_REVIEW_HEADLESS"
       ],
       "startup_timeout_sec": 180,
       "tool_timeout_sec": 600
@@ -43,7 +46,7 @@
       "type": "stdio",
       "command": "node",
       "args": [
-        "server/med-lit-mcp.mjs",
+        "server/evidence-review.mjs",
         "work-update"
       ],
       "cwd": ".",
@@ -53,8 +56,10 @@
       "env_vars": [
         "CODEX_HOME",
         "MED_LIT_CONFIG_DIR",
+        "EVIDENCE_REVIEW_CONFIG_DIR",
         "XDG_CONFIG_HOME",
         "MED_LIT_STATE_DIR",
+        "EVIDENCE_REVIEW_STATE_DIR",
         "XDG_DATA_HOME",
         "DISPLAY",
         "WAYLAND_DISPLAY",
@@ -72,7 +77,8 @@
         "SSH_CONNECTION",
         "SSH_CLIENT",
         "HEADLESS",
-        "MED_LIT_HEADLESS"
+        "MED_LIT_HEADLESS",
+        "EVIDENCE_REVIEW_HEADLESS"
       ],
       "startup_timeout_sec": 180
     }

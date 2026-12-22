@@ -1,9 +1,21 @@
 {
   "name": "med-lit",
   "interface": {
-    "displayName": "med-lit"
+    "displayName": "Evidence Review"
   },
   "plugins": [
+    {
+      "name": "evidence-review",
+      "source": {
+        "source": "local",
+        "path": "./plugins/evidence-review"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Research"
+    },
     {
       "name": "med-lit",
       "source": {
@@ -11,7 +23,7 @@
         "path": "./plugins/med-lit"
       },
       "policy": {
-        "installation": "AVAILABLE",
+        "installation": "NOT_AVAILABLE",
         "authentication": "ON_USE"
       },
       "category": "Research"

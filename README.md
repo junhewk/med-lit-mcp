@@ -1,15 +1,15 @@
-# med-lit-mcp
+# Evidence Review
 
-[![M8ven Score](https://m8ven.ai/badge/mcp/junhewk/med-lit-mcp)](https://m8ven.ai/mcp/junhewk/med-lit-mcp?s=readme)
-[![med-lit-mcp MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/junhewk/med-lit-mcp/badges/score.svg)](https://glama.ai/mcp/servers/junhewk/med-lit-mcp)
-[![npm](https://img.shields.io/npm/v/med-lit-mcp)](https://www.npmjs.com/package/med-lit-mcp)
+[![M8ven Score](https://m8ven.ai/badge/mcp/junhewk/evidence-review)](https://m8ven.ai/mcp/junhewk/evidence-review?s=readme)
+[![evidence-review MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/junhewk/evidence-review/badges/score.svg)](https://glama.ai/mcp/servers/junhewk/evidence-review)
+[![npm](https://img.shields.io/npm/v/evidence-review)](https://www.npmjs.com/package/evidence-review)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.13-blue?logo=nodedotjs)](https://nodejs.org/)
-[![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)](https://github.com/junhewk/med-lit-mcp/blob/main/LICENSE)
-[![CI](https://github.com/junhewk/med-lit-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/junhewk/med-lit-mcp/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue)](https://github.com/junhewk/evidence-review/blob/main/LICENSE)
+[![CI](https://github.com/junhewk/evidence-review/actions/workflows/ci.yml/badge.svg)](https://github.com/junhewk/evidence-review/actions/workflows/ci.yml)
 
-med-lit-mcp is an MCP server for medical literature reviews. It takes a review through four deliberate stages, **search → screening → fetch → wiki**, and ends with an evidence-linked wiki you can open in Obsidian.
+Evidence Review (npm package `evidence-review`, formerly `med-lit-mcp`) is an MCP server for medical literature reviews. It takes a review through four deliberate stages, **search → screening → fetch → wiki**, and ends with an evidence-linked wiki you can open in Obsidian.
 
-Your MCP client's model does the reading and writing (screening decisions, entity extraction, syntheses). med-lit-mcp searches the databases (PubMed, PMC, OpenAlex, Europe PMC, Semantic Scholar, Scopus), stores everything, checks the model's work against the source text, and exports the wiki. Every screening decision, extracted mention and synthesis citation must be a verbatim quote or a reference to the stored text.
+Your MCP client's model does the reading and writing (screening decisions, entity extraction, syntheses). Evidence Review searches the databases (PubMed, PMC, OpenAlex, Europe PMC, Semantic Scholar, Scopus), stores everything, checks the model's work against the source text, and exports the wiki. Every screening decision, extracted mention and synthesis citation must be a verbatim quote or a reference to the stored text.
 
 - **Clients:** Hermes (terminal and Desktop), Claude Code, Claude Desktop, Codex, pi and ChatGPT desktop.
 - **Platforms:** Linux, macOS and Windows.
@@ -22,20 +22,20 @@ Install [Node.js](https://nodejs.org/) 22.13 or later (the LTS from nodejs.org) 
 
 | Client | How |
 | --- | --- |
-| ChatGPT desktop | Install [Node.js](https://nodejs.org/) 22.13 or later. Install **med-lit** from the `junhewk/med-lit-mcp` marketplace. This also installs a background service on this computer. When the notice says med-lit is ready, fully quit and reopen the app. In a normal Work chat, say **“@med-lit help me set up med-lit.”** See [setup](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#codex-and-chatgpt-desktop-the-plugin). |
-| Codex | `codex plugin marketplace add junhewk/med-lit-mcp`, then `codex plugin add med-lit@med-lit`. Start a new session and say **“Set up med-lit.”** |
-| Claude Code | `/plugin marketplace add junhewk/med-lit-mcp`, then `/plugin install med-lit@med-lit`. Start a new session and say **“Set up med-lit.”** |
-| Hermes | Run `npx -y med-lit-mcp@0.5.7 connect hermes` in a terminal. In Hermes, run `/reload mcp` (`/reload-mcp` on older versions) and say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
-| pi | Run `npx -y med-lit-mcp setup --client pi`, or the [install script](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md). See [med-lit in pi](https://github.com/junhewk/med-lit-mcp/blob/main/docs/pi.md). |
-| Claude Desktop | Install `med-lit-<version>.mcpb` from the [latest release](https://github.com/junhewk/med-lit-mcp/releases/latest) under **Settings → Extensions**, then switch it on. Chat and Cowork both use it, and it needs no Node.js. |
+| ChatGPT desktop | Install [Node.js](https://nodejs.org/) 22.13 or later. Install **Evidence Review** from the `junhewk/evidence-review` marketplace. This also installs a background service on this computer. When the notice says Evidence Review is ready, fully quit and reopen the app. In a normal Work chat, say **“@evidence-review help me set up Evidence Review.”** See [setup](https://github.com/junhewk/evidence-review/blob/main/docs/setup.md#codex-and-chatgpt-desktop-the-plugin). |
+| Codex | `codex plugin marketplace add junhewk/evidence-review`, then `codex plugin add evidence-review@med-lit`. Start a new session and say **“Set up Evidence Review.”** |
+| Claude Code | `/plugin marketplace add junhewk/evidence-review`, then `/plugin install evidence-review@med-lit`. Start a new session and say **“Set up Evidence Review.”** |
+| Hermes | Run `npx -y evidence-review@0.6.0 connect hermes` in a terminal. In Hermes, run `/reload mcp` (`/reload-mcp` on older versions) and say **“Set up Evidence Review.”** Enter email and keys in the private local browser form. |
+| pi | Run `npx -y evidence-review setup --client pi`, or the [install script](https://github.com/junhewk/evidence-review/blob/main/docs/setup.md). See [Evidence Review in pi](https://github.com/junhewk/evidence-review/blob/main/docs/pi.md). |
+| Claude Desktop | Install `evidence-review-<version>.mcpb` from the [latest release](https://github.com/junhewk/evidence-review/releases/latest) under **Settings → Extensions**, then switch it on. Chat and Cowork both use it, and it needs no Node.js. |
 
-Claude Code also supports `npx -y med-lit-mcp connect claude-code`. Credentials are stored in private local files and are not returned to the chat model. On the same computer and user account, these agents share med-lit's saved settings unless you choose separate configuration directories. Coming from 0.4.0 (`uvx med-lit-mcp`)? Your settings, reviews and bots carry over; see [Upgrading from 0.4.0](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#upgrading-from-040-and-earlier). See [Setup](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md) for every client, manual registration and updating.
+Claude Code also supports `npx -y evidence-review connect claude-code`. Credentials are stored in private local files and are not returned to the chat model. On the same computer and user account, these agents share Evidence Review's saved settings unless you choose separate configuration directories. Coming from 0.4.0 (`uvx med-lit-mcp`)? Your settings, reviews and bots carry over; see [Upgrading from 0.4.0](https://github.com/junhewk/evidence-review/blob/main/docs/setup.md#upgrading-from-040-and-earlier). See [Setup](https://github.com/junhewk/evidence-review/blob/main/docs/setup.md) for every client, manual registration and updating.
 
-**ChatGPT Work needs a connected computer.** The plugin alone can appear in the composer even when its tools are missing. Work uses the local HTTP service through the desktop app. Your reviews and database keys stay on this computer. ChatGPT receives the tool results, including evidence you ask it to read. See [connection troubleshooting](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#restore-the-med-lit-plugin-connection).
+**ChatGPT Work needs a connected computer.** The plugin alone can appear in the composer even when its tools are missing. Work uses the local HTTP service through the desktop app. Your reviews and database keys stay on this computer. ChatGPT receives the tool results, including evidence you ask it to read. See [connection troubleshooting](https://github.com/junhewk/evidence-review/blob/main/docs/setup.md#restore-the-evidence-review-plugin-connection).
 
 ## Use
 
-Ask your agent a research question. med-lit leads it through the review one step at a time, and stops for every decision that is yours:
+Ask your agent a research question. Evidence Review leads it through the review one step at a time, and stops for every decision that is yours:
 
 > How are large language models used in shared decision making in healthcare? Do a basic review.
 >
@@ -51,13 +51,21 @@ There are three modes:
 - **full** also fetches the included articles' full text and builds the evidence-linked wiki, then writes a report that can quote the full text.
 - **deep** runs full mode in rounds, like a bot's runs in one session. After each round the agent judges whether the included studies answer the question; if not, a revised search aimed at the gaps adds the best new articles, which are screened, fetched and added to the wiki, until the evidence is enough or the round limit is reached.
 
-The report is written for a reader who did not see the review: a short answer first, then the evidence by theme, how much to trust it, and how the review was done, with numbered references. Each cited study and quoted finding is checked against the stored articles, and the description of the search and screening comes from the review's own record. See [Running a review](https://github.com/junhewk/med-lit-mcp/blob/main/docs/workflow.md#research-modes).
+The report is written for a reader who did not see the review: a short answer first, then the evidence by theme, how much to trust it, and how the review was done, with numbered references. Each cited study and quoted finding is checked against the stored articles, and the description of the search and screening comes from the review's own record. See [Running a review](https://github.com/junhewk/evidence-review/blob/main/docs/workflow.md#research-modes).
 
 You can also run each stage yourself ("Screen it. Include … exclude …", "Fetch the included articles and build the wiki"). Each review is a self-contained project folder. Open it in Obsidian with *Open folder as vault*.
 
-**Full text from elsewhere.** When med-lit finds only an abstract but you know of a free PDF, ask the agent to add it. It stores the PDF from its address, or from a copy you downloaded in your browser when the site blocks automated downloads (`add_full_text`); for an issue or a collection, only the article's pages. To build the wiki only from articles read in full, ask for the project setting `wiki.full_text_only`. The report still covers every included article.
+**Full text from elsewhere.** When Evidence Review finds only an abstract but you know of a free PDF, ask the agent to add it. It stores the PDF from its address, or from a copy you downloaded in your browser when the site blocks automated downloads (`add_full_text`); for an issue or a collection, only the article's pages. To build the wiki only from articles read in full, ask for the project setting `wiki.full_text_only`. The report still covers every included article.
 
-**Long reviews in Claude Desktop and ChatGPT.** Clients that cannot hand work to subagents pause the wiki after a few tasks (`wiki.tasks_per_conversation`, 5 by default). Open a new conversation and say *Continue med-lit run \<run id\>*. For ChatGPT Work, keep the desktop app open and this computer connected. Everything is saved in the project folder. Do the same after reinstalling or updating the plugin, since an old conversation may no longer reach med-lit.
+**Long reviews in Claude Desktop and ChatGPT.** Clients that cannot hand work to subagents pause the wiki after a few tasks (`wiki.tasks_per_conversation`, 5 by default). Open a new conversation and say *Continue med-lit run \<run id\>*. For ChatGPT Work, keep the desktop app open and this computer connected. Everything is saved in the project folder. Do the same after reinstalling or updating the plugin, since an old conversation may no longer reach Evidence Review.
+
+## What's new in 0.6.0
+
+- **Renamed to Evidence Review.** The npm package is now `evidence-review`, with the `evidence-review` and `evidence-review-viewer` commands. The old `med-lit-mcp` package stays on npm as a deprecated shim that forwards to `evidence-review`, so existing `npx med-lit-mcp …` commands keep working. The plugin and its display name are now Evidence Review (`@evidence-review`).
+- **Existing installs update in place.** The Codex marketplace keeps the name `med-lit` and the Codex/ChatGPT Work server entry stays `[mcp_servers.med-lit]`; the Claude Desktop extension keeps its internal name `med-lit`. The legacy `med-lit` plugin remains listed (hidden from new installs) so 0.5.x installs update. After Hermes, Claude Code or pi saves the new `evidence-review` registration, the old `med-lit` entry is removed.
+- **Data and tools unchanged.** Settings, keys and reviews stay where they are (`~/.config/med-lit-mcp`, `~/.local/share/med-lit-mcp`, `~/med-lit`, `.med-lit/`, `med-lit.settings.json`), and the tools keep their names (`med_lit_read`, `med_lit_run`, `med_lit_bot`, `med_lit_settings`). New `EVIDENCE_REVIEW_*` environment names (for example `EVIDENCE_REVIEW_CONFIG_DIR`) are accepted and normalized to the existing `MED_LIT_*` settings at startup.
+- **Updating.** Refresh the marketplace and update the Evidence Review plugin in ChatGPT desktop. For Hermes, Claude Code or pi, run `npx -y evidence-review@0.6.0 connect <agent>` again. For each scheduled bot, run `npx -y evidence-review@0.6.0 setup bot --edit "<project name>"` and choose **7. done**. In Claude Desktop, install `evidence-review-0.6.0.mcpb` from this release.
+- **Fixed.** `evidence-review-viewer` no longer passes `viewer` to the server twice.
 
 ## What's new in 0.5.7
 

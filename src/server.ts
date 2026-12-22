@@ -303,7 +303,7 @@ export async function check(def = definition(), toolCount = def.tools.length): P
   return 0;
 }
 
-const USAGE = "usage: med-lit-mcp [-h] [--version] [--check]";
+const USAGE = "usage: evidence-review [-h] [--version] [--check]";
 const OPTIONS = ["--help", "--version", "--check"];
 
 /** argparse's reading of an option: exact, or an unambiguous prefix of a long option. */
@@ -315,7 +315,7 @@ function option(arg: string): string | null {
 }
 
 /**
- * The server command: `med-lit-mcp [mcp] [--check] [--version]` (server.py main without setup/keys,
+ * The server command: `evidence-review [mcp] [--check] [--version]` (server.py main without setup/keys,
  * which src/cli.ts dispatches). argparse acts on -h and --version as it reaches them, before it
  * reports unrecognized arguments.
  */
@@ -333,20 +333,20 @@ export async function main(argv: string[]): Promise<number> {
     const name = option(arg);
     if (name === "--help") {
       // Description: Python's listed "setup, keys"; the port adds connect and remove.
-      process.stdout.write(`${USAGE}\n\nmed-lit-mcp stdio MCP server. Other commands: setup, keys, connect, remove.\n\n`
+      process.stdout.write(`${USAGE}\n\nevidence-review stdio MCP server. Other commands: setup, keys, connect, remove.\n\n`
         + "options:\n  -h, --help  show this help message and exit\n  --version   show program's version number and exit\n"
         + "  --check     Print configuration and exit\n");
       return 0;
     }
     if (name === "--version") {
-      process.stdout.write(`med-lit-mcp ${VERSION}\n`);
+      process.stdout.write(`evidence-review ${VERSION}\n`);
       return 0;
     }
     if (name === "--check") checkRequested = true;
     else unknown.push(arg);
   }
   if (unknown.length) {
-    process.stderr.write(`${USAGE}\nmed-lit-mcp: error: unrecognized arguments: ${unknown.join(" ")}\n`);
+    process.stderr.write(`${USAGE}\nevidence-review: error: unrecognized arguments: ${unknown.join(" ")}\n`);
     return 2;
   }
   const def = definition();

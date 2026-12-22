@@ -1,8 +1,8 @@
 /**
- * Build the med-lit-mcp command:  pnpm build  (node --import tsx scripts/build.mts)
+ * Build the evidence-review command:  pnpm build  (node --import tsx scripts/build.mts)
  *
  * Bundles src/main.ts (the MCP server, setup, keys, connect/remove, the viewer and the background
- * search engine) into one ES module, server/med-lit-mcp.mjs, beside the files it reads at run time:
+ * search engine) into one ES module, server/evidence-review.mjs, beside the files it reads at run time:
  * the setup form and viewer pages, pdf.js's data folders, and the bundled packages' licences. The
  * result runs on plain Node 22.13 or later with no install step. server/ is a build output.
  * The scan below fails the build on private-network addresses or local home paths.
@@ -13,7 +13,7 @@ import { build } from "esbuild";
 
 const repo = path.resolve(import.meta.dirname, "..");
 const out = path.join(repo, "server");
-const entry = "med-lit-mcp.mjs";
+const entry = "evidence-review.mjs";
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
@@ -29,10 +29,12 @@ const result = await build({
 });
 fs.chmodSync(path.join(out, entry), 0o755);
 
-// `med-lit-viewer` runs the same bundle as `med-lit-mcp viewer`.
-fs.writeFileSync(path.join(out, "med-lit-viewer.mjs"),
-  "#!/usr/bin/env node\nprocess.argv.splice(2, 0, \"viewer\");\nawait import(\"./med-lit-mcp.mjs\");\n");
-fs.chmodSync(path.join(out, "med-lit-viewer.mjs"), 0o755);
+// `evidence-review-viewer` runs the same bundle as `evidence-review viewer`. The bundle's run()
+// dispatches on this file's name and passes "viewer" once; splicing it here as well would pass it
+// twice (the 0.5.x double-viewer bug), so this wrapper only imports.
+fs.writeFileSync(path.join(out, "evidence-review-viewer.mjs"),
+  "#!/usr/bin/env node\nawait import(\"./evidence-review.mjs\");\n");
+fs.chmodSync(path.join(out, "evidence-review-viewer.mjs"), 0o755);
 
 for (const page of ["setup", "viewer"]) {
   const from = path.join(repo, "src", page, "index.html");
@@ -57,7 +59,7 @@ for (const name of packages) {
   licences.push(`## ${name} ${meta.version} (${meta.license})\n\n${licence ? fs.readFileSync(path.join(root, licence), "utf8").trim() : "(no licence file in the package)"}\n`);
 }
 fs.writeFileSync(path.join(out, "THIRD_PARTY_LICENSES.md"),
-  "# Bundled third-party packages\n\nserver/med-lit-mcp.mjs and server/pdfjs-dist/ include the following packages.\n\n" + licences.join("\n"));
+  "# Bundled third-party packages\n\nserver/evidence-review.mjs and server/pdfjs-dist/ include the following packages.\n\n" + licences.join("\n"));
 
 const forbidden: Array<[string, RegExp]> = [
   ["private-network address", /\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b/],

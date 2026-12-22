@@ -50,7 +50,7 @@ describe("connect", () => {
     patch(c, serviceHooks, "delay", async () => {});
     patch(c, serviceHooks, "ready", async () => true);
     patch(c, serviceHooks, "checkPort", async () => {});
-    const entry = path.join(c.root, "server", "med-lit-mcp.mjs");
+    const entry = path.join(c.root, "server", "evidence-review.mjs");
     fs.mkdirSync(path.dirname(entry), { recursive: true });
     fs.writeFileSync(entry, "first");
     fs.mkdirSync(path.dirname(codexFile()), { recursive: true });
@@ -65,7 +65,7 @@ describe("connect", () => {
     const result = await connect();
     assert.equal(result.code, 0, result.err);
     assert.match(result.out, /connected.*new Work chat/);
-    assert.match(result.out, /node server\/med-lit-mcp\.mjs remove codex/);
+    assert.match(result.out, /node server\/evidence-review\.mjs remove codex/);
     const text = fs.readFileSync(codexFile(), "utf8");
     assert.ok(text.startsWith(original));
     const token = fs.readFileSync(tokenPath(), "utf8").trim();
@@ -98,7 +98,7 @@ describe("connect", () => {
     assert.equal(removed.code, 0, removed.err);
     assert.ok(!fs.existsSync(tokenPath()));
     assert.equal(fs.readFileSync(codexFile(), "utf8"), original);
-    assert.equal((await run("remove", "codex")).out, "Codex had no med-lit server.\n");
+    assert.equal((await run("remove", "codex")).out, "Codex had no Evidence Review server.\n");
   });
 
   test("the installer setup flag selects HTTP without a Codex CLI executable", async () => {
@@ -640,7 +640,8 @@ describe("connect", () => {
     assert.equal(result.code, 0, result.err);
     assert.match(result.out, /setup --terminal --no-register/);
     const written = JSON.parse(fs.readFileSync(piFile(), "utf8"));
-    assert.deepEqual(written.mcpServers["med-lit"].args.slice(-3), ["-y", `med-lit-mcp@${VERSION}`, "mcp"]);
+    assert.deepEqual(written.mcpServers["evidence-review"].args.slice(-3), ["-y", `evidence-review@${VERSION}`, "mcp"]);
+    assert.equal(written.mcpServers["med-lit"], undefined);
     assert.deepEqual(written.mcpServers.other, { command: "x" });
     assert.equal((await run("remove", "pi")).code, 0);
     assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(piFile(), "utf8")).mcpServers), ["other"]);
@@ -651,7 +652,7 @@ describe("connect", () => {
     patch(c, setup.hooks, "findHermes", () => null);
     const missing = await run("connect", "hermes");
     assert.equal(missing.code, 1);
-    assert.equal(missing.err, "Hermes was not found. Install it before connecting med-lit.\n");
+    assert.equal(missing.err, "Hermes was not found. Install it before connecting Evidence Review.\n");
     assert.equal((await run("remove", "hermes")).out, "Hermes was not found; nothing to remove.\n");
     const calls: unknown[][] = [];
     patch(c, setup.hooks, "which", (name: string) => (name === "claude" ? "/opt/claude" : name === "npx" ? "/opt/node/bin/npx" : null));
@@ -661,8 +662,8 @@ describe("connect", () => {
     });
     const result = await run("connect", "claude-code");
     assert.equal(result.code, 0);
-    assert.deepEqual(calls, [["claude-code", "/opt/claude", ["-y", `med-lit-mcp@${VERSION}`, "mcp"], true]]);
-    assert.match(result.out, /Start a new conversation in Claude Code, then say "Set up med-lit"/i);
+    assert.deepEqual(calls, [["claude-code", "/opt/claude", ["-y", `evidence-review@${VERSION}`, "mcp"], true]]);
+    assert.match(result.out, /Start a new conversation in Claude Code, then say "Set up Evidence Review"/i);
   });
 
   test("arguments are checked", async () => {
@@ -673,6 +674,6 @@ describe("connect", () => {
     assert.equal((await run("remove", "codex", "--dev", "x")).code, 2);
     const help = await run("connect", "--help");
     assert.equal(help.code, 0);
-    assert.match(help.out, /^usage: med-lit-mcp connect AGENT/);
+    assert.match(help.out, /^usage: evidence-review connect AGENT/);
   });
 });

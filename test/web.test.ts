@@ -1,4 +1,4 @@
-/** tests/test_web.py, plus the med-lit-viewer command line. */
+/** tests/test_web.py, plus the evidence-review-viewer command line. */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
@@ -72,7 +72,7 @@ describe("WebTests", () => {
   });
 });
 
-describe("med-lit-viewer command line (new in the port)", () => {
+describe("evidence-review-viewer command line (new in the port)", () => {
   useCase({ project: false });
 
   async function run(argv: string[]): Promise<{ code: unknown; out: string; err: string }> {
@@ -90,15 +90,15 @@ describe("med-lit-viewer command line (new in the port)", () => {
   test("help and errors are argparse's", async () => {
     const help = await run(["--help"]);
     assert.equal(help.code, 0);
-    assert.ok(help.out.startsWith("usage: med-lit-viewer [-h]"), help.out);
+    assert.ok(help.out.startsWith("usage: evidence-review-viewer [-h]"), help.out);
     const bad = await run(["--port", "x"]);
     assert.equal(bad.code, 2);
-    assert.ok(bad.err.endsWith("med-lit-viewer: error: argument --port: invalid int value: 'x'\n"), bad.err);
+    assert.ok(bad.err.endsWith("evidence-review-viewer: error: argument --port: invalid int value: 'x'\n"), bad.err);
   });
 
   test("the bundled viewer page is the Python one", () => {
     const page = new URL("../src/viewer/index.html", import.meta.url);
     assert.ok(fs.readFileSync(page, "utf8").includes("<"));
-    assert.ok(fs.readFileSync(new URL("../src/setup/index.html", import.meta.url), "utf8").includes("med-lit"));
+    assert.ok(fs.readFileSync(new URL("../src/setup/index.html", import.meta.url), "utf8").includes("Evidence Review"));
   });
 });

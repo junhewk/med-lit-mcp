@@ -1,0 +1,21 @@
+{
+  "name": "evidence-review",
+  "version": "0.6.0",
+  "description": "Staged, auditable medical literature reviews that build an evidence-linked Obsidian wiki.",
+  "author": {
+    "name": "Junhewk Kim"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "repository": "https://github.com/junhewk/evidence-review",
+  "mcpServers": {
+    "evidence-review": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "evidence-review@0.6.0",
+        "mcp"
+      ]
+    }
+  }
+}

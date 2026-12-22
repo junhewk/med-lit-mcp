@@ -318,10 +318,12 @@ function stageCopy(sourceEntry: string, installed: string) {
   fs.mkdirSync(path.dirname(dir), { recursive: true });
   const staging = fs.mkdtempSync(dir + ".tmp-");
   try {
-    for (const name of ["setup", "viewer", "pdfjs-dist", "THIRD_PARTY_LICENSES.md", "med-lit-viewer.mjs"]) {
+    for (const name of ["setup", "viewer", "pdfjs-dist", "THIRD_PARTY_LICENSES.md", "evidence-review-viewer.mjs"]) {
       const source = path.join(path.dirname(sourceEntry), name);
       if (fs.existsSync(source)) fs.cpSync(source, path.join(staging, name), { recursive: true });
     }
+    // The installed copy keeps the med-lit-mcp.mjs name: windows_task.ts, check-work-windows.mts
+    // and existing 0.5.x state entries all validate that exact basename.
     fs.copyFileSync(sourceEntry, path.join(staging, "med-lit-mcp.mjs"));
     fs.renameSync(staging, dir);
   } finally {
@@ -331,9 +333,15 @@ function stageCopy(sourceEntry: string, installed: string) {
 
 export async function installService(token: string, dev: string | null, register: () => void, onValidated?: () => void) {
   if (!["darwin", "linux", "win32"].includes(serviceHooks.platform)) throw new ValueError("Unsupported service platform.");
-  const source = dev ? path.resolve(dev, "server/med-lit-mcp.mjs") : entryPath();
-  if (path.basename(source) !== "med-lit-mcp.mjs" || !fs.existsSync(source)) {
-    throw new ValueError("Use the installed med-lit package or --dev with a built checkout.");
+  // The source bundle is server/evidence-review.mjs since 0.6.0; a 0.5.x checkout's
+  // server/med-lit-mcp.mjs is still accepted so an upgrade can run from either build.
+  const source = dev
+    ? (fs.existsSync(path.resolve(dev, "server/evidence-review.mjs"))
+        ? path.resolve(dev, "server/evidence-review.mjs")
+        : path.resolve(dev, "server/med-lit-mcp.mjs"))
+    : entryPath();
+  if (!["evidence-review.mjs", "med-lit-mcp.mjs"].includes(path.basename(source)) || !fs.existsSync(source)) {
+    throw new ValueError("Use the installed Evidence Review package or --dev with a built checkout.");
   }
   const digest = createHash("sha256").update(fs.readFileSync(source)).digest("hex").slice(0, 16);
   const entry = path.join(configDir(), "work-server", VERSION + "-" + digest, "med-lit-mcp.mjs");

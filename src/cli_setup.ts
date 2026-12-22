@@ -14,7 +14,10 @@ import * as keys from "./keys.ts";
 import * as settings from "./settings.ts";
 import { VERSION } from "./version.ts";
 
-export const SERVER_NAME = "med-lit";
+/** The server name registered with Hermes, Claude Code and pi since the 0.6.0 rename. */
+export const SERVER_NAME = "evidence-review";
+/** The pre-rename name, removed from those clients after a new registration succeeds. */
+const LEGACY_SERVER_NAME = "med-lit";
 const NOT_SPACE = `[^@${PY_WS}]`;
 const EMAIL_SOURCE = `^${NOT_SPACE}+@${NOT_SPACE}+\\.${NOT_SPACE}+`;
 /** EMAIL.match(): Python's `$` also matches before a final newline. */
@@ -183,19 +186,19 @@ export function executable(file: string): boolean {
  * checkout). npx is found on PATH, else in Hermes Desktop's bundled Node, which is not on PATH. The
  * command starts npm's npx script with the Node beside it, by absolute paths, so a client whose PATH
  * lacks Node's folder (desktop apps started from the dock or Start menu) can still start it;
- * clients.serverEnvironment adds that folder to the server's PATH for the med-lit-mcp program npx
+ * clients.serverEnvironment adds that folder to the server's PATH for the evidence-review program npx
  * runs, which starts with `#!/usr/bin/env node`.
  */
 export function serverCommand(dev: string | null): string[] {
   if (dev) {
-    return [process.execPath, path.join(resolvePath(expanduser(dev)), "server", "med-lit-mcp.mjs"), "mcp"];
+    return [process.execPath, path.join(resolvePath(expanduser(dev)), "server", "evidence-review.mjs"), "mcp"];
   }
   const npx = hooks.which("npx") ?? hermesNpx();
   if (!npx) {
     // 2.2 exception: was "uvx was not found. Install uv first: https://docs.astral.sh/uv/getting-started/installation/"
     throw new SystemExit("npx was not found. Install Node.js first: https://nodejs.org/");
   }
-  return [...npxLauncher(npx), "-y", `med-lit-mcp@${VERSION}`, "mcp"];
+  return [...npxLauncher(npx), "-y", `evidence-review@${VERSION}`, "mcp"];
 }
 
 /**
@@ -352,8 +355,8 @@ export async function setHermesConfig(hermesCommand: string[], key: string, valu
   }
 }
 
-/** Add med-lit to the selected Hermes profile. Return a diagnostic if registration fails. */
-export async function addHermesServer(hermesCommand: string[], command: string[], envArgs: string[]): Promise<string | null> {
+/** Add the server to the selected Hermes profile. Return a diagnostic if registration fails. */
+export async function addHermesServer(hermesCommand: string[], command: string[], envArgs: string[], serverName: string = SERVER_NAME): Promise<string | null> {
   const add = [...hermesCommand, "mcp", "add"];
   const help = await run([...add, "--help"]);
   // Hermes releases that advertise the flag can extend the initial discovery probe.
@@ -364,7 +367,7 @@ export async function addHermesServer(hermesCommand: string[], command: string[]
   // For an existing entry, approve overwrite, then take the default (enable all tools
   // on success, keep the old entry on a failed probe). A fresh add asks only once.
   const added = await run(
-    [...add, SERVER_NAME, "--command", command[0], ...timeoutArgs, "--env", ...envArgs, "--args", ...command.slice(1)],
+    [...add, serverName, "--command", command[0], ...timeoutArgs, "--env", ...envArgs, "--args", ...command.slice(1)],
     "y\n\n",
   );
   const output = stripVTControlCharacters(added.stdout + "\n" + added.stderr);
@@ -373,17 +376,29 @@ export async function addHermesServer(hermesCommand: string[], command: string[]
   }
   const disabled = output.includes("(disabled)");
   if (!supportsFlag) {
-    const key = `mcp_servers.${SERVER_NAME}.connect_timeout`;
+    const key = `mcp_servers.${serverName}.connect_timeout`;
     const error = await setHermesConfig(hermesCommand, key, timeout);
     if (error !== null) {
-      const status = disabled ? "Hermes saved med-lit as disabled." : "Hermes saved med-lit.";
+      const status = disabled ? `Hermes saved ${serverName} as disabled.` : `Hermes saved ${serverName}.`;
       return `${status} Setting ${key} failed.\n${error}`;
     }
   }
   if (disabled) {
-    return `Hermes saved med-lit as disabled. Test the server before enabling it.\n${tail(pyStrip(added.stderr || added.stdout), 500)}`;
+    return `Hermes saved ${serverName} as disabled. Test the server before enabling it.\n${tail(pyStrip(added.stderr || added.stdout), 500)}`;
   }
   return null;
+}
+
+/** Remove the pre-rename 'med-lit' entry from one Hermes profile once the new one is saved.
+ *  A failed cleanup is a note, never a failure of the registration. */
+async function removeLegacyServer(hermesCommand: string[], name: string): Promise<string> {
+  const listed = (await run([...hermesCommand, "mcp", "list"])).stdout;
+  if (!new RegExp(`^[${PY_WS}]*${escapeRegExp(name)}[${PY_WS}]`, "mu").test(listed)) return "";
+  const result = await run([...hermesCommand, "mcp", "remove", name], "y\n");
+  if (result.returncode !== 0) {
+    return `\nThe legacy '${name}' entry could not be removed (${tail(pyStrip(result.stderr || result.stdout), 200)}); remove it with: ${hermesCommand.concat("mcp", "remove", name).join(" ")}.`;
+  }
+  return `\nRemoved the legacy '${name}' entry.`;
 }
 
 export async function registerHermes(hermes: string, command: string[], console: Console): Promise<string> {
@@ -396,16 +411,21 @@ export async function registerHermes(hermes: string, command: string[], console:
   const envArgs = Object.entries(clients.serverEnvironment(command, "hermes")).map(([name, value]) => `${name}=${value}`);
   const error = await addHermesServer([hermes], command, envArgs);
   if (error) return `Hermes registration failed:\n${error}`;
-  return "registered with Hermes. Run /reload mcp (alias /reload-mcp) in open sessions";
+  const note = await removeLegacyServer([hermes], LEGACY_SERVER_NAME);
+  return "registered with Hermes. Run /reload mcp (alias /reload-mcp) in open sessions" + note;
 }
 
-/** Remove med-lit from Hermes (new in the port, for `med-lit-mcp remove hermes`); true when it was there. */
+/** Remove the server (and the legacy 'med-lit' entry) from Hermes; true when one was there. */
 export async function unregisterHermes(hermes: string): Promise<boolean> {
   const listed = (await run([hermes, "mcp", "list"])).stdout;
-  if (!new RegExp(`^[${PY_WS}]*${escapeRegExp(SERVER_NAME)}[${PY_WS}]`, "mu").test(listed)) return false;
-  const result = await run([hermes, "mcp", "remove", SERVER_NAME], "y\n");
-  if (result.returncode !== 0) throw new ValueError(`Hermes could not remove med-lit:\n${tail(pyStrip(result.stderr || result.stdout), 500)}`);
-  return true;
+  let removed = false;
+  for (const name of [SERVER_NAME, LEGACY_SERVER_NAME]) {
+    if (!new RegExp(`^[${PY_WS}]*${escapeRegExp(name)}[${PY_WS}]`, "mu").test(listed)) continue;
+    const result = await run([hermes, "mcp", "remove", name], "y\n");
+    if (result.returncode !== 0) throw new ValueError(`Hermes could not remove ${name}:\n${tail(pyStrip(result.stderr || result.stdout), 500)}`);
+    removed = true;
+  }
+  return removed;
 }
 
 export async function registerClaudeCode(claude: string, command: string[], console: Console): Promise<string> {
@@ -420,15 +440,27 @@ export async function registerClaudeCode(claude: string, command: string[], cons
   if (result.returncode !== 0) {
     return `Claude Code registration failed:\n${tail(pyStrip(result.stderr || result.stdout), 500)}`;
   }
-  return "registered with Claude Code (all projects); restart Claude Code sessions";
+  // The legacy entry goes only after the new registration is saved; a failed cleanup is a note.
+  let note = "";
+  if ((await run([claude, "mcp", "get", LEGACY_SERVER_NAME])).returncode === 0) {
+    const removed = await run([claude, "mcp", "remove", LEGACY_SERVER_NAME, "--scope", "user"]);
+    note = removed.returncode === 0
+      ? `\nRemoved the legacy '${LEGACY_SERVER_NAME}' entry.`
+      : `\nThe legacy '${LEGACY_SERVER_NAME}' entry could not be removed (${tail(pyStrip(removed.stderr || removed.stdout), 200)}); remove it with: claude mcp remove ${LEGACY_SERVER_NAME} --scope user.`;
+  }
+  return "registered with Claude Code (all projects); restart Claude Code sessions" + note;
 }
 
-/** Remove med-lit from Claude Code's user scope (new in the port, for `med-lit-mcp remove claude-code`). */
+/** Remove the server and the legacy 'med-lit' entry from Claude Code's user scope. */
 export async function unregisterClaudeCode(claude: string): Promise<boolean> {
-  if ((await run([claude, "mcp", "get", SERVER_NAME])).returncode !== 0) return false;
-  const result = await run([claude, "mcp", "remove", SERVER_NAME, "--scope", "user"]);
-  if (result.returncode !== 0) throw new ValueError(`Claude Code could not remove med-lit:\n${tail(pyStrip(result.stderr || result.stdout), 500)}`);
-  return true;
+  let removed = false;
+  for (const name of [SERVER_NAME, LEGACY_SERVER_NAME]) {
+    if ((await run([claude, "mcp", "get", name])).returncode !== 0) continue;
+    const result = await run([claude, "mcp", "remove", name, "--scope", "user"]);
+    if (result.returncode !== 0) throw new ValueError(`Claude Code could not remove ${name}:\n${tail(pyStrip(result.stderr || result.stdout), 500)}`);
+    removed = true;
+  }
+  return removed;
 }
 
 export async function registerClient(name: string, executablePath: string, command: string[], console: Console): Promise<string> {
@@ -531,7 +563,7 @@ export async function setup(args: SetupArgs, console: Console): Promise<number> 
       // Explicit connect: installWork clears an earlier opt-out once the entry passes
       // validation, and clears the failure memory on success.
       await (await import("./work_dialog.ts")).installWork(args.dev);
-      return "Connected med-lit to Codex and ChatGPT desktop through the local service.";
+      return "Connected Evidence Review to Codex and ChatGPT desktop through the local service.";
     }
     command ??= serverCommand(args.dev);
     return hooks.registerClient(name, executable, command, console);
@@ -547,7 +579,7 @@ export async function setup(args: SetupArgs, console: Console): Promise<number> 
       if (http && name === "codex") found = "desktop";
       else if (name === "hermes") found = hooks.findHermes();
       else found = hooks.which(name === "claude-code" ? "claude" : name);
-      if (!found) throw new ValueError(`${clients.CLIENT_NAMES[name]} was not found. Install it before connecting med-lit.`);
+      if (!found) throw new ValueError(`${clients.CLIENT_NAMES[name]} was not found. Install it before connecting Evidence Review.`);
       const message = await register(name, found);
       print(message);
       if (message.includes("failed")) return 1;
@@ -556,13 +588,13 @@ export async function setup(args: SetupArgs, console: Console): Promise<number> 
       const names = unique(args.client!).map(name => clients.CLIENT_NAMES[name]).join(", ");
       const conversation = args.client!.includes("hermes") ? "Use a new or reloaded chat" : "Start a new conversation";
       print(`Connected. ${conversation} in ${names}, `
-        + 'then say "Set up med-lit". Enter email and keys only in the private form it opens, never in chat.');
+        + 'then say "Set up Evidence Review". Enter email and keys only in the private form it opens, never in chat.');
       return 0;
     }
   }
   if (args.ui) return hooks.uiMain(args);
   keys.loadIntoEnviron();
-  print("med-lit-mcp setup. Settings go to", keys.configDir());
+  print("Evidence Review setup. Settings go to", keys.configDir());
   let email = args.email || (await console.text("Contact email for PubMed and Unpaywall", process.env.NCBI_EMAIL ?? ""));
   while (!EMAIL.test(email || "")) {
     if (console.assumeYes) throw new SystemExit("A valid --email is required with --yes");
@@ -603,7 +635,7 @@ export async function setup(args: SetupArgs, console: Console): Promise<number> 
       failed = true;
       continue;
     }
-    const prompt = http && name === "codex" ? "Install the med-lit login service for Codex and ChatGPT?" : `Register med-lit with ${name}?`;
+    const prompt = http && name === "codex" ? "Install the Evidence Review login service for Codex and ChatGPT?" : `Register Evidence Review with ${name}?`;
     if (!(await console.confirm(prompt))) continue;
     const message = await register(name, executablePath);
     failed ||= message.includes("failed");
@@ -657,7 +689,7 @@ export async function keysCommand(args: KeysArgs, console: Console): Promise<num
 // ---------------------------------------------------------------------------------------------
 // Command line (argparse, with Python's texts)
 
-const MAIN_USAGE = "usage: med-lit-mcp [-h] {setup,keys} ...";
+const MAIN_USAGE = "usage: evidence-review [-h] {setup,keys} ...";
 const MAIN_HELP = `${MAIN_USAGE}
 
 positional arguments:
@@ -669,7 +701,7 @@ positional arguments:
 options:
   -h, --help    show this help message and exit
 `;
-const SETUP_USAGE = `usage: med-lit-mcp setup [-h] [--email EMAIL] [--projects-dir PROJECTS_DIR]
+const SETUP_USAGE = `usage: evidence-review setup [-h] [--email EMAIL] [--projects-dir PROJECTS_DIR]
                          [--client {hermes,claude-code,codex,pi,chatgpt}]
                          [--ui] [--terminal] [--no-register] [--dev CHECKOUT]
                          [--yes]`;
@@ -690,7 +722,7 @@ options:
   --dev CHECKOUT        Run the server from a source checkout (development)
   --yes                 Accept defaults without asking (keys are skipped)
 `;
-const KEYS_USAGE = "usage: med-lit-mcp keys [-h] [{list,set,remove,test}] [name]";
+const KEYS_USAGE = "usage: evidence-review keys [-h] [{list,set,remove,test}] [name]";
 const KEYS_HELP = `${KEYS_USAGE}
 
 positional arguments:
@@ -701,7 +733,7 @@ positional arguments:
 options:
   -h, --help            show this help message and exit
 `;
-const BOT_USAGE = `usage: med-lit-mcp setup bot [-h] [--edit PROJECT] [--from-run RUN_ID]
+const BOT_USAGE = `usage: evidence-review setup bot [-h] [--edit PROJECT] [--from-run RUN_ID]
                              [--name NAME] [--schedule CRON] [--dev CHECKOUT]
                              [--yes]`;
 const BOT_HELP = `${BOT_USAGE}
@@ -721,12 +753,12 @@ options:
 
 const HELP = { dest: "help", flags: ["-h", "--help"], action: "help" as const };
 
-const mainParser = () => new ArgumentParser("med-lit-mcp", MAIN_USAGE, MAIN_HELP, [
+const mainParser = () => new ArgumentParser("evidence-review", MAIN_USAGE, MAIN_HELP, [
   HELP,
   { dest: "command", choices: ["setup", "keys"] },
 ]);
 
-const setupParser = () => new ArgumentParser("med-lit-mcp setup", SETUP_USAGE, SETUP_HELP, [
+const setupParser = () => new ArgumentParser("evidence-review setup", SETUP_USAGE, SETUP_HELP, [
   HELP,
   { dest: "email", flags: ["--email"] },
   { dest: "projects_dir", flags: ["--projects-dir"] },
@@ -739,13 +771,13 @@ const setupParser = () => new ArgumentParser("med-lit-mcp setup", SETUP_USAGE, S
   { dest: "yes", flags: ["--yes"], action: "true" },
 ]);
 
-const keysParser = () => new ArgumentParser("med-lit-mcp keys", KEYS_USAGE, KEYS_HELP, [
+const keysParser = () => new ArgumentParser("evidence-review keys", KEYS_USAGE, KEYS_HELP, [
   HELP,
   { dest: "action", choices: ["list", "set", "remove", "test"] },
   { dest: "name" },
 ]);
 
-export const botParser = () => new ArgumentParser("med-lit-mcp setup bot", BOT_USAGE, BOT_HELP, [
+export const botParser = () => new ArgumentParser("evidence-review setup bot", BOT_USAGE, BOT_HELP, [
   HELP,
   { dest: "edit", flags: ["--edit"] },
   { dest: "from_run", flags: ["--from-run"] },

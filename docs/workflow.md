@@ -2,7 +2,7 @@
 
 ## Before your first review
 
-After [registering med-lit](setup.md), say “Set up med-lit” in Hermes, Claude Code or Codex.
+After [registering Evidence Review](setup.md), say “Set up Evidence Review” in Hermes, Claude Code or Codex.
 Your agent opens a local browser form for your contact email, reviews folder and optional database
 keys. Enter them there, select **Save settings**, then return to the conversation. The agent can
 check whether configuration is complete without receiving the values you entered. Keep credentials
@@ -105,7 +105,7 @@ You can also run each stage yourself. The server's instructions tell the agent t
 >
 > **Agent:** `fetch_articles`, then `wiki_tasks`, which hands each article and each batch of entity pages to a fresh subagent, then `export_wiki`.
 
-Claude Code also exposes the guided prompts `/mcp__med-lit__research_question` (the whole review), `plan_search`, `screen_run` and `build_wiki`.
+Claude Code also exposes the guided prompts `/mcp__Evidence Review__research_question` (the whole review), `plan_search`, `screen_run` and `build_wiki`.
 
 ## Search
 
@@ -128,7 +128,7 @@ Claude Code also exposes the guided prompts `/mcp__med-lit__research_question` (
 
 Fetch tries PMC full text (NCBI, then Europe PMC). For articles without a PMCID it asks [Unpaywall](https://unpaywall.org) for legal open-access copies of the DOI, preferring a PMC copy and otherwise extracting text from an open-access PDF. The abstract is the last resort, and abstract-only articles are always labelled as such. Articles you included yourself (`review_article`) are fetched first, then the rest in search-rank order, so a `fetch.limit` keeps your own choices and then the best-ranked. Articles skipped for the limit are fetched once it is raised or removed. The source, license and version (published, accepted or submitted) of each full text are recorded. To retry abstract-only articles later, ask for a fetch with `retry_abstract_only`.
 
-Some open copies are outside what PMC and Unpaywall know: a journal's own free PDF, or an article reprinted in a collection. `add_full_text` stores one as the article's full text, from its URL or, for sites that refuse automated downloads, from a PDF you downloaded in your browser (the agent passes its path, with the URL where it is published). For a PDF that holds more than the article, such as an issue, give the article's first and last PDF page. The text must name the article's title or DOI; if it does not and you confirm it is the article, the agent passes `confirmed=true`, and that is recorded. The article then counts as full text everywhere, and the wiki reads it again. Agents are told to use this rather than read such copies themselves: the wiki and the report use only text med-lit stores, so they can check every quotation.
+Some open copies are outside what PMC and Unpaywall know: a journal's own free PDF, or an article reprinted in a collection. `add_full_text` stores one as the article's full text, from its URL or, for sites that refuse automated downloads, from a PDF you downloaded in your browser (the agent passes its path, with the URL where it is published). For a PDF that holds more than the article, such as an issue, give the article's first and last PDF page. The text must name the article's title or DOI; if it does not and you confirm it is the article, the agent passes `confirmed=true`, and that is recorded. The article then counts as full text everywhere, and the wiki reads it again. Agents are told to use this rather than read such copies themselves: the wiki and the report use only text Evidence Review stores, so they can check every quotation.
 
 ## Wiki
 
@@ -175,7 +175,7 @@ Tool descriptions are kept to a line each, and the detailed rules for each stage
 ## Viewer (optional)
 
 ```bash
-npx -y med-lit-mcp viewer --port 3000
+npx -y evidence-review viewer --port 3000
 ```
 
 The viewer lists the runs of every known project, with screening reasons and evidence, fetched text and each project's wiki pages, and lets researchers record manual screening decisions. It binds to `127.0.0.1`. For remote access, put it behind an authenticated reverse proxy or a private network such as Tailscale.

@@ -22,7 +22,7 @@ Things to know:
 
 ## Entity types, roles and relationships
 
-The wiki is a small knowledge graph. Its model follows the lightweight ontology of the [Simple Graph Builder](https://github.com/junhewk/simple-graph-builder) Obsidian plugin: a few fixed entity types, free-form relationship verbs, and a detail note on each relationship. That plugin's types are general-purpose, so med-lit-mcp uses medical types, each refining exactly one of the plugin's types. The full contract is in [ontology.md](ontology.md).
+The wiki is a small knowledge graph. Its model follows the lightweight ontology of the [Simple Graph Builder](https://github.com/junhewk/simple-graph-builder) Obsidian plugin: a few fixed entity types, free-form relationship verbs, and a detail note on each relationship. That plugin's types are general-purpose, so evidence-review uses medical types, each refining exactly one of the plugin's types. The full contract is in [ontology.md](ontology.md).
 
 | Type | Covers | Plugin type |
 |---|---|---|
@@ -43,4 +43,4 @@ The wiki is a small knowledge graph. Its model follows the lightweight ontology 
 
 The ontology is designed so that the [Simple Graph Builder](https://github.com/junhewk/simple-graph-builder) plugin can import a project's graph into your own vault, with typed relationships and their evidence. Every export also writes the graph to `.med-lit/sgb-export.json` for that importer, in step with the pages ([format](ontology.md#graph-export)).
 
-Until your version of the plugin imports med-lit projects, if you open a project inside a vault where that plugin runs, add the project folder to its *Analysis Exclusions*. Otherwise it would re-extract entities from these pages with its own LLM, creating a second, unsourced copy of the graph.
+Until your version of the plugin imports Evidence Review projects, if you open a project inside a vault where that plugin runs, add the project folder to its *Analysis Exclusions*. Otherwise it would re-extract entities from these pages with its own LLM, creating a second, unsourced copy of the graph.

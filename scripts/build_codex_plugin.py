@@ -1,7 +1,8 @@
-"""Copy the freshly built server into the Codex plugin and pack a test ZIP. Run via npm run build:codex-plugin.
+"""Copy the freshly built server into the Codex plugins and pack a test ZIP. Run via pnpm build:codex-plugin.
 
-plugins/med-lit/server is committed: the marketplace installs it from the repository, so the plugin
-needs no npm download and the app shows its description before installation.
+plugins/evidence-review/server and plugins/med-lit/server are committed: the marketplace installs
+them from the repository, so the plugins need no npm download and the app shows its description
+before installation. plugins/med-lit is the legacy bridge that lets 0.5.7 installs update in place.
 """
 import hashlib
 import json
@@ -12,9 +13,9 @@ import zipfile
 
 REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / "dist"
-ROOT = OUT / "med-lit-work"
-PLUGIN = ROOT / "plugins" / "med-lit"
-SOURCE = REPO / "plugins" / "med-lit" / ".codex-plugin"
+ROOT = OUT / "evidence-review-work"
+PLUGIN = ROOT / "plugins" / "evidence-review"
+SOURCE = REPO / "plugins" / "evidence-review" / ".codex-plugin"
 TARGET = PLUGIN / ".codex-plugin"
 
 
@@ -29,19 +30,20 @@ def build():
     catalog = Path(".agents/plugins/marketplace.json")
     market = json.loads((REPO / catalog).read_text(encoding="utf-8"))
     market["name"] = ROOT.name
-    market["interface"]["displayName"] = ROOT.name
-    market["plugins"] = [item for item in market["plugins"] if item["name"] == "med-lit"]
+    market["interface"]["displayName"] = "Evidence Review"
+    market["plugins"] = [item for item in market["plugins"] if item["name"] == "evidence-review"]
+    assert len(market["plugins"]) == 1, "the test marketplace must carry exactly the evidence-review plugin"
     write_json(ROOT / catalog, market)
     manifest = json.loads((SOURCE / "plugin.json").read_text(encoding="utf-8"))
     write_json(TARGET / "plugin.json", manifest)
     shutil.copytree(SOURCE / "skills", TARGET / "skills")
     for name in ("LICENSE", "NOTICE"):
         shutil.copyfile(REPO / name, PLUGIN / name)
-    committed = REPO / "plugins" / "med-lit" / "server"
-    if committed.exists():
-        shutil.rmtree(committed)
-    shutil.copytree(REPO / "server", committed)
-    shutil.copytree(committed, PLUGIN / "server")
+    for plugin in ("plugins/evidence-review", "plugins/med-lit"):
+        committed = REPO / plugin / "server"
+        if committed.exists():
+            shutil.rmtree(committed)
+        shutil.copytree(REPO / "server", committed)
     shutil.copyfile(SOURCE / "mcp.json", TARGET / "mcp.json")
     guide = (REPO / "scripts" / "codex-install-ko.txt").read_text(encoding="utf-8")
     (ROOT / "설치안내.txt").write_bytes(guide.replace("\n", "\r\n").encode("utf-8-sig"))

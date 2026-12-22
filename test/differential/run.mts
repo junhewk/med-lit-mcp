@@ -7,7 +7,7 @@
  *   node --import tsx test/differential/run.mts compare <cassette> <out> [--bundle]
  *
  * <out> receives python.json, typescript.json and differences.txt. With --bundle the port runs from
- * server/med-lit-mcp.mjs (pnpm build) instead of src/. The run uses its own temporary folders and a
+ * server/evidence-review.mjs (pnpm build) instead of src/. The run uses its own temporary folders and a
  * placeholder contact address, never real settings, keys or an email.
  */
 import { type ChildProcess, spawn } from "node:child_process";
@@ -89,7 +89,7 @@ function server(label: Label, root: string, cassette: string, mode: "record" | "
   } else {
     env.NODE_OPTIONS = `--import=${path.join(repo, "test", "differential", "replay.mjs")}`;
     command = bundle
-      ? [process.execPath, path.join(repo, "server", "med-lit-mcp.mjs"), "mcp"]
+      ? [process.execPath, path.join(repo, "server", "evidence-review.mjs"), "mcp"]
       : [process.execPath, "--import", import.meta.resolve("tsx"), path.join(repo, "src", "main.ts"), "mcp"];
   }
   return new Client(command, env, root);

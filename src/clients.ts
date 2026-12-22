@@ -10,7 +10,15 @@ import { expanduser, home } from "./config.ts";
 import { atomicText, withFileLock } from "./store.ts";
 import { VERSION } from "./version.ts";
 
-export const SERVER_NAME = "med-lit";
+/** The server name new registrations use (pi, Hermes, Claude Code) since the 0.6.0 rename. */
+export const SERVER_NAME = "evidence-review";
+/**
+ * Codex and ChatGPT Work keep the legacy name: [mcp_servers.med-lit] in config.toml is written by
+ * local_registration.ts and must keep matching existing 0.5.x installations exactly.
+ */
+export const CODEX_SERVER_NAME = "med-lit";
+/** The pre-rename server name, removed from pi, Hermes and Claude Code after a new registration. */
+export const LEGACY_SERVER_NAME = "med-lit";
 export const CLIENT_NAMES: Record<string, string> = {
   hermes: "Hermes", "claude-code": "Claude Code", codex: "Codex", pi: "pi", chatgpt: "ChatGPT", agent: "your agent",
 };
@@ -118,8 +126,8 @@ export function codexEdit(original: string, command: string[], desired: CodexReg
     throw new ClientConfigurationError("The client MCP configuration is invalid; the file was not changed.");
   }
   const value = desired as unknown as Record<string, TomlValue>;
-  const existing = Object.hasOwn(servers, SERVER_NAME) ? servers[SERVER_NAME] : undefined;
-  if (existing === undefined) return edited(() => addTable(original, "mcp_servers", SERVER_NAME, value));
+  const existing = Object.hasOwn(servers, CODEX_SERVER_NAME) ? servers[CODEX_SERVER_NAME] : undefined;
+  if (existing === undefined) return edited(() => addTable(original, "mcp_servers", CODEX_SERVER_NAME, value));
   if (!isMapping(existing)) {
     throw new ClientConfigurationError("The existing med-lit configuration is invalid; the file was not changed.");
   }
@@ -128,9 +136,9 @@ export function codexEdit(original: string, command: string[], desired: CodexReg
     || ["url", "env_vars", "cwd"].some(k => Object.hasOwn(existing, k))
     || (Object.hasOwn(existing, "env") && !same(existing.env, desired.env));
   if (conflicting && !replace) throw new RegistrationConflict("med-lit already has a different registration. Replace it?");
-  if (conflicting) return edited(() => replaceTable(original, "mcp_servers", SERVER_NAME, value));
+  if (conflicting) return edited(() => replaceTable(original, "mcp_servers", CODEX_SERVER_NAME, value));
   if (Object.entries(value).every(([k, v]) => same(Object.hasOwn(existing, k) ? existing[k] : null, v))) return null;
-  return edited(() => updateTable(original, "mcp_servers", SERVER_NAME, value));
+  return edited(() => updateTable(original, "mcp_servers", CODEX_SERVER_NAME, value));
 }
 
 /** Write one table, retaining unrelated TOML and existing per-tool policy. */
@@ -165,8 +173,8 @@ export async function unregisterCodex(): Promise<boolean> {
     const original = readCodexText(file);
     const document = parseCodex(original);
     const servers = Object.hasOwn(document, "mcp_servers") ? document.mcp_servers : {};
-    if (!isMapping(servers) || !Object.hasOwn(servers, SERVER_NAME)) return false;
-    const text = edited(() => removeTable(original, "mcp_servers", SERVER_NAME));
+    if (!isMapping(servers) || !Object.hasOwn(servers, CODEX_SERVER_NAME)) return false;
+    const text = edited(() => removeTable(original, "mcp_servers", CODEX_SERVER_NAME));
     if (text === null) throw new ClientConfigurationError("The existing med-lit configuration is invalid; the file was not changed.");
     if (readCodexText(file) !== original) {
       throw new ClientConfigurationError("Client settings changed during setup. Retry registration.");
@@ -182,7 +190,7 @@ export function piConfig(): string {
 }
 
 export function piRegistration(command: string[]): Record<string, unknown> {
-  // Only med-lit's own entry: its tools are declared directly (a fixed, small set the workflow uses
+  // Only Evidence Review's own entry: its tools are declared directly (a fixed, small set the workflow uses
   // every turn), the scheduled-bot tools stay hidden. pi's model, login and settings are not touched.
   return {
     command: command[0],
@@ -224,13 +232,23 @@ export async function registerPi(command: string[], options: { replace?: boolean
     const servers = document.mcpServers;
     const desired = piRegistration(command);
     const existing = Object.hasOwn(servers, SERVER_NAME) ? servers[SERVER_NAME] : undefined;
-    const sameCommand = isDict(existing) && same(Object.hasOwn(existing, "command") ? existing.command : null, command[0])
-      && same(Object.hasOwn(existing, "args") ? existing.args : null, command.slice(1));
-    if (sameCommand && !replace) {
+    const legacy = Object.hasOwn(servers, LEGACY_SERVER_NAME) ? servers[LEGACY_SERVER_NAME] : undefined;
+    const sameCommand = (entry: unknown) => isDict(entry)
+      && same(Object.hasOwn(entry as object, "command") ? (entry as any).command : null, command[0])
+      && same(Object.hasOwn(entry as object, "args") ? (entry as any).args : null, command.slice(1));
+    // A different registration under either name needs an explicit replacement; the legacy
+    // entry itself is migrated (removed) once the new registration is written.
+    if (existing !== undefined && !sameCommand(existing) && !replace) {
+      throw new RegistrationConflict("Evidence Review already has a different registration in pi. Replace it?");
+    }
+    if (legacy !== undefined && !sameCommand(legacy) && !replace) {
+      throw new RegistrationConflict("med-lit already has a different registration in pi. Replace it?");
+    }
+    if (existing !== undefined && sameCommand(existing) && legacy === undefined && !replace) {
       // Keep the researcher's own changes to the entry (for example exposure set in /mcp).
       return "already registered; start a new pi session (or /reload)";
     }
-    if (existing !== undefined && !replace) throw new RegistrationConflict("med-lit already has a different registration in pi. Replace it?");
+    delete servers[LEGACY_SERVER_NAME];
     servers[SERVER_NAME] = desired;
     if (exists(file) && fs.readFileSync(file, "utf8") !== original) {
       throw new ClientConfigurationError("pi's mcp.json changed during setup. Retry registration.");
@@ -242,7 +260,7 @@ export async function registerPi(command: string[], options: { replace?: boolean
   if (early !== null) return early;
   return (
     "registered in pi's mcp.json; start a new pi session (or /reload). For subagent workers and the "
-    + `research policy, install the med-lit pi package: ${PI_PACKAGE_HINT}`
+    + `research policy, install the Evidence Review pi package: ${PI_PACKAGE_HINT}`
   );
 }
 
@@ -253,8 +271,10 @@ export async function unregisterPi(): Promise<boolean> {
     const original = readText(file);
     if (!original.trim()) return false;
     const document = parsePi(original);
-    if (!Object.hasOwn(document.mcpServers, SERVER_NAME)) return false;
+    const had = Object.hasOwn(document.mcpServers, SERVER_NAME) || Object.hasOwn(document.mcpServers, LEGACY_SERVER_NAME);
+    if (!had) return false;
     delete document.mcpServers[SERVER_NAME];
+    delete document.mcpServers[LEGACY_SERVER_NAME];
     if (exists(file) && fs.readFileSync(file, "utf8") !== original) {
       throw new ClientConfigurationError("pi's mcp.json changed during setup. Retry registration.");
     }
@@ -263,4 +283,4 @@ export async function unregisterPi(): Promise<boolean> {
   });
 }
 
-export const PI_PACKAGE_HINT = `pi install git:github.com/junhewk/med-lit-mcp@v${VERSION}`;
+export const PI_PACKAGE_HINT = `pi install git:github.com/junhewk/evidence-review@v${VERSION}`;

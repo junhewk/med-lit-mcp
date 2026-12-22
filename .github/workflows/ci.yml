@@ -41,18 +41,20 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
-      - name: The Codex plugin carries this build
+      - name: The Codex plugins carry this build
         if: matrix.os == 'ubuntu-latest'
-        run: diff -r server plugins/med-lit/server
+        run: |
+          diff -r server plugins/evidence-review/server
+          diff -r server plugins/med-lit/server
       - name: Pack, then run the packed command from another folder through npx
         shell: bash
         run: |
           npm pack
-          tarball="$PWD/$(ls med-lit-mcp-*.tgz)"
+          tarball="$PWD/$(ls evidence-review-*.tgz)"
           cd "$RUNNER_TEMP"
-          npx -y --package="$tarball" med-lit-mcp --version
+          npx -y --package="$tarball" evidence-review --version
           MED_LIT_CONFIG_DIR="$RUNNER_TEMP/pack-config" MED_LIT_STATE_DIR="$RUNNER_TEMP/pack-state" \
-            npx -y --package="$tarball" med-lit-mcp --check
+            npx -y --package="$tarball" evidence-review --check
       - name: Run the install script from this checkout
         if: runner.os != 'Windows'
         env:

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Install or update med-lit-mcp on macOS and Linux.
+# Install or update Evidence Review (evidence-review) on macOS and Linux.
 #
-# Saves your contact email, reviews folder and optional database keys (`med-lit-mcp setup`) and
+# Saves your contact email, reviews folder and optional database keys (`evidence-review setup`) and
 # registers the server with the MCP clients on this computer (Hermes, Claude Code, Codex, pi). Use
 # the same command to install and update. ChatGPT and Codex use a pinned local service that starts
 # at login. Other clients use the release this script names from npm.
@@ -54,7 +54,7 @@ if [ "$chatgpt" -eq 1 ] && { [ ${#clients[@]} -gt 0 ] || [ "$assume_yes" -eq 1 ]
     exit 2
 fi
 
-# 1. Node.js with npx, which downloads and runs med-lit.
+# 1. Node.js with npx, which downloads and runs Evidence Review.
 node_ok() {
     command -v node >/dev/null 2>&1 || return 1
     [ -n "$dev" ] || command -v npx >/dev/null 2>&1 || return 1
@@ -67,14 +67,14 @@ fi
 
 # 2. The server: this release from npm, or a built source checkout.
 if [ -n "$dev" ]; then
-    if [ ! -f "$dev/server/med-lit-mcp.mjs" ]; then
-        echo "--dev must name a built med-lit-mcp checkout (no server/med-lit-mcp.mjs in $dev; run pnpm build there)." >&2
+    if [ ! -f "$dev/server/evidence-review.mjs" ]; then
+        echo "--dev must name a built evidence-review checkout (no server/evidence-review.mjs in $dev; run pnpm build there)." >&2
         exit 2
     fi
     dev="$(cd "$dev" && pwd)"
-    runner=(node "$dev/server/med-lit-mcp.mjs")
+    runner=(node "$dev/server/evidence-review.mjs")
 else
-    runner=(npx -y med-lit-mcp@0.5.7)
+    runner=(npx -y evidence-review@0.6.0)
 fi
 echo "==> $("${runner[@]}" --version)"
 
@@ -105,7 +105,7 @@ else
     if [ "$terminal" -eq 1 ]; then setup_args+=(--terminal); fi
 fi
 if [ -n "$dev" ]; then setup_args+=(--dev "$dev"); fi
-echo "==> Setting up med-lit"
+echo "==> Setting up Evidence Review"
 # Prompts read the terminal even when this script itself arrived through a pipe.
 if [ ! -t 0 ] && [ "$assume_yes" -eq 0 ] && [ "$chatgpt" -eq 0 ] && (: < /dev/tty) 2>/dev/null; then
     "${runner[@]}" "${setup_args[@]}" < /dev/tty
@@ -123,7 +123,7 @@ elif [ "$chatgpt" -eq 1 ]; then
     echo "Done. Restart ChatGPT desktop. Keep this computer connected and start a new Work chat."
 else
     echo "Done. Restart your MCP client, run /reload mcp in Hermes (/reload-mcp on older versions), or run /reload in pi."
-    echo "Ask your agent to set up med-lit."
-    echo "  \"Set up med-lit, then help me start a new review on ...\""
+    echo "Ask your agent to set up Evidence Review."
+    echo "  \"Set up Evidence Review, then help me start a new review on ...\""
 fi
 echo "To update later, run this script again."

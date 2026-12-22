@@ -23,7 +23,7 @@ const which = (name: string, searchPath = process.env.PATH ?? ""): string | null
 describe("InstallShTests", { skip: process.platform === "win32" ? "bash script" : false }, () => {
   const httpFlag = String(VERSION) === "0.5.6" ? "" : " --local-http";
   function setUp(nodeVersion = "22.13.0", release: string = VERSION) {
-    const temp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "med-lit-install-")); // macOS: /var is a link to /private/var
+    const temp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "evidence-review-install-")); // macOS: /var is a link to /private/var
     const bin = path.join(temp, "bin");
     fs.mkdirSync(bin);
     const log = path.join(temp, "calls.log");
@@ -35,13 +35,13 @@ if [ "${name}" = node ] && [ "$1" = -e ]; then
   case "${nodeVersion}" in 22.1[3-9]*|2[3-9]*) exit 0;; *) exit 1;; esac
 fi
 echo "${name} $*" >> "${log}"
-case "$*" in *--version*) echo "med-lit-mcp 9.9.9";; esac
+case "$*" in *--version*) echo "evidence-review 9.9.9";; esac
 `);
       fs.chmodSync(stub, 0o755);
     }
     const script = path.join(temp, "install.sh");
     const source = fs.readFileSync(path.join(SCRIPTS, "install.sh"), "utf8");
-    fs.writeFileSync(script, source.replace("med-lit-mcp@" + VERSION, "med-lit-mcp@" + release));
+    fs.writeFileSync(script, source.replace("evidence-review@" + VERSION, "evidence-review@" + release));
     const run = (args: string[], searchPath?: string) => spawnSync("bash", [script, ...args], {
       env: { PATH: searchPath ?? `${bin}:/usr/bin:/bin`, HOME: temp }, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 60_000,
     });
@@ -59,9 +59,9 @@ case "$*" in *--version*) echo "med-lit-mcp 9.9.9";; esac
       const result = c.run(["--client", "pi", "--client", "codex", "--email", "me@example.org", "--yes"]);
       assert.equal(result.status, 0, result.stderr);
       assert.deepEqual(c.calls(), [
-        `npx -y med-lit-mcp@${VERSION} --version`,
-        `npx -y med-lit-mcp@${VERSION} setup${httpFlag} --client pi --client codex --email me@example.org --yes`,
-        `npx -y med-lit-mcp@${VERSION} --check`,
+        `npx -y evidence-review@${VERSION} --version`,
+        `npx -y evidence-review@${VERSION} setup${httpFlag} --client pi --client codex --email me@example.org --yes`,
+        `npx -y evidence-review@${VERSION} --check`,
       ]);
     } finally { c.cleanup(); }
   });
@@ -81,7 +81,7 @@ case "$*" in *--version*) echo "med-lit-mcp 9.9.9";; esac
       assert.equal(result.status, 0, result.stderr);
       assert.match(result.stdout, httpFlag ? /Done\..*connected.*new Work chat/ : /local Codex sessions/);
       assert.doesNotMatch(result.stdout, /\/reload/);
-      assert.ok(c.calls().includes(`npx -y med-lit-mcp@${VERSION} setup${httpFlag} --ui --client chatgpt`));
+      assert.ok(c.calls().includes(`npx -y evidence-review@${VERSION} setup${httpFlag} --ui --client chatgpt`));
       assert.equal(c.run(["--chatgpt", "--yes"]).status, 2);
     } finally { c.cleanup(); }
   });
@@ -90,7 +90,7 @@ case "$*" in *--version*) echo "med-lit-mcp 9.9.9";; esac
     const c = setUp("22.13.0", "9.9.9");
     try {
       assert.equal(c.run(["--client", "codex", "--client", "hermes", "--yes"]).status, 0);
-      assert.ok(c.calls().includes("npx -y med-lit-mcp@9.9.9 setup --local-http --client codex --client hermes --yes"));
+      assert.ok(c.calls().includes("npx -y evidence-review@9.9.9 setup --local-http --client codex --client hermes --yes"));
     } finally { c.cleanup(); }
   });
 
@@ -99,10 +99,10 @@ case "$*" in *--version*) echo "med-lit-mcp 9.9.9";; esac
     try {
       const checkout = path.join(c.temp, "checkout");
       fs.mkdirSync(path.join(checkout, "server"), { recursive: true });
-      fs.writeFileSync(path.join(checkout, "server", "med-lit-mcp.mjs"), "");
+      fs.writeFileSync(path.join(checkout, "server", "evidence-review.mjs"), "");
       const result = c.run(["--dev", checkout, "--no-register"]);
       assert.equal(result.status, 0, result.stderr);
-      const server = path.join(fs.realpathSync(checkout), "server", "med-lit-mcp.mjs");
+      const server = path.join(fs.realpathSync(checkout), "server", "evidence-review.mjs");
       assert.ok(c.calls().includes(`node ${server} setup --no-register --dev ${fs.realpathSync(checkout)}`), c.calls().join("\n"));
       fs.unlinkSync(path.join(c.temp, "bin", "npx"));
       const work = c.run(["--dev", checkout, "--chatgpt"]);

@@ -1,8 +1,8 @@
 /**
- * Build the Claude Desktop extension (med-lit-<version>.mcpb) for the current package version:
+ * Build the Claude Desktop extension (evidence-review-<version>.mcpb) for the current package version:
  *   pnpm build && node --import tsx scripts/build-mcpb.mts [out_dir]
  *
- * The bundle carries the built server (server/med-lit-mcp.mjs and the files beside it) and runs it
+ * The bundle carries the built server (server/evidence-review.mjs and the files beside it) and runs it
  * with Claude Desktop's own Node, so nothing is downloaded at install or start. Validated and packed
  * with the official mcpb CLI.
  */
@@ -15,14 +15,17 @@ import { VERSION } from "../src/version.ts";
 
 const MCPB_CLI = "@anthropic-ai/mcpb@2.1.2";
 const repo = path.resolve(import.meta.dirname, "..");
-const ENTRY = `// Claude Desktop entry point for the med-lit extension.
+// The manifest's name stays "med-lit" and the author unchanged: Claude Desktop keys an extension
+// by name.author (local.mcpb.junhewk.med-lit), so 0.5.x users upgrade in place and keep their
+// saved email and keys. Only the display name and the URLs carry the new Evidence Review name.
+const ENTRY = `// Claude Desktop entry point for the Evidence Review extension.
 // Optional settings left blank may arrive empty or as an unexpanded "\${user_config...}" placeholder;
-// drop both so med-lit-mcp treats them as unset.
+// drop both so evidence-review treats them as unset.
 for (const [name, value] of Object.entries(process.env)) {
   if (!value.trim() || value.startsWith("\${user_config")) delete process.env[name];
 }
 process.argv.splice(2, process.argv.length - 2, "mcp");
-await import("./med-lit-mcp.mjs");
+await import("./evidence-review.mjs");
 `;
 
 const secret = (title: string, description: string) => ({ type: "string", title, description, sensitive: true, required: false });
@@ -32,7 +35,7 @@ export function manifest(): Record<string, unknown> {
   return {
     manifest_version: "0.4",
     name: "med-lit",
-    display_name: "med-lit: Medical Literature Review",
+    display_name: "Evidence Review: Medical Literature Review",
     version: VERSION,
     description: "Staged, auditable medical literature reviews that build an evidence-linked Obsidian wiki.",
     long_description:
@@ -41,9 +44,9 @@ export function manifest(): Record<string, unknown> {
       + "build a wiki of entities, relationships and cited syntheses in a project folder you can open in "
       + "Obsidian. After installing, switch the extension on, then ask Claude to start a new review.",
     author: { name: "Junhewk", url: "https://github.com/junhewk" },
-    homepage: "https://github.com/junhewk/med-lit-mcp",
-    repository: { type: "git", url: "https://github.com/junhewk/med-lit-mcp" },
-    documentation: "https://github.com/junhewk/med-lit-mcp#readme",
+    homepage: "https://github.com/junhewk/evidence-review",
+    repository: { type: "git", url: "https://github.com/junhewk/evidence-review" },
+    documentation: "https://github.com/junhewk/evidence-review#readme",
     license: "PolyForm-Noncommercial-1.0.0",
     keywords: ["medical", "literature review", "pubmed", "systematic review", "obsidian", "wiki"],
     server: {
@@ -95,22 +98,22 @@ export function manifest(): Record<string, unknown> {
 }
 
 function main(): void {
-  const built = path.join(repo, "server", "med-lit-mcp.mjs");
-  if (!fs.existsSync(built)) throw new Error("server/med-lit-mcp.mjs is missing: run pnpm build first");
+  const built = path.join(repo, "server", "evidence-review.mjs");
+  if (!fs.existsSync(built)) throw new Error("server/evidence-review.mjs is missing: run pnpm build first");
   const outDir = path.resolve(process.argv[2] ?? "dist");
   fs.mkdirSync(outDir, { recursive: true });
-  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "med-lit-mcpb-"));
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "evidence-review-mcpb-"));
   try {
     const bundle = path.join(temporary, "med-lit");
     fs.cpSync(path.join(repo, "server"), path.join(bundle, "server"), { recursive: true });
-    fs.rmSync(path.join(bundle, "server", "med-lit-viewer.mjs"), { force: true });
+    fs.rmSync(path.join(bundle, "server", "evidence-review-viewer.mjs"), { force: true });
     fs.writeFileSync(path.join(bundle, "server", "index.mjs"), ENTRY);
     for (const file of ["LICENSE", "NOTICE"]) fs.copyFileSync(path.join(repo, file), path.join(bundle, file));
     fs.writeFileSync(path.join(bundle, "manifest.json"), JSON.stringify(manifest(), null, 2) + "\n");
     const npx = process.platform === "win32" ? "npx.cmd" : "npx";
     const options = { stdio: "inherit" as const, shell: process.platform === "win32" };
     execFileSync(npx, ["-y", MCPB_CLI, "validate", path.join(bundle, "manifest.json")], options);
-    const target = path.join(outDir, `med-lit-${VERSION}.mcpb`);
+    const target = path.join(outDir, `evidence-review-${VERSION}.mcpb`);
     execFileSync(npx, ["-y", MCPB_CLI, "pack", bundle, target], options);
     console.log(target);
   } finally {

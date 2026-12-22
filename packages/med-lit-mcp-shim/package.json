@@ -1,0 +1,32 @@
+{
+  "name": "med-lit-mcp",
+  "version": "0.6.0",
+  "description": "Deprecated compatibility shim: med-lit-mcp is now published as evidence-review.",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Junhewk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/junhewk/evidence-review.git"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "dependencies": {
+    "evidence-review": "0.6.0"
+  },
+  "bin": {
+    "med-lit-mcp": "./bin/med-lit-mcp.mjs",
+    "med-lit-viewer": "./bin/med-lit-viewer.mjs"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  }
+}

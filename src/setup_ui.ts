@@ -65,7 +65,7 @@ try
 set initialFolder to POSIX file (item 1 of argv) as alias
 end try
 end if
-return POSIX path of (choose folder with prompt "Choose a folder for med-lit reviews" default location initialFolder)
+return POSIX path of (choose folder with prompt "Choose a folder for Evidence Review reviews" default location initialFolder)
 on error number -128
 return ""
 end try
@@ -74,7 +74,7 @@ end run`;
 const WINDOWS_SCRIPT = `[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false);
 Add-Type -AssemblyName System.Windows.Forms;
 $dialog = New-Object System.Windows.Forms.FolderBrowserDialog;
-$dialog.Description = 'Choose a folder for med-lit reviews';
+$dialog.Description = 'Choose a folder for Evidence Review reviews';
 $dialog.SelectedPath = $env:MED_LIT_FOLDER_PICKER_INITIAL;
 try { if ($dialog.ShowDialog() -eq 'OK') { Write-Output $dialog.SelectedPath } }
 finally { $dialog.Dispose() }`;
@@ -204,7 +204,7 @@ export function uiCommand(args: { dev: string | null }): string[] {
   }
   if (!command.length || !path.isAbsolute(command[0]) || !isFile(command[0])) {
     // 2.2 exception: was "uv was not found. Install uv, then run the med-lit install script again."
-    throw new SettingsError("npx was not found. Install Node.js, then run the med-lit install script again.");
+    throw new SettingsError("npx was not found. Install Node.js, then run the Evidence Review install script again.");
   }
   return command;
 }
@@ -310,7 +310,7 @@ export class SetupServer {
       return false;
     }
     if (api && !sameSecret(String(request.headers["x-med-lit-token"] ?? ""), this.token)) {
-      this.respond(response, 403, { error: "This settings session has expired. Run the med-lit install script again." });
+      this.respond(response, 403, { error: "This settings session has expired. Run the Evidence Review install script again." });
       return false;
     }
     this.lastActivity = monotonic();
@@ -340,7 +340,7 @@ export class SetupServer {
         stored = keys.readKeys();
       } catch (error) {
         if (!(isOSError(error) || error instanceof ValueError || error instanceof JSONDecodeError)) throw error;
-        this.respond(response, 400, { error: "Could not open saved settings. Repair the local med-lit settings files, then reopen this form. Do not paste them into chat." });
+        this.respond(response, 400, { error: "Could not open saved settings. Repair the local Evidence Review settings files, then reopen this form. Do not paste them into chat." });
         return;
       }
       this.respond(response, 200, {
@@ -413,7 +413,7 @@ export class SetupServer {
       }
     } catch (error) {
       if (error instanceof clients.RegistrationConflict) {
-        this.respond(response, 409, { error: "A different med-lit connection already exists. Choose Replace connection to continue.", conflict: true });
+        this.respond(response, 409, { error: "A different Evidence Review connection already exists. Choose Replace connection to continue.", conflict: true });
       } else if (error instanceof clients.ClientConfigurationError) {
         this.respond(response, 400, { error: "Could not update the client connection. Ask ChatGPT to check its existing MCP configuration, then retry. Your email and keys were not changed." });
       } else if (error instanceof SettingsError) {
@@ -500,10 +500,10 @@ export class SetupServer {
       }
       const windowsHint = process.platform === "win32" ? " Make sure Windows PowerShell is allowed to run." : "";
       throw new SettingsError(
-        "Could not write or protect med-lit's private settings folder. Some settings may have been saved. "
+        "Could not write or protect Evidence Review's private settings folder. Some settings may have been saved. "
         + "Check that your account can write there and change its permissions."
         + windowsHint
-        + " Then retry. To use a different folder that supports private permissions, set MED_LIT_CONFIG_DIR and restart med-lit.",
+        + " Then retry. To use a different folder that supports private permissions, set MED_LIT_CONFIG_DIR and restart Evidence Review.",
       );
     }
     if (!this.register) return { saved: true, complete: true, message: "Settings saved. Return to your chat to continue." };
@@ -519,7 +519,7 @@ export class SetupServer {
     }
     return {
       ...result, saved: true,
-      message: "med-lit is ready. Restart ChatGPT desktop, keep this computer connected and start a new Work chat.",
+      message: "Evidence Review is ready. Restart ChatGPT desktop, keep this computer connected and start a new Work chat.",
     };
   }
 }
@@ -634,7 +634,7 @@ export async function openBrowser(url: string): Promise<boolean> {
 
 const print = (text: string) => { process.stdout.write(text + "\n"); };
 
-/** `med-lit-mcp setup --ui`: serve the form until it is saved, cancelled or idle for 15 minutes. */
+/** `evidence-review setup --ui`: serve the form until it is saved, cancelled or idle for 15 minutes. */
 export async function main(args: Partial<SetupArgs> & { no_register: boolean }): Promise<number> {
   const selected = args.client ?? null;
   const client = selected && selected.length ? selected[0] : "chatgpt";
@@ -646,7 +646,7 @@ export async function main(args: Partial<SetupArgs> & { no_register: boolean }):
   });
   try {
     const url = `${server.origin}/#${server.token}`;
-    print(`med-lit settings: ${url}`);
+    print(`Evidence Review settings: ${url}`);
     print("Complete the form in your browser. This session closes after 15 minutes of inactivity.");
     // Some custom browser commands wait for the browser to close. Keep serving settings while the
     // OS opens its window, including slow or blocking handlers.

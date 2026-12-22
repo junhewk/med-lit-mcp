@@ -1,21 +1,23 @@
 {
-  "name": "med-lit-mcp",
-  "version": "0.5.7",
+  "name": "evidence-review",
+  "version": "0.6.0",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
     "access": "public"
   },
-  "description": "MCP server for staged, auditable medical literature review that builds an evidence-linked wiki",
+  "description": "Evidence Review: MCP server for staged, auditable medical literature review that builds an evidence-linked wiki",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Junhewk",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/junhewk/med-lit-mcp.git"
+    "url": "git+https://github.com/junhewk/evidence-review.git"
   },
-  "homepage": "https://github.com/junhewk/med-lit-mcp#readme",
+  "homepage": "https://github.com/junhewk/evidence-review#readme",
   "keywords": [
     "mcp",
     "mcp-server",
+    "evidence-review",
+    "med-lit",
     "medical-literature",
     "systematic-review",
     "pubmed",
@@ -31,8 +33,8 @@
     "node": ">=22.13"
   },
   "bin": {
-    "med-lit-mcp": "server/med-lit-mcp.mjs",
-    "med-lit-viewer": "server/med-lit-viewer.mjs"
+    "evidence-review": "server/evidence-review.mjs",
+    "evidence-review-viewer": "server/evidence-review-viewer.mjs"
   },
   "files": [
     "server/",
@@ -43,7 +45,7 @@
   ],
   "pi": {
     "extensions": [
-      "./integrations/pi/med-lit.ts"
+      "./integrations/pi/evidence-review.ts"
     ]
   },
   "scripts": {

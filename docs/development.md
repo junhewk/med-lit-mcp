@@ -4,16 +4,16 @@
 pnpm install
 pnpm typecheck && pnpm lint
 pnpm test
-pnpm build                                   # server/med-lit-mcp.mjs
-npx @modelcontextprotocol/inspector node server/med-lit-mcp.mjs mcp
+pnpm build                                   # server/evidence-review.mjs
+npx @modelcontextprotocol/inspector node server/evidence-review.mjs mcp
 ```
 
 Node.js 22.13 or later and pnpm (through corepack: `corepack enable`). Without a build, the server
 also runs from source: `node --import tsx src/main.ts mcp`.
 
-To run a server from a checkout, register its build: `node server/med-lit-mcp.mjs connect <agent> --dev /path/to/med-lit-mcp`
-registers `node /path/to/med-lit-mcp/server/med-lit-mcp.mjs mcp`, which runs whatever the checkout was
-last built to. `setup --dev /path/to/med-lit-mcp` and `setup bot --dev /path/to/med-lit-mcp` register the
+To run a server from a checkout, register its build: `node server/evidence-review.mjs connect <agent> --dev /path/to/evidence-review`
+registers `node /path/to/evidence-review/server/evidence-review.mjs mcp`, which runs whatever the checkout was
+last built to. `setup --dev /path/to/evidence-review` and `setup bot --dev /path/to/evidence-review` register the
 same command. Rebuild (`pnpm build`) after a change.
 
 To test the setup flows from this checkout, run the install scripts with `--dev` (Windows: `-Dev`):
@@ -31,20 +31,20 @@ For the release steps, see [Installation and release](installation.md).
 
 | Path | What it is |
 | --- | --- |
-| `src/main.ts`, `src/cli.ts` | The `med-lit-mcp` program: `mcp` (the server), `setup`, `keys`, `connect`, `remove`, `viewer` |
+| `src/main.ts`, `src/cli.ts` | The `evidence-review` program: `mcp` (the server), `setup`, `keys`, `connect`, `remove`, `viewer` |
 | `src/server.ts`, `src/mcp/` | Tool and prompt wiring, and the stdio JSON-RPC server with argument validation |
 | `src/surface/` | The published tool and prompt definitions (names, schemas, annotations, descriptions) and the server instructions |
 | `src/search.ts`, `screening.ts`, `triage.ts`, `fetch.ts`, `wiki.ts`, `wiki_export.ts`, `research.ts` | The review stages |
-| `src/medsearch/` | The database search engine, run by `start_search` as a background process (`med-lit-mcp medsearch`) |
+| `src/medsearch/` | The database search engine, run by `start_search` as a background process (`evidence-review medsearch`) |
 | `src/cli_setup.ts`, `clients.ts`, `connect.ts`, `setup_ui.ts`, `onboarding.ts` | Setup, client registration and the private settings form |
 | `src/bot.ts`, `bot_management.ts`, `cli_bot.ts` | Scheduled Hermes bots |
 | `src/compat/` | Python's behaviour where Node differs: JSON formatting, `repr`, `round`, string methods, URL quoting, `html.unescape`, `difflib`, tomlkit formatting, pydantic validation |
 | `scripts/build.mts`, `build-mcpb.mts`, `version.mts` | The bundle, the Claude Desktop extension, the version pins |
-| `plugins/med-lit/`, `.agents/plugins/`, `.claude-plugin/` | The Codex/ChatGPT and Claude Code plugins and their marketplaces |
+| `plugins/Evidence Review/`, `.agents/plugins/`, `.claude-plugin/` | The Codex/ChatGPT and Claude Code plugins and their marketplaces |
 
 ## Search engine
 
-The database search engine in `src/medsearch/` (query compilation, MeSH resolution, PubMed/PMC/OpenAlex/Semantic Scholar/Scopus clients, deduplication and ranking) was merged from [hermes-medical-search](https://github.com/junhewk/hermes-medical-search) 0.2.1 (MIT) and is maintained here. For debugging it can run on its own: `node server/med-lit-mcp.mjs medsearch --help`.
+The database search engine in `src/medsearch/` (query compilation, MeSH resolution, PubMed/PMC/OpenAlex/Semantic Scholar/Scopus clients, deduplication and ranking) was merged from [hermes-medical-search](https://github.com/junhewk/hermes-medical-search) 0.2.1 (MIT) and is maintained here. For debugging it can run on its own: `node server/evidence-review.mjs medsearch --help`.
 
 ## The TypeScript port and Python 0.4.0
 
@@ -52,7 +52,7 @@ The database search engine in `src/medsearch/` (query compilation, MeSH resoluti
 results and their key order, every message, prompt and guide, and every file written to disk are
 those of 0.4.0, so a researcher's projects, settings and bots carry over and the model sees the
 same server. The only wording changes are the sentences that told users to run `uvx med-lit-mcp`;
-they now name `npx -y med-lit-mcp`. Bugs found in 0.4.0 were ported as they were and recorded, not
+they now name `npx -y evidence-review`. Bugs found in 0.4.0 were ported as they were and recorded, not
 fixed, so the two versions can be compared call by call.
 
 Conventions that keep it that way:
@@ -148,9 +148,9 @@ When testing setup or bot registration, use temporary `MED_LIT_CONFIG_DIR`, `MED
 before submitting synthetic values. Preserve those paths in the server environment. Never run
 these tests against a researcher's saved settings or put real credentials in fixtures or transcripts.
 
-To try the published commands (`npx -y med-lit-mcp connect codex`, a plugin's
-`npx -y med-lit-mcp@<version> mcp`) before a release is on npm, pack it and serve the tarball with
-`node test/local-registry.mjs med-lit-mcp-<version>.tgz 4873`. Then put
+To try the published commands (`npx -y evidence-review connect codex`, a plugin's
+`npx -y evidence-review@<version> mcp`) before a release is on npm, pack it and serve the tarball with
+`node test/local-registry.mjs evidence-review-<version>.tgz 4873`. Then put
 `registry=http://127.0.0.1:4873/` in the `.npmrc` of a temporary `HOME`. Other packages are passed
 on to registry.npmjs.org.
 

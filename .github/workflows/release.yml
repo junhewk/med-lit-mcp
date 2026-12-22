@@ -1,11 +1,11 @@
 name: release
 
 # Push a tag vX.Y.Z (after `pnpm version:set X.Y.Z`, a README "What's new in X.Y.Z" section and a
-# commit) to publish that version to npm, create the GitHub release "med-lit-mcp X.Y.Z" with that
-# section as its notes, and attach the Claude Desktop extension. Publishing uses npm trusted
-# publishing (OIDC): the package's trusted publisher names this repository and release.yml, so no
-# token is stored. Provenance is attached automatically. The Python 0.4.0 package on PyPI is not
-# touched by this workflow.
+# commit) to publish that version to npm (evidence-review, then the deprecated med-lit-mcp shim),
+# create the GitHub release "Evidence Review X.Y.Z" with that section as its notes, and attach the
+# Claude Desktop extension. Publishing uses npm trusted publishing (OIDC): the packages' trusted
+# publishers name this repository and release.yml, so no token is stored. Provenance is attached
+# automatically. The Python 0.4.0 package on PyPI is not touched by this workflow.
 on:
   push:
     tags: ["v*"]
@@ -38,20 +38,31 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
-      - name: The Codex plugin carries this build
-        run: diff -r server plugins/med-lit/server
+      - name: The Codex plugins carry this build
+        run: |
+          diff -r server plugins/evidence-review/server
+          diff -r server plugins/med-lit/server
       # The first version is published by hand to register the package on npm.
       # Its tag can then create the GitHub release without publishing the same version again.
-      - name: Publish to npm unless the version is already there
+      - name: Publish evidence-review to npm unless the version is already there
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          if npm view "evidence-review@$version" version >/dev/null 2>&1; then
+            echo "evidence-review@$version is already on npm; not publishing it again."
+          else
+            npm publish --access public
+          fi
+      # The deprecated shim keeps `npx med-lit-mcp …` working; it depends on evidence-review above.
+      - name: Publish the med-lit-mcp shim unless the version is already there
         run: |
           version=$(node -p 'require("./package.json").version')
           if npm view "med-lit-mcp@$version" version >/dev/null 2>&1; then
             echo "med-lit-mcp@$version is already on npm; not publishing it again."
           else
-            npm publish --access public
+            (cd packages/med-lit-mcp-shim && npm publish --access public)
           fi
       - name: Build the Claude Desktop extension
         run: pnpm build:mcpb dist-extension
-      - run: gh release create "$GITHUB_REF_NAME" --title "med-lit-mcp ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/release-notes.md" dist-extension/*.mcpb
+      - run: gh release create "$GITHUB_REF_NAME" --title "Evidence Review ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/release-notes.md" dist-extension/*.mcpb
         env:
           GH_TOKEN: ${{ github.token }}

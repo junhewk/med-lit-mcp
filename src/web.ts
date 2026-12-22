@@ -292,7 +292,7 @@ function readBody(request: http.IncomingMessage): Promise<Buffer> {
   });
 }
 
-const USAGE = "usage: med-lit-viewer [-h] [--directory DIRECTORY] [--host HOST] [--port PORT]";
+const USAGE = "usage: evidence-review-viewer [-h] [--directory DIRECTORY] [--host HOST] [--port PORT]";
 const HELP = `${USAGE}
 
 options:
@@ -302,11 +302,11 @@ options:
   --port PORT
 `;
 
-/** `med-lit-viewer` (`med-lit-mcp viewer`): serve until stopped. */
+/** `evidence-review-viewer` (`evidence-review viewer`): serve until stopped. */
 export async function main(argv: string[] = process.argv.slice(2)): Promise<number> {
   const { loadIntoEnviron } = await import("./keys.ts");
   loadIntoEnviron();
-  const parser = new ArgumentParser("med-lit-viewer", USAGE, HELP, [
+  const parser = new ArgumentParser("evidence-review-viewer", USAGE, HELP, [
     { dest: "help", flags: ["-h", "--help"], action: "help" },
     { dest: "directory", flags: ["--directory"], default: fileURLToPath(new URL("./viewer", import.meta.url)) },
     { dest: "host", flags: ["--host"], default: "127.0.0.1" },
@@ -319,7 +319,6 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<numb
     server.once("error", reject);
     server.listen(args.port, args.host, () => resolve());
   });
-  process.stdout.write(`med-lit viewer on http://${args.host}:${args.port} (projects: ${path.join(stateDir(), "projects.json")})\n`);
+  process.stdout.write(`Evidence Review viewer on http://${args.host}:${args.port} (projects: ${path.join(stateDir(), "projects.json")})\n`);
   return new Promise<number>(resolve => server.on("close", () => resolve(0)));
 }
-

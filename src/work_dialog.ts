@@ -23,20 +23,20 @@ export const dialogHooks = {
 
 const texts = {
   off: [
-    "Turn off the med-lit background service? This removes its login item, access token and Codex entry. Your reviews, keys, settings and plugin are kept.",
-    "med-lit 백그라운드 서비스를 끌까요? 로그인 시작 항목, 서비스 접속 토큰과 Codex 연결 항목을 삭제합니다. 리뷰, 키, 설정과 플러그인은 그대로 둡니다.",
+    "Turn off the Evidence Review background service? This removes its login item, access token and Codex entry. Your reviews, keys, settings and plugin are kept.",
+    "Evidence Review 백그라운드 서비스를 끌까요? 로그인 시작 항목, 서비스 접속 토큰과 Codex 연결 항목을 삭제합니다. 리뷰, 키, 설정과 플러그인은 그대로 둡니다.",
   ],
   done: [
-    "med-lit is ready. Fully quit and reopen ChatGPT, then use @med-lit in a new Work chat. It runs in the background on this computer and starts by itself when you sign in or open ChatGPT. To stop it, ask @med-lit to turn off the background service.",
-    "med-lit이 준비되었습니다. ChatGPT를 완전히 종료했다가 다시 열고 새 Work 채팅에서 @med-lit을 사용하세요. 이 컴퓨터에서 백그라운드로 실행되며, 로그인하거나 ChatGPT를 열 때 저절로 시작됩니다. 끄려면 @med-lit에 백그라운드 서비스를 꺼 달라고 하세요.",
+    "Evidence Review is ready. Fully quit and reopen ChatGPT, then use @evidence-review in a new Work chat. It runs in the background on this computer and starts by itself when you sign in or open ChatGPT. To stop it, ask @evidence-review to turn off the background service.",
+    "Evidence Review이 준비되었습니다. ChatGPT를 완전히 종료했다가 다시 열고 새 Work 채팅에서 @evidence-review을 사용하세요. 이 컴퓨터에서 백그라운드로 실행되며, 로그인하거나 ChatGPT를 열 때 저절로 시작됩니다. 끄려면 @evidence-review에 백그라운드 서비스를 꺼 달라고 하세요.",
   ],
   updated: [
-    `med-lit was updated to version ${VERSION}. If @med-lit does not respond, fully quit and reopen ChatGPT.`,
-    `med-lit이 ${VERSION} 버전으로 업데이트되었습니다. @med-lit이 응답하지 않으면 ChatGPT를 완전히 종료한 뒤 다시 여세요.`,
+    `Evidence Review was updated to version ${VERSION}. If @evidence-review does not respond, fully quit and reopen ChatGPT.`,
+    `Evidence Review이 ${VERSION} 버전으로 업데이트되었습니다. @evidence-review이 응답하지 않으면 ChatGPT를 완전히 종료한 뒤 다시 여세요.`,
   ],
   removed: [
-    "The med-lit background service is off. Fully quit and reopen ChatGPT desktop.",
-    "med-lit 백그라운드 서비스를 껐습니다. ChatGPT 데스크톱 앱을 완전히 종료한 뒤 다시 여세요.",
+    "The Evidence Review background service is off. Fully quit and reopen ChatGPT desktop.",
+    "Evidence Review 백그라운드 서비스를 껐습니다. ChatGPT 데스크톱 앱을 완전히 종료한 뒤 다시 여세요.",
   ],
 };
 
@@ -159,12 +159,12 @@ function failure(error: unknown, ko: boolean) {
       : "Windows could not register or start the task. Check your Task Scheduler permissions.";
   }
   if (/bind|\bport\b|did not start/i.test(message)) {
-    return ko ? "서비스에 연결할 수 없습니다. 다른 프로그램이 med-lit 포트를 사용하는지 확인하고 다시 시도하세요."
-      : "The service could not start. Check whether another program is using the med-lit port and try again.";
+    return ko ? "서비스에 연결할 수 없습니다. 다른 프로그램이 Evidence Review 포트를 사용하는지 확인하고 다시 시도하세요."
+      : "The service could not start. Check whether another program is using the Evidence Review port and try again.";
   }
   if (/Codex|toml|mcp_servers/i.test(message)) {
-    return ko ? "Codex 설정을 변경할 수 없습니다. 기존 med-lit 연결과 파일 권한을 확인하고 다시 시도하세요."
-      : "Codex settings could not be updated. Check the existing med-lit entry and file permissions, then retry.";
+    return ko ? "Codex 설정을 변경할 수 없습니다. 기존 Evidence Review 연결과 파일 권한을 확인하고 다시 시도하세요."
+      : "Codex settings could not be updated. Check the existing Evidence Review entry and file permissions, then retry.";
   }
   return ko ? "로그인 서비스 설정을 변경할 수 없습니다. Node.js 22.13 이상과 로그인 항목 및 파일 권한을 확인하고 다시 시도하세요."
     : "Could not change the login service. Check Node.js 22.13 or later, login permissions and file access, then retry.";

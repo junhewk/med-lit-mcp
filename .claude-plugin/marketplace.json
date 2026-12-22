@@ -5,14 +5,17 @@
   "owner": {
     "name": "Junhewk Kim"
   },
+  "renames": {
+    "med-lit": "evidence-review"
+  },
   "plugins": [
     {
-      "name": "med-lit",
+      "name": "evidence-review",
       "description": "Search PubMed, PMC, OpenAlex, Semantic Scholar and Europe PMC with a structured PICO/PCC question, screen with verbatim evidence, fetch open-access full text, and build an evidence-linked wiki.",
       "author": {
         "name": "Junhewk Kim"
       },
-      "source": "./plugins/med-lit",
+      "source": "./plugins/evidence-review",
       "category": "research"
     }
   ]

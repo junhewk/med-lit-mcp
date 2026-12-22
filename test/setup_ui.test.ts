@@ -113,7 +113,7 @@ describe("SetupUITests", () => {
 
   for (const failure of ["none", "save", "connect"]) {
     test("Work form saves settings and registers atomically, failure at " + failure, async () => {
-      const entry = path.join(c.root, "server", "med-lit-mcp.mjs");
+      const entry = path.join(c.root, "server", "evidence-review.mjs");
       fs.mkdirSync(path.dirname(entry));
       fs.writeFileSync(entry, "test service");
       process.env.XDG_CONFIG_HOME = path.join(c.root, "xdg");
@@ -395,7 +395,7 @@ describe("BrowserStartupTests", () => {
       await started;
       try {
         const page = await send(server.origin, "/");
-        assert.ok(String(page.body).includes("med-lit"));
+        assert.ok(String(page.body).includes("Evidence Review"));
         const settings = await send(server.origin, "/api/settings", null, { "X-Med-Lit-Token": server.token });
         assert.equal(settings.body.email, "test@example.org");
         assert.equal(settings.body.register_service, false);
@@ -410,7 +410,7 @@ describe("BrowserStartupTests", () => {
         await worker;
       }
     });
-    assert.ok(out.includes("med-lit settings: http://127.0.0.1:"));
+    assert.ok(out.includes("Evidence Review settings: http://127.0.0.1:"));
   });
 });
 
@@ -424,7 +424,7 @@ describe("UICommandTests", () => {
     fs.writeFileSync(npx, "");
     patch(c, cliSetup.hooks, "which", () => npx);
     const command = uiCommand({ dev: null });
-    assert.deepEqual(command, [npx, "-y", `med-lit-mcp@${VERSION}`, "mcp"]);
+    assert.deepEqual(command, [npx, "-y", `evidence-review@${VERSION}`, "mcp"]);
   });
 
   test("test_missing_uv_is_reported_before_anything_is_saved", () => {

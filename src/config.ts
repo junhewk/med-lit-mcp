@@ -62,7 +62,7 @@ export function projectsDir(): string {
 }
 
 /** The command that starts med-lit from the researcher's terminal, for messages that name it. */
-export const COMMAND = "npx -y med-lit-mcp";
+export const COMMAND = "npx -y evidence-review";
 
 export function ncbiEmail(options: { required?: boolean } = {}): string | null {
   const value = (process.env.NCBI_EMAIL ?? "").trim() || null;
@@ -72,7 +72,7 @@ export function ncbiEmail(options: { required?: boolean } = {}): string | null {
       // 2.2 exception: was "uvx med-lit-mcp setup --terminal" and "In ChatGPT desktop Work/Codex, reopen the
       // med-lit installer." The ChatGPT plugin has no installer; its users take the form above.
       + `never ask for email or API keys in chat. Alternatively, run \`${COMMAND} setup --terminal\` in your own terminal. `
-      + "Claude Desktop extension users can enter it in Settings → Extensions → med-lit.",
+      + "Claude Desktop extension users can enter it in Settings → Extensions → Evidence Review.",
     );
   }
   return value;

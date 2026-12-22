@@ -1,7 +1,7 @@
 {
   "name": "med-lit",
-  "version": "0.5.7",
-  "description": "Staged, auditable medical literature reviews that build an evidence-linked Obsidian wiki. Installing starts a background service on this computer that runs at sign-in or when ChatGPT opens and adds med-lit entries to the Codex settings. To turn it off, ask @med-lit to turn off the background service.",
+  "version": "0.6.0",
+  "description": "Staged, auditable medical literature reviews that build an evidence-linked Obsidian wiki. med-lit has moved to Evidence Review: install the evidence-review plugin for the current name and updates. This legacy plugin keeps existing installs working and updates them in place.",
   "author": {
     "name": "Junhewk Kim"
   },
@@ -9,9 +9,9 @@
   "requires_local_executor": true,
   "skills": "./.codex-plugin/skills/",
   "interface": {
-    "displayName": "med-lit",
+    "displayName": "med-lit (moved to Evidence Review)",
     "shortDescription": "Medical literature reviews on this computer. Keep ChatGPT desktop connected.",
-    "longDescription": "Set up the local med-lit service once, then use it in a new Work chat with this computer connected. Search, screen studies and build a cited report and Obsidian wiki. Installing starts a background service that runs at sign-in or when ChatGPT opens and adds med-lit entries to the Codex settings. To turn it off, ask @med-lit to turn off the background service. Enter email and keys only in the private form.",
+    "longDescription": "med-lit has moved to Evidence Review: install the evidence-review plugin for the current name and updates. This legacy plugin keeps existing installs working; set up the local Evidence Review service once, then use it in a new Work chat with this computer connected. Search, screen studies and build a cited report and Obsidian wiki. Installing starts a background service that runs at sign-in or when ChatGPT opens and adds med-lit entries to the Codex settings. To turn it off, ask @med-lit to turn off the background service. Enter email and keys only in the private form.",
     "developerName": "Junhewk Kim",
     "category": "Research",
     "capabilities": [
@@ -23,7 +23,7 @@
       "scheduled literature bots"
     ],
     "defaultPrompt": [
-      "Check med-lit settings first. If tools are missing, stop. Ask me to check the local med-lit service and keep ChatGPT desktop running with this computer connected, then try a new Work chat. Otherwise help define my question and wait for approval to search."
+      "Check med-lit settings first. If tools are missing, stop. Ask me to check the local Evidence Review service and keep ChatGPT desktop running with this computer connected, then try a new Work chat. Otherwise help define my question and wait for approval to search."
     ]
   },
   "mcpServers": "./.codex-plugin/mcp.json"

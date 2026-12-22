@@ -445,7 +445,7 @@ describe("SetupBotTests", { skip: process.platform === "win32" && "Hermes bot re
     const oldPath = path.join(c.root, "old Node");
     const customEnv = { MED_LIT_SCOPE: "bot", MED_LIT_PROJECTS_DIR: path.join(c.root, "custom reviews"), CUSTOM_API_KEY: "test-only" };
     const saved = { command: path.join(oldPath, "npx"), args: ["-y", "med-lit-mcp@0.5.3", "mcp"], env: { ...customEnv, PATH: oldPath }, connect_timeout: 180 };
-    const newArgs = ["-y", `med-lit-mcp@${VERSION}`, "mcp"];
+    const newArgs = ["-y", `evidence-review@${VERSION}`, "mcp"];
     const base = [path.join(bin, "hermes"), "-p", "medlitbot"];
     const commands: string[][] = [];
     const run = cliSetup.hooks.runCommand;

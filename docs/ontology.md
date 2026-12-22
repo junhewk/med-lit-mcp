@@ -1,8 +1,8 @@
-# med-lit ontology, version 1
+# Evidence Review ontology, version 1
 
-A med-lit-mcp wiki is a small knowledge graph built from medical literature: entities, relationships between them, and mentions that tie both to the articles they came from. This document is the contract for that graph. The source of truth in code is `src/med_lit_mcp/ontology.py`.
+A evidence-review wiki is a small knowledge graph built from medical literature: entities, relationships between them, and mentions that tie both to the articles they came from. This document is the contract for that graph. The source of truth in code is `src/med_lit_mcp/ontology.py`.
 
-The model follows the lightweight ontology of [Simple Graph Builder](https://github.com/junhewk/simple-graph-builder): a small fixed set of entity types, free-form relationship verbs, and a detail note on each relationship. Its ten types are general-purpose, so med-lit defines its own medical types and declares each one a **refinement of exactly one Simple Graph Builder type**. Replacing every med-lit type with its parent always yields a valid Simple Graph Builder graph.
+The model follows the lightweight ontology of [Simple Graph Builder](https://github.com/junhewk/simple-graph-builder): a small fixed set of entity types, free-form relationship verbs, and a detail note on each relationship. Its ten types are general-purpose, so Evidence Review defines its own medical types and declares each one a **refinement of exactly one Simple Graph Builder type**. Replacing every Evidence Review type with its parent always yields a valid Simple Graph Builder graph.
 
 ## Entity types
 
@@ -19,7 +19,7 @@ The model follows the lightweight ontology of [Simple Graph Builder](https://git
 | `ORGANIZATION` | Hospitals, universities, companies, agencies and professional bodies | `ORGANIZATION` |
 | `PLACE` | Countries, regions, and care or education settings as places | `PLACE` |
 
-Simple Graph Builder's `PROJECT`, `EVENT` and `TOPIC` have no med-lit refinement. Publication metadata (years, identifiers, licenses, journal and publisher names, generic words such as "article" or "study") is never an entity.
+Simple Graph Builder's `PROJECT`, `EVENT` and `TOPIC` have no Evidence Review refinement. Publication metadata (years, identifiers, licenses, journal and publisher names, generic words such as "article" or "study") is never an entity.
 
 An entity has a canonical name, a type, a description, and aliases. Each alias is unique across the graph.
 
@@ -60,7 +60,7 @@ An entity merges automatically only on an equal name key, an alias, an acronym d
 
 ## Markdown export
 
-Each entity page's front matter carries `entity_type` (the med-lit type), `sgb_type` (its Simple Graph Builder parent), `aliases`, and `ontology: med-lit/1`. Page files are named after the entity (`entities/<Name>.md`); the stable identifier is `entity_id` in the front matter. Relationships are listed as `- verb [Entity](link)` lines with their evidence, the same shape Simple Graph Builder writes into its entity notes.
+Each entity page's front matter carries `entity_type` (the Evidence Review type), `sgb_type` (its Simple Graph Builder parent), `aliases`, and `ontology: Evidence Review/1`. Page files are named after the entity (`entities/<Name>.md`); the stable identifier is `entity_id` in the front matter. Relationships are listed as `- verb [Entity](link)` lines with their evidence, the same shape Simple Graph Builder writes into its entity notes.
 
 ## Graph export
 
@@ -71,12 +71,12 @@ Format `med-lit-sgb/1`:
 | Field | Content |
 |---|---|
 | `format` | `"med-lit-sgb/1"` |
-| `generator` | `"med-lit-mcp <version>"` |
+| `generator` | `"evidence-review <version>"` |
 | `generated_at` | When the file was written (ISO 8601, UTC) |
-| `project` | `id` and `name` from `.med-lit/project.json`, and `ontology` (`"med-lit/1"`) |
+| `project` | `id` and `name` from `.med-lit/project.json`, and `ontology` (`"Evidence Review/1"`) |
 | `data_updated_at` | The latest of the articles' and entities' `updated_at`, syntheses' `compiled_at` and merges' `merged_at`; `null` for an empty graph |
 | `bot_update` | The newest bot update whose work the export may include: the running update during a bot run, otherwise the last run's. If it is newer than the last finished entry in `.med-lit/bot.json`'s `history`, that run did not finish. `null` for a project without a bot |
-| `entities` | By `id`: `id`, `name`, `type` (the med-lit type), `sgb_type` (its Simple Graph Builder parent), `description`, `aliases` (`[{alias, source}]`, every alias except the canonical name; `source` is `canonical`, `mention`, `acronym`, `merge` or `agent`), `page` |
+| `entities` | By `id`: `id`, `name`, `type` (the Evidence Review type), `sgb_type` (its Simple Graph Builder parent), `description`, `aliases` (`[{alias, source}]`, every alias except the canonical name; `source` is `canonical`, `mention`, `acronym`, `merge` or `agent`), `page` |
 | `articles` | By `uid`: `uid`, `title`, `doi`, `published`, `content_type` (`full_text` or `abstract_only`), `page` |
 | `mentions` | One per distinct article, entity and role: `article` (uid), `entity` (id), `role` (or `null`) |
 | `relationships` | By `id`: `id`, `source` and `target` (entity ids), `verb`, `detail` (or `null`), `evidence` (`[{article, quote}]`, one per evidence record, ordered by article and page, quotes verbatim) |

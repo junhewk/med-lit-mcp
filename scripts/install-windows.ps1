@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-Install or update med-lit-mcp on Windows.
+Install or update Evidence Review (evidence-review) on Windows.
 
 .DESCRIPTION
-Saves your contact email, reviews folder and optional database keys (`med-lit-mcp setup`) and
+Saves your contact email, reviews folder and optional database keys (`evidence-review setup`) and
 registers the server with the MCP clients on this computer (Hermes, Claude Code, Codex, pi). Use
 the same command to install and update. ChatGPT and Codex use a pinned local service that starts
 at login. Other clients use the release this script names from npm.
@@ -85,7 +85,7 @@ if ($ChatGPT -and ($Client -or $Yes -or $NoRegister -or $Terminal)) {
     exit 2
 }
 
-# 1. Node.js with npx, which downloads and runs med-lit. npx.cmd rather than npx.ps1, which an
+# 1. Node.js with npx, which downloads and runs Evidence Review. npx.cmd rather than npx.ps1, which an
 # execution policy may block.
 $node = Get-Command node -ErrorAction SilentlyContinue
 $npx = Get-Command npx.cmd -ErrorAction SilentlyContinue
@@ -106,21 +106,21 @@ if (-not $nodeOk) {
 
 # 2. The server: this release from npm, or a built source checkout.
 if ($Dev) {
-    if (-not (Test-Path -LiteralPath (Join-Path $Dev 'server\med-lit-mcp.mjs'))) {
-        [Console]::Error.WriteLine("-Dev must name a built med-lit-mcp checkout (no server\med-lit-mcp.mjs in $Dev; run pnpm build there).")
+    if (-not (Test-Path -LiteralPath (Join-Path $Dev 'server\evidence-review.mjs'))) {
+        [Console]::Error.WriteLine("-Dev must name a built evidence-review checkout (no server\evidence-review.mjs in $Dev; run pnpm build there).")
         exit 2
     }
     $Dev = (Resolve-Path -LiteralPath $Dev).Path
     $runner = $node.Source
-    $runnerArgs = @((Join-Path $Dev 'server\med-lit-mcp.mjs'))
+    $runnerArgs = @((Join-Path $Dev 'server\evidence-review.mjs'))
 } else {
     $runner = $npx.Source
-    $runnerArgs = @('-y', 'med-lit-mcp@0.5.7')
+    $runnerArgs = @('-y', 'evidence-review@0.6.0')
 }
 
 try {
     $version = Invoke-Captured $runner ($runnerArgs + @('--version'))
-    if ($version.Code -ne 0) { throw "med-lit-mcp could not start:`n$($version.Output)" }
+    if ($version.Code -ne 0) { throw "evidence-review could not start:`n$($version.Output)" }
     Write-Output "==> $(($version.Output -split "`n")[-1])"
 
     # 3. Settings, keys and client registration.
@@ -141,7 +141,7 @@ try {
         if ($Terminal) { $setupArgs += '--terminal' }
     }
     if ($Dev) { $setupArgs += @('--dev', $Dev) }
-    Write-Output '==> Setting up med-lit'
+    Write-Output '==> Setting up Evidence Review'
     Invoke-Checked $runner ($runnerArgs + $setupArgs)
 
     # 4. Check: the saved configuration as the server reads it.
@@ -159,7 +159,7 @@ if ($ChatGPT -and -not $httpSupported) {
     Write-Output 'Done. Restart ChatGPT desktop. Keep this computer connected and start a new Work chat.'
 } else {
     Write-Output 'Done. Restart your MCP client, run /reload mcp in Hermes (/reload-mcp on older versions), or run /reload in pi.'
-    Write-Output 'Ask your agent to set up med-lit.'
-    Write-Output '  "Set up med-lit, then help me start a new review on ..."'
+    Write-Output 'Ask your agent to set up Evidence Review.'
+    Write-Output '  "Set up Evidence Review, then help me start a new review on ..."'
 }
 Write-Output 'To update later, run this script again.'
