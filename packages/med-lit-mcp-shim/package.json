@@ -6,7 +6,8 @@
   "author": "Junhewk",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/junhewk/evidence-review.git"
+    "url": "git+https://github.com/junhewk/evidence-review.git",
+    "directory": "packages/med-lit-mcp-shim"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
@@ -16,8 +17,8 @@
     "evidence-review": "0.6.0"
   },
   "bin": {
-    "med-lit-mcp": "./bin/med-lit-mcp.mjs",
-    "med-lit-viewer": "./bin/med-lit-viewer.mjs"
+    "med-lit-mcp": "bin/med-lit-mcp.mjs",
+    "med-lit-viewer": "bin/med-lit-viewer.mjs"
   },
   "files": [
     "bin/",
