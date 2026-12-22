@@ -717,7 +717,7 @@ for (const platform of ["win32", "darwin", "linux"] as const) {
       assert.equal(seconds, platform === "win32" ? 20 : undefined);
       return "dismissed";
     };
-    assert.ok(await runDialog("offer", 456));
+    assert.ok(await runDialog("update", 456));
     const updated = JSON.parse(fs.readFileSync(stateFile(), "utf8"));
     assert.ok(updated.entry.includes(path.join("work-server", VERSION + "-")));
     assert.notEqual(updated.entry, older);
@@ -741,7 +741,7 @@ test("the update check compares versions numerically and never guesses", () => {
   // An equal version with another digest never acts: two plugin copies would
   // replace each other in turn. A newer installed copy is never downgraded.
   assert.equal(updateNeeded(state(folder(VERSION + "-" + "a".repeat(16)))), false);
-  assert.equal(updateNeeded(state(folder("0.5.7-" + "a".repeat(16)))), false);
+  assert.equal(updateNeeded(state(folder("99.0.0-" + "a".repeat(16)))), false);
   // Numeric, not textual: 0.5.10 is newer than 0.5.6, so it is not downgraded to.
   assert.equal(updateNeeded(state(folder("0.5.10-" + "a".repeat(16)))), false);
   // An unreadable version or an entry outside our folder: never act.
@@ -759,13 +759,13 @@ test("an update waits for an opt-out, a foreign entry or a running search", asyn
   // A new launch with an opt-out: the update waits.
   fs.writeFileSync(path.join(configDir(), "work-opt-out"), "off\n");
   dialogHooks.desktopOrigin = () => "43:2000";
-  assert.equal(await runDialog("offer", 456), false);
+  assert.equal(await runDialog("update", 456), false);
   assert.equal(logCodes().at(-1), "already-declined");
   fs.unlinkSync(path.join(configDir(), "work-opt-out"));
   // A foreign entry: never touched.
   fs.writeFileSync(codexConfig(), '[mcp_servers.med-lit]\ncommand = "custom"\n');
   dialogHooks.desktopOrigin = () => "44:3000";
-  assert.equal(await runDialog("offer", 789), false);
+  assert.equal(await runDialog("update", 789), false);
   assert.equal(logCodes().at(-1), "existing-config");
   fs.writeFileSync(codexConfig(), config);
   // A running review search: the update waits for the next launch.
@@ -777,7 +777,7 @@ test("an update waits for an opt-out, a foreign entry or a running search", asyn
     JSON.stringify({ projects: { Review: { id: "a".repeat(32), path: project } } }));
   fs.writeFileSync(path.join(runs, "run.json"), JSON.stringify({ search_status: "running", search_pid: process.pid }));
   dialogHooks.desktopOrigin = () => "45:4000";
-  assert.equal(await runDialog("offer", 111), false);
+  assert.equal(await runDialog("update", 111), false);
   assert.equal(logCodes().at(-1), "search-running");
   assert.equal(JSON.parse(fs.readFileSync(stateFile(), "utf8")).entry, older);
   // The search ends: the next launch updates.
@@ -785,7 +785,7 @@ test("an update waits for an opt-out, a foreign entry or a running search", asyn
   const notices: string[] = [];
   dialogHooks.dialog = message => { notices.push(message); return "dismissed"; };
   dialogHooks.desktopOrigin = () => "46:5000";
-  assert.ok(await runDialog("offer", 222));
+  assert.ok(await runDialog("update", 222));
   assert.ok(notices[0].includes("updated to version " + VERSION));
   assert.equal(logCodes().at(-1), "updated");
 });
@@ -797,10 +797,10 @@ test("a second discovery in the same launch does not update again", async () => 
   // The first discovery of a new launch records the launch; the update then fails.
   patch(c, serviceHooks, "ready", async () => false);
   dialogHooks.desktopOrigin = () => "43:2000";
-  assert.equal(await runDialog("offer", 456), false);
+  assert.equal(await runDialog("update", 456), false);
   assert.equal(logCodes().at(-1), "setup-error");
   // The same launch does not try again.
-  assert.equal(await runDialog("offer", 789), false);
+  assert.equal(await runDialog("update", 789), false);
   assert.equal(logCodes().at(-1), "already-asked");
   // The previous copy is still installed.
   assert.equal(JSON.parse(fs.readFileSync(stateFile(), "utf8")).entry, older);
@@ -819,7 +819,7 @@ test("a failed update restores the previous copy and keeps config.toml", async (
     return fs.readFileSync(state.entry, "utf8") === "fake server";
   });
   dialogHooks.desktopOrigin = () => "43:2000";
-  assert.equal(await runDialog("offer", 456), false);
+  assert.equal(await runDialog("update", 456), false);
   // The rollback restored the previous copy and its state; the new copy is gone.
   const restored = JSON.parse(fs.readFileSync(stateFile(), "utf8"));
   assert.equal(restored.entry, older);
@@ -835,18 +835,40 @@ test("Windows discovery wakes a helper only for an update", async () => {
   dialogHooks.platform = "win32";
   let launches = 0;
   patch(c, dialogHooks, "launch", () => { launches++; });
-  const list = discoveryHooks().beforeToolsList!;
+  const list = discoveryHooks("update").beforeToolsList!;
   const signal = new AbortController().signal;
   assert.ok(await runDialog("offer", 123));
   // Installed with the running version: discovery stays cheap, no helper.
   await list("codex-mcp-client", signal);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(launches, 0);
-  assert.equal(logCodes().at(-1), "already-installed");
   // An older installed copy: discovery launches the helper for the update.
   olderCopy();
   await list("codex-mcp-client", signal);
   assert.equal(launches, 1);
+});
+
+test("only the update entry updates, and on macOS and Linux it starts no helper without need", async () => {
+  desktop();
+  const launches: string[] = [];
+  patch(c, dialogHooks, "launch", request => { launches.push(request); });
+  const discover = () => discoveryHooks("update").onInitialize!("codex-mcp-client");
+  // Nothing is installed: installing is the offer's job.
+  discover();
+  assert.equal(await runDialog("update", 122), false);
+  assert.equal(logCodes().at(-1), "not-installed");
+  assert.ok(await runDialog("offer", 123));
+  discover();
+  assert.deepEqual(launches, []);
+  const older = olderCopy();
+  dialogHooks.desktopOrigin = () => "43:2000";
+  assert.equal(await runDialog("offer", 124), false);
+  assert.equal(JSON.parse(fs.readFileSync(stateFile(), "utf8")).entry, older);
+  discover();
+  assert.deepEqual(launches, ["update"]);
+  fs.writeFileSync(path.join(configDir(), "work-opt-out"), "off\n");
+  discover();
+  assert.deepEqual(launches, ["update"]);
 });
 
 test("Windows task rejects both additional smart quote characters", () => {

@@ -110,9 +110,8 @@ The helper uses the same registration as `connect codex`. Work still opens the p
 Removal sends the tool reply before requesting native confirmation. A request alone does
 not establish that setup or removal succeeded.
 
-For release, bundle the server with the Codex plugin to avoid npm downloads and Windows
-command shims. Rebuild it with each release and verify the Windows flow first. The repository
-marketplace still references the published npm package.
+The plugin has a second entry, `med-lit-update`, with no tools. Codex does not start the plugin's own
+`med-lit` server once the service is registered under that name, so this entry checks for updates.
 
 ### Compact MCP for Codex and ChatGPT
 

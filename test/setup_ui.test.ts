@@ -118,7 +118,8 @@ describe("SetupUITests", () => {
       fs.writeFileSync(entry, "test service");
       process.env.XDG_CONFIG_HOME = path.join(c.root, "xdg");
       let starts = 0;
-      patch(c, serviceHooks, "command", () => { starts++; });
+      // Windows first asks whether the task exists. That query changes nothing.
+      patch(c, serviceHooks, "command", (_, args) => { if (!args.join(" ").includes("Task already exists")) starts++; });
       patch(c, serviceHooks, "delay", async () => {});
       patch(c, serviceHooks, "ready", async () => true);
       patch(c, serviceHooks, "checkPort", async () => {

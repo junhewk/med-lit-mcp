@@ -14,7 +14,8 @@ import { TaskError } from "./windows_task.ts";
 import { VERSION } from "./version.ts";
 import { RUN_FILE, RUN_ID, atomicText, readJson, sqlite, withFileLock } from "./store.ts";
 
-type Request = "offer" | "turn_on" | "turn_off";
+/** offer installs, update only replaces an older installed copy; both run by themselves at app start. */
+type Request = "offer" | "update" | "turn_on" | "turn_off";
 export const dialogHooks = {
   platform: process.platform, offerTimeoutMs: 150_000, spawn, desktopOrigin,
   dialog, hasDisplay, korean, unattended, configureWork, launch, windowsDesktop, stopProcessTree,
@@ -185,7 +186,7 @@ export async function runDialog(request: Request, parent: number): Promise<boole
   // Discovery and a manual retry can start together. A suppressed offer must not
   // take the dialog lock away from the user's request.
   function suppressedOffer(): EventCode | null {
-    if (request !== "offer") return null;
+    if (request !== "offer" && request !== "update") return null;
     // A confirmed turn-off, the old declined marker or this launch must not install again.
     if (optedOut()) return "already-declined";
     if (readSmallFile(launch) === desktop) return "already-asked";
@@ -207,11 +208,12 @@ export async function runDialog(request: Request, parent: number): Promise<boole
     if (removing && (!state || registration !== "managed")) return skip("not-installed");
     // A killed installer may have saved state and even started the service
     // before committing config.toml. The next launch repairs it without asking.
+    if (request === "update" && registration !== "managed") return skip("not-installed");
     let updated = false;
     if (!removing && registration === "managed") {
       // An installed service stays until the plugin carries a strictly newer version.
       // The check reads files only, never PowerShell, so discovery stays cheap.
-      if (!updateNeeded(state)) return skip("already-installed");
+      if (request === "offer" || !updateNeeded(state)) return skip("already-installed");
       // An update must not interrupt a review search; the next launch updates then.
       if (searchRunning()) return skip("search-running");
       updated = true;
@@ -294,30 +296,48 @@ export async function startOnDiscovery(args: string[]) {
 
 export async function main(args: string[]): Promise<number> {
   const [request, parent] = args;
-  if (request !== "offer" && request !== "turn_on" && request !== "turn_off") return 2;
+  if (request !== "offer" && request !== "update" && request !== "turn_on" && request !== "turn_off") return 2;
   return await runDialog(request, Number(parent)) ? 0 : 1;
 }
 
-export function discoveryHooks() {
+/** A tool-free plugin entry. Once the service is registered as "med-lit", Codex no longer starts the
+ * plugin's own "med-lit" server, so updates need an entry with another name. */
+export async function updateOnDiscovery() {
+  const { serve } = await import("./mcp/protocol.ts");
+  const hooks = process.env.MED_LIT_DESKTOP_PLUGIN === "1" ? discoveryHooks("update") : undefined;
+  await serve({ name: "med-lit-update", version: VERSION, instructions: "", tools: [], prompts: [], toolHandlers: {}, promptHandlers: {} }, undefined, hooks);
+  return 0;
+}
+
+/** Reads files only. Most app starts have nothing to update and must not start a helper. */
+function updateReady() {
+  try {
+    const state = readState();
+    if (optedOut() || offerBlocker(state !== null) !== "already-installed" || !updateNeeded(state)) return false;
+    if (!searchRunning()) return true;
+    void log("search-running");
+  } catch { /* The service keeps running as it is. */ }
+  return false;
+}
+
+export function discoveryHooks(request: "offer" | "update" = "offer") {
   const codex = (client: string | null) => client?.split(" ")[0] === "codex-mcp-client";
   if (dialogHooks.platform !== "win32") {
     return { onInitialize(client: string | null) {
-      if (codex(client)) dialogHooks.launch("offer");
+      if (codex(client) && (request === "offer" || updateReady())) dialogHooks.launch(request);
     } };
   }
   return { async beforeToolsList(client: string | null, signal: AbortSignal) {
     if (!codex(client) || signal.aborted || dialogHooks.unattended(process.env)) return;
+    if (request === "update" && !updateReady()) return;
     try {
       const directory = configDir();
       if (optedOut(directory)) {
         void log("already-declined");
         return;
       }
-      const installed = readState();
-      const blocked = offerBlocker(installed !== null);
-      // Discovery must stay cheap: an installed service wakes a helper only when a
-      // newer plugin can update it. The version check reads files, never PowerShell.
-      if (blocked === "existing-config" || (blocked === "already-installed" && !updateNeeded(installed))) {
+      const blocked = offerBlocker(readState() !== null);
+      if (blocked && request === "offer") {
         void log(blocked);
         return;
       }
@@ -330,7 +350,7 @@ export function discoveryHooks() {
           void log("dialog-busy");
           return;
         }
-        await dialogHooks.launch("offer", undefined, signal);
+        await dialogHooks.launch(request, undefined, signal);
       } finally {
         lock.close();
       }
@@ -389,7 +409,7 @@ function launch(request: Request, onRemoved?: () => void, signal?: AbortSignal):
     }
     child.once("error", () => finish(false, "dialog-error"));
     child.once("exit", code => finish(code === 0, code === 0 || code === 1 ? undefined : "dialog-error"));
-    if (request === "offer") {
+    if (request === "offer" || request === "update") {
       timer = setTimeout(cancel, dialogHooks.offerTimeoutMs);
       signal?.addEventListener("abort", cancel, { once: true });
     }

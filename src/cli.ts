@@ -14,6 +14,8 @@ export async function main(argv: string[]): Promise<number> {
   switch (command) {
     case "work-start":
       return (await import("./work_dialog.ts")).startOnDiscovery(rest);
+    case "work-update":
+      return (await import("./work_dialog.ts")).updateOnDiscovery();
     case "work-dialog":
       return (await import("./work_dialog.ts")).main(rest);
     case "serve":

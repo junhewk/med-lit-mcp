@@ -48,10 +48,14 @@ test("the version is the same everywhere", () => {
   assert.ok(fs.readFileSync(path.join(ROOT, "plugins/med-lit/server/med-lit-mcp.mjs"), "utf8").includes(`VERSION = "${VERSION}"`),
     "run build:codex-plugin after version:set");
   assert.equal(claude.mcpServers["med-lit"].env?.MED_LIT_COMPACT, undefined);
+  // The configured service hides the plugin's own med-lit entry, so updates have a separate one.
+  const update = json("plugins/med-lit/.codex-plugin/mcp.json").mcpServers["med-lit-update"];
+  assert.deepEqual(update.args, ["server/med-lit-mcp.mjs", "work-update"]);
+  for (const key of ["command", "cwd", "env", "env_vars", "startup_timeout_sec"]) assert.deepEqual(update[key], codexMcp[key]);
   // Codex resolves "." to the installed plugin folder.
   assert.equal(codexMcp.cwd, ".");
   // The unattended guards need these to reach the server.
-  for (const name of ["MED_LIT_CONFIG_DIR", "CODEX_HOME", "CI", "SSH_CONNECTION", "HEADLESS"]) assert.ok(codexMcp.env_vars.includes(name), name);
+  for (const name of ["MED_LIT_CONFIG_DIR", "MED_LIT_STATE_DIR", "XDG_DATA_HOME", "CODEX_HOME", "CI", "SSH_CONNECTION", "HEADLESS"]) assert.ok(codexMcp.env_vars.includes(name), name);
   for (const file of ["README.md", "docs/setup.md", "docs/installation.md", "docs/bots.md", "docs/pi.md", "scripts/install.sh", "scripts/install-windows.ps1"]) {
     const text = fs.readFileSync(path.join(ROOT, file), "utf8");
     for (const [pin, version] of text.matchAll(/med-lit-mcp@v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/g)) {

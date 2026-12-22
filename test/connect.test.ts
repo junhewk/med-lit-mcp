@@ -1,6 +1,7 @@
 /** med-lit-mcp connect / remove (new in the port): Codex and pi files in temporary homes; the upgrade from uvx. */
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import path from "node:path";
 import { describe, test } from "node:test";
 import * as setup from "../src/cli_setup.ts";
@@ -111,6 +112,11 @@ describe("connect", () => {
 
   const serviceState = () => path.join(c.root, "config", "work-service.json");
   const connectDev = () => run("connect", "codex", "--dev", c.root);
+  /** Windows gives every start a new task ID; everything else in the state must match. */
+  const stable = (text: string) => ({ ...JSON.parse(text), taskId: undefined });
+  const same = (a: string, b: string) => isDeepStrictEqual(stable(a), stable(b));
+  /** Windows first asks whether the task exists. That query changes nothing. */
+  const changes = (calls: string[]) => calls.filter(call => !call.includes("Task already exists"));
 
   test("setup --local-http --no-register saves settings without requiring npx", async () => {
     const { calls } = fakeService();
@@ -137,7 +143,7 @@ describe("connect", () => {
       if (++probes <= 110) throw new Error("still stopping");
     });
     patch(c, serviceHooks, "ready", async () => {
-      resumed = fs.readFileSync(serviceState(), "utf8") === original;
+      resumed = same(fs.readFileSync(serviceState(), "utf8"), original);
       return resumed;
     });
     const initialCommands = calls.length;
@@ -146,7 +152,7 @@ describe("connect", () => {
     // The failure message names the port the state file records, not a constant.
     assert.match(result.err, /did not start on 127\.0\.0\.1:17853/);
     assert.ok(probes > 110 && resumed && calls.length > initialCommands);
-    assert.equal(fs.readFileSync(serviceState(), "utf8"), original);
+    assert.deepEqual(stable(fs.readFileSync(serviceState(), "utf8")), stable(original));
     assert.equal(fs.readFileSync(previous.entry, "utf8"), "first");
     assert.equal(fs.readdirSync(path.dirname(path.dirname(previous.entry))).length, 1);
     assert.ok(fs.readFileSync(codexFile(), "utf8") === config);
@@ -165,12 +171,12 @@ describe("connect", () => {
       throw new ValueError("port busy");
     });
     patch(c, serviceHooks, "ready", async () => {
-      restarted = fs.readFileSync(serviceState(), "utf8") === original;
+      restarted = same(fs.readFileSync(serviceState(), "utf8"), original);
       return restarted;
     });
     assert.match((await connectDev()).err, /Cannot bind 127\.0\.0\.1:17853, 18853, 19853, 27853/);
     assert.ok(attempts > 100 && restarted);
-    assert.equal(fs.readFileSync(serviceState(), "utf8"), original);
+    assert.deepEqual(stable(fs.readFileSync(serviceState(), "utf8")), stable(original));
     assert.ok(fs.existsSync(tokenPath()));
   });
 
@@ -212,7 +218,7 @@ describe("connect", () => {
     assert.equal((await connectDev()).code, 0);
     // Simulate an installation from before the state file recorded a port.
     const previous = JSON.parse(fs.readFileSync(serviceState(), "utf8"));
-    fs.writeFileSync(serviceState(), JSON.stringify({ entry: previous.entry, node: previous.node }));
+    fs.writeFileSync(serviceState(), JSON.stringify({ entry: previous.entry, node: previous.node, taskId: previous.taskId }));
     fs.writeFileSync(codexFile(), fs.readFileSync(codexFile(), "utf8").replace("17853", "47853"));
     fs.writeFileSync(entry, "update");
     const ports: number[] = [];
@@ -229,7 +235,7 @@ describe("connect", () => {
     assert.equal((await connectDev()).code, 0);
     // Simulate an installation from before the state file recorded a port.
     const previous = JSON.parse(fs.readFileSync(serviceState(), "utf8"));
-    fs.writeFileSync(serviceState(), JSON.stringify({ entry: previous.entry, node: previous.node }));
+    fs.writeFileSync(serviceState(), JSON.stringify({ entry: previous.entry, node: previous.node, taskId: previous.taskId }));
     const legacyState = fs.readFileSync(serviceState(), "utf8");
     fs.writeFileSync(codexFile(), fs.readFileSync(codexFile(), "utf8").replace("17853", "47853"));
     const config = fs.readFileSync(codexFile(), "utf8");
@@ -317,7 +323,7 @@ describe("connect", () => {
     const result = await connectDev();
     assert.equal(result.code, 1);
     assert.match(result.err, /Cannot bind 127\.0\.0\.1:17853, 18853, 19853, 27853/);
-    assert.equal(fs.readFileSync(serviceState(), "utf8"), original);
+    assert.deepEqual(stable(fs.readFileSync(serviceState(), "utf8")), stable(original));
     assert.equal(fs.readFileSync(codexFile(), "utf8"), config);
   });
 
@@ -406,7 +412,7 @@ describe("connect", () => {
     const result = await connectDev();
     assert.equal(result.code, 1);
     assert.match(result.err, /previous login entry was restored/);
-    assert.equal(fs.readFileSync(serviceState(), "utf8"), original);
+    assert.deepEqual(stable(fs.readFileSync(serviceState(), "utf8")), stable(original));
     assert.equal(fs.readFileSync(codexFile(), "utf8"), config);
   });
 
@@ -458,7 +464,7 @@ describe("connect", () => {
       const result = await connectDev();
       assert.equal(result.code, 1);
       assert.match(result.err, /Cannot bind 127\.0\.0\.1:17853, 18853, 19853, 27853/);
-      assert.equal(fs.readFileSync(serviceState(), "utf8"), original);
+      assert.deepEqual(stable(fs.readFileSync(serviceState(), "utf8")), stable(original));
       const unit = path.join(c.root, "xdg", "systemd", "user", "org.med-lit-mcp.work.service");
       if (missing) {
         assert.match(result.err, /previous .*bundle is missing/);
@@ -508,7 +514,7 @@ describe("connect", () => {
     const repair = await connectDev();
     assert.equal(repair.code, 0, repair.err);
     assert.match(repair.out, /Node.js executable is missing/);
-    assert.deepEqual(JSON.parse(fs.readFileSync(serviceState(), "utf8")), previous);
+    assert.deepEqual(stable(fs.readFileSync(serviceState(), "utf8")), stable(JSON.stringify(previous)));
   });
 
   /** An unreleased fallback-mode installation whose recorded Node.js executable is gone:
@@ -539,8 +545,8 @@ describe("connect", () => {
     assert.equal(failed.code, 1);
     assert.match(failed.err, /did not start/);
     // The repair keeps the service but records the command the entry still uses.
-    assert.deepEqual(JSON.parse(fs.readFileSync(serviceState(), "utf8")),
-      { ...state, node: process.execPath, startWithChatGPT: true, startNode: oldNode });
+    assert.deepEqual(stable(fs.readFileSync(serviceState(), "utf8")),
+      { ...state, node: process.execPath, startWithChatGPT: true, startNode: oldNode, taskId: undefined });
   }
 
   test("fallback mode: a failed upgrade with a missing Node.js still allows a reconnect", async () => {
@@ -572,7 +578,7 @@ describe("connect", () => {
       throw Object.assign(new Error("out of space"), { code: "ENOSPC" });
     });
     assert.equal((await connectDev()).code, 1);
-    assert.equal(calls.length, 0);
+    assert.deepEqual(changes(calls), []);
     assert.deepEqual(fs.readdirSync(path.join(c.root, "config", "work-server")), []);
     assert.ok(!fs.existsSync(tokenPath()));
   });

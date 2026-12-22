@@ -118562,7 +118562,8 @@ __export(work_dialog_exports, {
   removeWork: () => removeWork,
   runDialog: () => runDialog,
   setOptOut: () => setOptOut,
-  startOnDiscovery: () => startOnDiscovery
+  startOnDiscovery: () => startOnDiscovery,
+  updateOnDiscovery: () => updateOnDiscovery
 });
 import { spawn as spawn2 } from "node:child_process";
 import fs20 from "node:fs";
@@ -118666,7 +118667,7 @@ async function runDialog(request2, parent) {
   if (!removing && !desktop) return skip("not-desktop");
   const launch3 = launchFile();
   function suppressedOffer() {
-    if (request2 !== "offer") return null;
+    if (request2 !== "offer" && request2 !== "update") return null;
     if (optedOut()) return "already-declined";
     if (readSmallFile(launch3) === desktop) return "already-asked";
     return null;
@@ -118691,9 +118692,10 @@ async function runDialog(request2, parent) {
     const registration2 = workRegistration();
     if (registration2 === "foreign") return skip("existing-config");
     if (removing && (!state || registration2 !== "managed")) return skip("not-installed");
+    if (request2 === "update" && registration2 !== "managed") return skip("not-installed");
     let updated = false;
     if (!removing && registration2 === "managed") {
-      if (!updateNeeded(state)) return skip("already-installed");
+      if (request2 === "offer" || !updateNeeded(state)) return skip("already-installed");
       if (searchRunning()) return skip("search-running");
       updated = true;
     }
@@ -118765,27 +118767,43 @@ async function startOnDiscovery(args) {
 }
 async function main2(args) {
   const [request2, parent] = args;
-  if (request2 !== "offer" && request2 !== "turn_on" && request2 !== "turn_off") return 2;
+  if (request2 !== "offer" && request2 !== "update" && request2 !== "turn_on" && request2 !== "turn_off") return 2;
   return await runDialog(request2, Number(parent)) ? 0 : 1;
 }
-function discoveryHooks() {
+async function updateOnDiscovery() {
+  const { serve: serve2 } = await Promise.resolve().then(() => (init_protocol(), protocol_exports));
+  const hooks12 = process.env.MED_LIT_DESKTOP_PLUGIN === "1" ? discoveryHooks("update") : void 0;
+  await serve2({ name: "med-lit-update", version: VERSION, instructions: "", tools: [], prompts: [], toolHandlers: {}, promptHandlers: {} }, void 0, hooks12);
+  return 0;
+}
+function updateReady() {
+  try {
+    const state = readState();
+    if (optedOut() || offerBlocker(state !== null) !== "already-installed" || !updateNeeded(state)) return false;
+    if (!searchRunning()) return true;
+    void log("search-running");
+  } catch {
+  }
+  return false;
+}
+function discoveryHooks(request2 = "offer") {
   const codex = (client) => client?.split(" ")[0] === "codex-mcp-client";
   if (dialogHooks.platform !== "win32") {
     return { onInitialize(client) {
-      if (codex(client)) dialogHooks.launch("offer");
+      if (codex(client) && (request2 === "offer" || updateReady())) dialogHooks.launch(request2);
     } };
   }
   return { async beforeToolsList(client, signal) {
     if (!codex(client) || signal.aborted || dialogHooks.unattended(process.env)) return;
+    if (request2 === "update" && !updateReady()) return;
     try {
       const directory = configDir();
       if (optedOut(directory)) {
         void log("already-declined");
         return;
       }
-      const installed = readState();
-      const blocked = offerBlocker(installed !== null);
-      if (blocked === "existing-config" || blocked === "already-installed" && !updateNeeded(installed)) {
+      const blocked = offerBlocker(readState() !== null);
+      if (blocked && request2 === "offer") {
         void log(blocked);
         return;
       }
@@ -118798,7 +118816,7 @@ function discoveryHooks() {
           void log("dialog-busy");
           return;
         }
-        await dialogHooks.launch("offer", void 0, signal);
+        await dialogHooks.launch(request2, void 0, signal);
       } finally {
         lock.close();
       }
@@ -118859,7 +118877,7 @@ function launch2(request2, onRemoved, signal) {
     }
     child.once("error", () => finish(false, "dialog-error"));
     child.once("exit", (code) => finish(code === 0, code === 0 || code === 1 ? void 0 : "dialog-error"));
-    if (request2 === "offer") {
+    if (request2 === "offer" || request2 === "update") {
       timer = setTimeout(cancel, dialogHooks.offerTimeoutMs);
       signal?.addEventListener("abort", cancel, { once: true });
     }
@@ -127410,6 +127428,8 @@ async function main10(argv) {
   switch (command2) {
     case "work-start":
       return (await Promise.resolve().then(() => (init_work_dialog(), work_dialog_exports))).startOnDiscovery(rest);
+    case "work-update":
+      return (await Promise.resolve().then(() => (init_work_dialog(), work_dialog_exports))).updateOnDiscovery();
     case "work-dialog":
       return (await Promise.resolve().then(() => (init_work_dialog(), work_dialog_exports))).main(rest);
     case "serve":

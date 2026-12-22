@@ -6,7 +6,9 @@ On December 22, 2026, we installed the plugin from a clone of the repository in 
 with the ChatGPT desktop app's bundled Codex 0.179.0. The app server read the description before
 installation and listed three tools without a thread. Pointing the marketplace at a separate git
 tag also installed the plugin, but `plugin/read` then returned no description, so the server is
-committed to the repository. We have not repeated the installation without a question, or the
+committed to the repository. With the service registered in the Codex settings, the app server no
+longer started the plugin's own `med-lit` server. It did start `med-lit-update` and listed its tools,
+and that entry recognized an older installed copy and a running search. We have not repeated the installation without a question, or the
 automatic update from an older service, on a real desktop.
 
 ## Bundled desktop plugin setup

@@ -16,6 +16,8 @@
         "CODEX_HOME",
         "MED_LIT_CONFIG_DIR",
         "XDG_CONFIG_HOME",
+        "MED_LIT_STATE_DIR",
+        "XDG_DATA_HOME",
         "DISPLAY",
         "WAYLAND_DISPLAY",
         "XDG_RUNTIME_DIR",
@@ -36,6 +38,43 @@
       ],
       "startup_timeout_sec": 180,
       "tool_timeout_sec": 600
+    },
+    "med-lit-update": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "server/med-lit-mcp.mjs",
+        "work-update"
+      ],
+      "cwd": ".",
+      "env": {
+        "MED_LIT_DESKTOP_PLUGIN": "1"
+      },
+      "env_vars": [
+        "CODEX_HOME",
+        "MED_LIT_CONFIG_DIR",
+        "XDG_CONFIG_HOME",
+        "MED_LIT_STATE_DIR",
+        "XDG_DATA_HOME",
+        "DISPLAY",
+        "WAYLAND_DISPLAY",
+        "XDG_RUNTIME_DIR",
+        "DBUS_SESSION_BUS_ADDRESS",
+        "LANG",
+        "LC_ALL",
+        "NODE_ENV",
+        "CI",
+        "CONTINUOUS_INTEGRATION",
+        "NODE_TEST_CONTEXT",
+        "VITEST",
+        "JEST_WORKER_ID",
+        "SSH_TTY",
+        "SSH_CONNECTION",
+        "SSH_CLIENT",
+        "HEADLESS",
+        "MED_LIT_HEADLESS"
+      ],
+      "startup_timeout_sec": 180
     }
   }
 }

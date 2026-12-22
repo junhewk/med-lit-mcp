@@ -255,7 +255,7 @@ Do not run 0.4.0 and 0.5.0 on the same reviews at the same time: their review lo
 
 ## Updating
 
-**ChatGPT desktop and Codex.** Run the updated installer or `connect codex` again to replace the local service. Refresh the marketplace and update the plugin separately. Restart the desktop app and check settings in a new Work chat. The Codex CLI can update the plugin with the following commands.
+**ChatGPT desktop and Codex.** Refresh the marketplace, update the plugin and restart ChatGPT desktop. The local service then updates itself. Without the plugin, or if you use only the Codex CLI, run `npx -y med-lit-mcp@0.5.7 connect codex`. Check settings in a new Work chat. The Codex CLI can update the plugin with the following commands.
 
 ```sh
 codex plugin marketplace upgrade med-lit
