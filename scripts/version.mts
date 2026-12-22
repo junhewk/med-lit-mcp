@@ -1,7 +1,8 @@
 /**
- * Set the release version everywhere it is pinned:  pnpm version:set 0.5.1
- * package.json, src/version.ts, both plugin manifests, the npx pins the Claude Code and Codex
- * plugins launch, and the docs' commands. test/release.test.ts fails if any of them disagree.
+ * Set the release version everywhere it is pinned:  pnpm version:set <version>
+ * package.json, src/version.ts, both plugin manifests, the npx pin the Claude Code plugin
+ * launches, and the docs' commands. Then run build:codex-plugin for the server in the Codex
+ * plugin. test/release.test.ts fails if any of them disagree.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -25,9 +26,6 @@ edit("plugins/med-lit/.claude-plugin/plugin.json", data => {
   data.mcpServers["med-lit"].args = pin(data.mcpServers["med-lit"].args);
 });
 edit("plugins/med-lit/.codex-plugin/plugin.json", data => { data.version = version; });
-edit("plugins/med-lit/.codex-plugin/mcp.json", data => {
-  data.mcpServers["med-lit"].args = pin(data.mcpServers["med-lit"].args);
-});
 fs.writeFileSync(
   path.join(repo, "src", "version.ts"),
   `/** The package version (package.json's; scripts/version.mts keeps the two in step). */\nexport const VERSION = "${version}";\n`,

@@ -22,18 +22,16 @@ Install [Node.js](https://nodejs.org/) 22.13 or later (the LTS from nodejs.org) 
 
 | Client | How |
 | --- | --- |
-| ChatGPT desktop | Add the plugin marketplace `junhewk/med-lit-mcp` and install **med-lit**. In a new desktop chat with local computer access, say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
+| ChatGPT desktop | Install [Node.js](https://nodejs.org/) 22.13 or later. Install **med-lit** from the `junhewk/med-lit-mcp` marketplace. This also installs a background service on this computer. When the notice says med-lit is ready, fully quit and reopen the app. In a normal Work chat, say **“@med-lit help me set up med-lit.”** See [setup](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#codex-and-chatgpt-desktop-the-plugin). |
 | Codex | `codex plugin marketplace add junhewk/med-lit-mcp`, then `codex plugin add med-lit@med-lit`. Start a new session and say **“Set up med-lit.”** |
 | Claude Code | `/plugin marketplace add junhewk/med-lit-mcp`, then `/plugin install med-lit@med-lit`. Start a new session and say **“Set up med-lit.”** |
-| Hermes | Run `npx -y med-lit-mcp@0.5.6 connect hermes` in a terminal. In Hermes, run `/reload mcp` (`/reload-mcp` on older versions) and say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
+| Hermes | Run `npx -y med-lit-mcp@0.5.7 connect hermes` in a terminal. In Hermes, run `/reload mcp` (`/reload-mcp` on older versions) and say **“Set up med-lit.”** Enter email and keys in the private local browser form. |
 | pi | Run `npx -y med-lit-mcp setup --client pi`, or the [install script](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md). See [med-lit in pi](https://github.com/junhewk/med-lit-mcp/blob/main/docs/pi.md). |
 | Claude Desktop | Install `med-lit-<version>.mcpb` from the [latest release](https://github.com/junhewk/med-lit-mcp/releases/latest) under **Settings → Extensions**, then switch it on. Chat and Cowork both use it, and it needs no Node.js. |
 
-Codex and Claude Code can also be connected from a terminal with `npx -y med-lit-mcp connect codex` or `connect claude-code`. Credentials are stored in private local files and are not returned to the chat model. On the same computer and user account, these agents share med-lit's saved settings unless you choose separate configuration directories. Coming from 0.4.0 (`uvx med-lit-mcp`)? Your settings, reviews and bots carry over; see [Upgrading from 0.4.0](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#upgrading-from-040-and-earlier). See [Setup](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md) for every client, manual registration and updating.
+Claude Code also supports `npx -y med-lit-mcp connect claude-code`. Credentials are stored in private local files and are not returned to the chat model. On the same computer and user account, these agents share med-lit's saved settings unless you choose separate configuration directories. Coming from 0.4.0 (`uvx med-lit-mcp`)? Your settings, reviews and bots carry over; see [Upgrading from 0.4.0](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#upgrading-from-040-and-earlier). See [Setup](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md) for every client, manual registration and updating.
 
-If ChatGPT desktop still shows a separate **Work** tab, start your chat there. Cloud-only chats cannot run med-lit's local stdio server.
-
-**Missing med-lit tools in a local desktop chat?** An earlier manual connection can still start the old server. See [Restore the med-lit plugin connection](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#restore-the-med-lit-plugin-connection).
+**ChatGPT Work needs a connected computer.** The plugin alone can appear in the composer even when its tools are missing. Work uses the local HTTP service through the desktop app. Your reviews and database keys stay on this computer. ChatGPT receives the tool results, including evidence you ask it to read. See [connection troubleshooting](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#restore-the-med-lit-plugin-connection).
 
 ## Use
 
@@ -59,25 +57,35 @@ You can also run each stage yourself ("Screen it. Include … exclude …", "Fet
 
 **Full text from elsewhere.** When med-lit finds only an abstract but you know of a free PDF, ask the agent to add it. It stores the PDF from its address, or from a copy you downloaded in your browser when the site blocks automated downloads (`add_full_text`); for an issue or a collection, only the article's pages. To build the wiki only from articles read in full, ask for the project setting `wiki.full_text_only`. The report still covers every included article.
 
-**Long reviews in Claude Desktop and ChatGPT.** Clients that cannot hand work to subagents pause the wiki after a few tasks (`wiki.tasks_per_conversation`, 5 by default). Open a new conversation and say *Continue med-lit run \<run id\>*. In ChatGPT desktop, give the new chat local computer access. Everything is saved in the project folder. Do the same after reinstalling or updating the plugin, since an old conversation may no longer reach med-lit.
+**Long reviews in Claude Desktop and ChatGPT.** Clients that cannot hand work to subagents pause the wiki after a few tasks (`wiki.tasks_per_conversation`, 5 by default). Open a new conversation and say *Continue med-lit run \<run id\>*. For ChatGPT Work, keep the desktop app open and this computer connected. Everything is saved in the project folder. Do the same after reinstalling or updating the plugin, since an old conversation may no longer reach med-lit.
+
+## What's new in 0.5.7
+
+- **ChatGPT Work.** `@med-lit` works again from the first message of an ordinary Work chat, after ChatGPT desktop combined Chat and Work. Work can no longer reach a plugin's own server, so med-lit now runs as a background service on your computer. Keep ChatGPT desktop open and this computer connected.
+- **The plugin installs the service by itself.** This also applies when you update an existing med-lit plugin in ChatGPT desktop. It starts when you sign in, or with ChatGPT if Windows does not allow that, and adds med-lit entries to the Codex settings. No question is asked and no administrator access is needed. To stop it, ask **“@med-lit turn off the background service.”** It then stays off until you ask to turn it on.
+- **Less context.** Codex and ChatGPT now see three tools instead of 43. In a replayed review, estimated cumulative input fell to about a tenth. A short test with a real model saved about 29%. Other clients keep the full set of tools.
+- **Private by default.** The service accepts connections only from this computer and only with a private key. Reviews, email and database keys stay here. ChatGPT receives the results it asks for.
+- **Updating.** Update the plugin in ChatGPT desktop or Codex, wait for the notice, then fully quit and reopen the app. For Hermes or pi, run `npx -y med-lit-mcp@0.5.7 connect <agent>` again. For each scheduled bot, run `npx -y med-lit-mcp@0.5.7 setup bot --edit "<project name>"` and choose **7. done**. In Claude Desktop, install `med-lit-0.5.7.mcpb` from this release.
+
+**Tested so far.** The service ran in ordinary Work chats on one Windows 11 PC and one Mac, and on Windows it also completed a review and restarted after a reboot. That Windows build still asked before installing. Installing without the question, updating the service automatically and running it on Linux have been tested only with simulated service commands.
 
 ## What's new in 0.5.6
 
 - **Security update.** 0.5.6 updates the XML parser bundled in the npm server and the Claude Desktop extension, fast-xml-parser 5.11.2 → 5.12.1. It fixes two denial-of-service advisories, GHSA-7cfw-w2rf-f3jc and GHSA-474x-hrwr-fgx4. A crafted XML response could make the server spend a long time parsing it.
 - **Python 0.4.0 lock file.** pypdf 6.19.0 → 6.21.4 (18 advisories) and certifi 2026.7.22 → 2026.11.20 (GHSA-6q48-6c7w-9gw2). This affects only installs of the Python server from this repository.
-- **Updating.** Tools, settings, reviews and bots work as in 0.5.5. Update the plugin in ChatGPT desktop, Codex or Claude Code. Registrations pin a version, so run `npx -y med-lit-mcp@0.5.6 connect <agent>` again for Hermes or pi, or rerun the install script. For each scheduled bot, run `npx -y med-lit-mcp@0.5.6 setup bot --edit "<project name>"` and choose **7. done**. In Claude Desktop, install `med-lit-0.5.6.mcpb` from this release.
+- **Updating.** Tools, settings, reviews and bots work as in 0.5.5. Update the plugin in ChatGPT desktop, Codex or Claude Code. Registrations pin a version, so run `npx -y med-lit-mcp@0.5.7 connect <agent>` again for Hermes or pi, or rerun the install script. For each scheduled bot, run `npx -y med-lit-mcp@0.5.7 setup bot --edit "<project name>"` and choose **7. done**. In Claude Desktop, install `med-lit-0.5.6.mcpb` from this release.
 
 ## What's new in 0.5.5
 
-- **Hermes registration.** Run `npx -y med-lit-mcp@0.5.6 connect hermes`, then `/reload mcp` in Hermes. med-lit now detects whether Hermes accepts `--connect-timeout`. If Hermes saves a disabled server or cannot save the timeout, med-lit reports the problem and stops before scheduling a bot.
+- **Hermes registration.** Run `npx -y med-lit-mcp@0.5.7 connect hermes`, then `/reload mcp` in Hermes. med-lit now detects whether Hermes accepts `--connect-timeout`. If Hermes saves a disabled server or cannot save the timeout, med-lit reports the problem and stops before scheduling a bot.
 - **Connection timeouts.** Hermes v1.0.4 allows 30 seconds for the first connection and tool discovery. This step lists the available tools without running a review. Once Hermes saves the server, med-lit sets a 180-second timeout for later connections. Tool calls have separate time limits. Older Hermes versions that support the flag use 180 seconds from the first connection.
-- **Existing bots.** Run `npx -y med-lit-mcp@0.5.6 setup bot --edit "<project name>"` for each scheduled project and choose **7. done**. This updates the server version pinned in the shared `medlitbot` profile and refreshes that project's instructions. Open **Chats → Agents → med-lit bot** in Hermes Desktop, or **Bots** in the older layout. Schedules appear under **Routines**.
+- **Existing bots.** Run `npx -y med-lit-mcp@0.5.7 setup bot --edit "<project name>"` for each scheduled project and choose **7. done**. This updates the server version pinned in the shared `medlitbot` profile and refreshes that project's instructions. Open **Chats → Agents → med-lit bot** in Hermes Desktop, or **Bots** in the older layout. Schedules appear under **Routines**.
 
-If the first package download times out, run `npx -y med-lit-mcp@0.5.6 --version` to cache it, then retry registration. See the [Hermes setup guide](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#hermes-claude-code-or-codex) for connection checks and recovery.
+If the first package download times out, run `npx -y med-lit-mcp@0.5.7 --version` to cache it, then retry registration. See the [Hermes setup guide](https://github.com/junhewk/med-lit-mcp/blob/main/docs/setup.md#hermes-claude-code-or-codex) for connection checks and recovery.
 
 ## What's new in 0.5.4
 
-- **ChatGPT desktop setup.** The setup guide and installer now reflect [OpenAI's combined Chat and Work experience](https://learn.chatgpt.com/docs/whats-new/chat-and-work). Start a new desktop chat with local computer access and say **“Set up med-lit.”** Codex remains a separate view.
+- **ChatGPT desktop setup.** The setup guide and installer now reflect [OpenAI's combined Chat and Work experience](https://learn.chatgpt.com/docs/whats-new/chat-and-work). See [Install](#install) for the current steps.
 - **Custom settings folder.** The med-lit plugin now passes `MED_LIT_CONFIG_DIR` to the server when ChatGPT desktop or Codex starts with that variable set. Leave it unset to keep using the default folder.
 - **Viewer and wiki exports.** Review details and source information now use commas and hyphens between fields.
 

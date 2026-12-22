@@ -75,9 +75,15 @@ const mod = {
 };
 
 export const TOOLS: Record<string, ToolHandler> = {
-  med_lit_settings: ({ action }) => run(async () => {
+  med_lit_settings: ({ action }, { compact }) => run(async () => {
     const onboarding = await mod.onboarding();
-    return action === "open" ? onboarding.openForm() : onboarding.status();
+    if (action === "open") return onboarding.openForm();
+    const status = onboarding.status();
+    if (compact) {
+      const warning = (await import("./local_service.ts")).serviceWarning();
+      if (warning) status.service_warning = warning;
+    }
+    return status;
   }),
   review_defaults: ({ mode, changes }) => run(async () => (await mod.onboarding()).defaults(mode, changes)),
   bot_sources: () => run(async () => (await mod.botManagement()).sources()),
@@ -139,10 +145,10 @@ export const TOOLS: Record<string, ToolHandler> = {
     notBot(projects.locate(run_id)[0]);
     return (await mod.screening()).setCriteria(run_id, include, exclude, { replace, reasons });
   }),
-  next_triage_batch: ({ run_id }) => run(async () => (await mod.triage()).nextBatch(run_id)),
+  next_triage_batch: ({ run_id }, { compact }) => run(async () => (await mod.triage()).nextBatch(run_id, compact?.budget)),
   record_triage_scores: ({ run_id, revision, scores }) => run(async () => (await mod.triage()).recordScores(run_id, revision, scores)),
-  next_screening_batch: ({ run_id, batch_size, new_round }) =>
-    run(async () => (await mod.screening()).nextBatch(run_id, batch_size, { newRound: new_round })),
+  next_screening_batch: ({ run_id, batch_size, new_round }, { compact }) =>
+    run(async () => (await mod.screening()).nextBatch(run_id, batch_size, { newRound: new_round, compactBudget: compact?.budget })),
   record_screening_decisions: ({ run_id, revision, decisions }, context: CallContext) =>
     run(async () => (await mod.screening()).recordDecisions(run_id, revision, decisions, { client: context.client })),
   review_article: async ({ run_id, uid, decision, reason, criterion }, context: CallContext) => {
@@ -153,15 +159,21 @@ export const TOOLS: Record<string, ToolHandler> = {
     run(async () => (await mod.fetch()).fetchBatch(run_id, uids, { maxItems: max_items, retryFailed: retry_failed, retryAbstractOnly: retry_abstract_only })),
   add_full_text: ({ run_id, uid, url, path, first_page, last_page, confirmed }) =>
     run(async () => (await mod.fetch()).addFullText(run_id, uid, { url, path, firstPage: first_page, lastPage: last_page, confirmed })),
-  next_report: ({ run_id, offset }) => run(async () => (await mod.research()).nextReport(run_id, offset)),
+  next_report: ({ run_id, offset }, { compact }) => run(async () => (await mod.research()).nextReport(run_id, offset, compact)),
   record_report: ({ run_id, answer, findings, body, limitations }) =>
     run(async () => (await mod.research()).recordReport(run_id, answer, body, findings, [...limitations])),
   record_evaluation: ({ run_id, sufficient, assessment, gaps, adequate, question }) =>
     run(async () => (await mod.research()).recordEvaluation(run_id, sufficient, assessment, [...gaps], [...adequate],
       question === null ? null : questionDump(question))),
-  wiki_tasks: ({ run_id }) => run(async () => (await mod.wiki()).workPlan(run_id)),
-  next_wiki_article: async ({ run_id, max_pages, uid }) => page(await run(async () => (await mod.wiki()).nextArticle(run_id, max_pages, uid))),
-  get_article_page: async ({ run_id, uid, page: index }) => page(await run(async () => (await mod.wiki()).getPage(run_id, uid, index))),
+  wiki_tasks: ({ run_id }, { compact }) => run(async () => (await mod.wiki()).workPlan(run_id, null, compact !== undefined)),
+  next_wiki_article: async ({ run_id, max_pages, uid }, { compact }) => {
+    const result = await run(async () => (await mod.wiki()).nextArticle(run_id, max_pages, uid));
+    return compact ? result : page(result);
+  },
+  get_article_page: async ({ run_id, uid, page: index }, { compact }) => {
+    const result = await run(async () => (await mod.wiki()).getPage(run_id, uid, index));
+    return compact ? result : page(result);
+  },
   record_extraction: ({ run_id, uid, content_sha256, page: index, entities, relationships }, context: CallContext) =>
     run(async () => (await mod.wiki()).recordExtraction(run_id, uid, content_sha256, index, entities, relationships, { client: context.client })),
   find_entities: ({ query, project, entity_type, limit }) =>
@@ -173,9 +185,9 @@ export const TOOLS: Record<string, ToolHandler> = {
   merge_entities: ({ keep_id, merge_ids, reason, project, canonical_name, entity_type }) =>
     run(async () => (await mod.wiki()).mergeEntities(projects.getProject(project), keep_id, merge_ids,
       { canonicalName: canonical_name, entityType: entity_type, reason })),
-  next_synthesis: ({ project, run_id, min_sources }) => run(async () => {
+  next_synthesis: ({ project, run_id, min_sources }, { compact }) => run(async () => {
     const owner = truthy(run_id) && project === null ? projects.locate(run_id)[0] : projects.getProject(project);
-    return (await mod.wiki()).nextSynthesis(owner, run_id, min_sources);
+    return (await mod.wiki()).nextSynthesis(owner, run_id, min_sources, compact);
   }),
   record_synthesis: ({ entity_id, input_digest, summary, synthesis, sections, key_aspects, related_entities, project }, context: CallContext) =>
     run(async () => (await mod.wiki()).recordSynthesis(projects.getProject(project), entity_id, input_digest, summary, synthesis,
@@ -270,8 +282,7 @@ export function definition(): ServerDefinition & { stages: string[] } {
 }
 
 /** Report configuration without starting stdio (safe to print). */
-export async function check(): Promise<number> {
-  const def = definition();
+export async function check(def = definition(), toolCount = def.tools.length): Promise<number> {
   const report = {
     version: VERSION,
     projects_registry: path.join(config.stateDir(), "projects.json"),
@@ -283,9 +294,11 @@ export async function check(): Promise<number> {
     keys: Object.fromEntries(keys.status().map(row => [row.key, row.source])),
     scope: projects.scope(),
     stages: def.stages,
-    tools: def.tools.length,
+    tools: toolCount,
   };
   process.stdout.write(dumps(report, { indent: 2 }) + "\n");
+  const warning = (await import("./local_service.ts")).serviceWarning();
+  if (warning) process.stderr.write(warning + "\n");
   if (!report.ncbi_email) process.stderr.write("warning: NCBI_EMAIL is not set; pubmed/pmc search and fetch need it\n");
   return 0;
 }
@@ -310,8 +323,13 @@ export async function main(argv: string[]): Promise<number> {
   keys.loadIntoEnviron();
   const args = argv[0] === "mcp" ? argv.slice(1) : argv;
   let checkRequested = false;
+  let compact = process.env.MED_LIT_COMPACT === "1";
   const unknown: string[] = [];
   for (const arg of args) {
+    if (arg === "--compact" && argv[0] === "mcp") {
+      compact = true;
+      continue;
+    }
     const name = option(arg);
     if (name === "--help") {
       // Description: Python's listed "setup, keys"; the port adds connect and remove.
@@ -331,7 +349,11 @@ export async function main(argv: string[]): Promise<number> {
     process.stderr.write(`${USAGE}\nmed-lit-mcp: error: unrecognized arguments: ${unknown.join(" ")}\n`);
     return 2;
   }
-  if (checkRequested) return check();
-  await serve(definition());
+  const def = definition();
+  const desktop = compact && process.env.MED_LIT_DESKTOP_PLUGIN === "1" && def.tools.some(t => t.name === "med_lit_settings");
+  const profile = compact ? (await import("./mcp/compact.ts")).compactProfile(def, desktop ? "turn_on" : undefined) : undefined;
+  if (checkRequested) return check(def, profile?.tools.length);
+  const hooks = desktop ? (await import("./work_dialog.ts")).discoveryHooks() : undefined;
+  await serve(def, profile, hooks);
   return 0;
 }

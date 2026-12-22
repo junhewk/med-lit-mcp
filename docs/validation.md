@@ -1,5 +1,245 @@
 # Validation status
 
+## 0.5.7 plugin with the server included
+
+On December 22, 2026, we installed the plugin from a clone of the repository in a temporary home
+with the ChatGPT desktop app's bundled Codex 0.179.0. The app server read the description before
+installation and listed three tools without a thread. Pointing the marketplace at a separate git
+tag also installed the plugin, but `plugin/read` then returned no description, so the server is
+committed to the repository. We have not repeated the installation without a question, or the
+automatic update from an older service, on a real desktop.
+
+## Bundled desktop plugin setup
+
+On December 22, 2026, a temporary probe plugin on macOS recorded startup under the
+ChatGPT desktop app's bundled Codex 0.179.0 app-server. Neither `plugin/install` nor
+`plugin/read` alone started stdio. Threadless `mcpServerStatus/list` started it in both
+trials. Stdin closed as the listing finished, about 360 ms after startup including a deliberate
+350 ms delay. A detached child was still running five seconds after launch, after the app-server
+had exited. With both simulated front ends, MCP reported `codex-mcp-client` and declined
+a form elicitation without forwarding a request to the front end.
+
+We installed the extracted test ZIP from a temporary folder with spaces and Korean characters.
+The app-server found the skill and three tools with and without a thread. A local tool call read
+settings. On an isolated connected executor, the HTTP service opened a private form through a
+stand-in browser, saved synthetic settings and returned status without exposing private values.
+The removal request returned before the stand-in closed the server.
+
+Simulated launches verified that an explicit opt-out — a confirmed turn-off or the old declined
+marker — suppresses later automatic installations, and that a failed attempt retries once per
+launch with one notice per failure code. The tests covered a reused process ID, a changed start
+time, dismissal, timeout, failed registration, and the 50-code limit on the diagnostic log.
+Dialogs and service commands were simulated.
+We checked the generated Windows task arguments
+with Unicode and spaces. We did not run Windows, PowerShell, a native dialog or a real login
+service. Detection of the desktop parent process and automatic discovery on every app launch
+remain unverified. The user separately confirmed that Work can call the installed HTTP service.
+
+### Windows Work service and dialog
+
+The target is Windows 11 build 26300, Windows PowerShell 5.1.26100, Node.js 22.24.0
+and the Store version of ChatGPT. The checks below used source and simulated processes on macOS.
+
+1. **Stopping the task.** Microsoft documents [stopping task instances](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/stop-scheduledtask)
+   and [possible forced termination](https://learn.microsoft.com/en-us/windows/win32/taskschd/tasksettings-allowhardterminate).
+   [Terminating a process](https://learn.microsoft.com/en-us/windows/win32/procthread/terminating-a-process)
+   alone leaves children running. Whether Scheduler also ends the whole tree here is unverified.
+   The supervisor owns the writer of a [pipe](https://learn.microsoft.com/en-us/windows/win32/ipc/pipe-handle-inheritance)
+   to Node. Node exits on EOF or pipe failure. [Deleting a task](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-delete)
+   can leave the current action running. In-chat removal deletes the enable file before unregistering the task. The listener closes and the helper can finish the confirmation.
+2. **Crash recovery.** [RestartOnFailure](https://learn.microsoft.com/en-us/windows/win32/taskschd/taskschedulerschema-restartonfailure-settingstype-element)
+   leaves the meaning of an action's nonzero exit unclear. The supervisor waits for Node and
+   retries while enabled, backing off from one second to 30 seconds. A minute of uptime resets
+   the delay. Stopping the supervisor itself ends retries until the next start or sign-in.
+3. **Logon action.** The task description names med-lit and ChatGPT Work. The limited, interactive
+   user task runs readable PowerShell with a hidden console and starts Node with
+   [CreateNoWindow](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.processstartinfo.createnowindow).
+   A separate script can be blocked by the [default Windows client script policy](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-5.1).
+   Microsoft's [console team](https://github.com/microsoft/terminal/issues/17178) cautions about
+   the sparse documentation for `conhost --headless`. Setup uses no encoded commands or policy changes.
+   Local policy can still block PowerShell, task registration or the dialog.
+4. **Dialog.** [Codex 0.179.0](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/rmcp-client/src/stdio_server_launcher.rs#L501-L546)
+   normally creates a Windows job without breakaway, with an uncontained fallback.
+   [Dropping the handle](https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/rmcp-client/src/stdio_server_launcher.rs#L824-L838)
+   terminates the job. [Children normally inherit it](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects).
+   [Node 22.24.0's libuv](https://github.com/nodejs/node/blob/v22.24.0/deps/uv/src/win/process.c#L1033-L1066)
+   sets no breakaway flag for detached children. Windows keeps the automatic setup inside
+   the discovery job and waits for the helper before returning `tools/list`.
+   [ShowWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-showwindow)
+   can inherit a hidden first window. The form requests display again, stays topmost and checks
+   [visibility](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-iswindowvisible).
+   A failed check logs `dialog-error`. Windows can [deny foreground focus](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setforegroundwindow).
+
+[MSIX virtualization](https://learn.microsoft.com/en-us/windows/msix/desktop/desktop-to-uwp-behind-the-scenes)
+can redirect writes under AppData and HKCU. The default settings and Codex folders are directly
+under the user profile. Setup uses Task Scheduler and no registry startup key. We have not verified
+the Store app's child process identity, job membership, file redirection or lifetime on this PC.
+
+Simulated checks covered the command, pipe loss, task ownership, rollback, removal and dialog
+outcomes. For an optional Windows check, run `node check-work-windows.mjs` in the extracted folder.
+It tries a temporary sign-in trigger with the current user SID and reports the startup mode.
+The dummy server exits with code 7 once. The check tests restart and Stop, removes the
+temporary task, then shows a test dialog. It opens no listener.
+Check for a console flash and a visible dialog. Only the actual app can confirm discovery,
+a local setup request, a complete quit and restart, Work access, sign-in and in-chat removal.
+
+### Windows automatic setup during discovery
+
+On December 22, 2026, we used the bundled macOS app-server above, temporary homes
+and two probe servers. With `startup_timeout_sec = 180`, threadless `mcpServerStatus/list`
+returned both tools in 30.105, 90.073 and 150.104 seconds for delays of 30, 90 and 150 seconds.
+The fast server answered immediately. The combined catalog waited for both servers.
+A seven-second delay succeeded with a two-second tool timeout. With a three-second
+startup timeout, Codex cancelled `tools/list` at three seconds and returned only the fast
+server's tool. Closing app-server stdin or terminating it during the wait ended both probes.
+
+During a 30-second hold in just one discovery, `plugin/read` took 7 ms and `thread/start`
+took 24 ms. A first turn with a local mock model completed 75 ms after `turn/start`.
+When every copy delayed its list, the same turn took 1.025 seconds.
+
+In ChatGPT desktop's `webview.asar`, `749749.6870f08d49.js` requests the background tools
+catalog without a request timeout. The client defaults to zero and arms a timer only for
+a positive value. The 30-second timer in `245081.21c3b50baa.js` finishes a discovery trace.
+The query can keep previous data or expose an empty list while loading. We did not observe
+the actual window, cancellation behavior in the renderer or any Windows build of the app.
+
+The Windows path checks the opt-out, service state, Codex config and a nonblocking lock before
+starting a helper. One PowerShell call checks the desktop process chain, display and language within 18 seconds.
+Installation needs no question. The success notice lasts 20 seconds and errors 18 seconds;
+the same failure code is not shown again at the next launch. A separate 150-second deadline covers
+all checks, setup and the notice, leaving 30 seconds before the plugin startup timeout.
+
+Tests on macOS used simulated Windows hooks and killed the server process group as soon
+as the list arrived. Setup and the notice finished first. We also killed the group before
+task registration, after registration and after writing the Codex entry. The next launch
+repaired the incomplete setup without asking and reused a running service. A complete entry
+suppressed another installation. Windows job cleanup, actual PowerShell timings,
+dialog visibility and the Store app's behavior still need a Windows test; the real PC run
+below confirms the app's automatic helper startup on that build.
+
+### Real PC installation on Windows 11
+
+On December 22, 2026, a user installed the bundled test ZIP on a real Windows 11 PC,
+build 26300. The app started the setup helper automatically. The sign-in task registered
+without elevation and the server ran on port 17853; WSL2 mirrored networking reserves
+44620-48715, which no longer blocks setup. Without the bearer token the service answered
+401. Tool calls and the private form worked from an ordinary Work chat. That build still
+asked the turn-on question; the question has since been removed and setup installs
+automatically. A basic review ran from search to a saved report in
+Work, and `@med-lit` worked in a new chat after a reboot. Not checked on that PC: crash
+recovery, turning off, and setup without the question.
+
+### Windows sign-in permissions and fallback
+
+Microsoft allows [limited interactive tasks for the current user](https://learn.microsoft.com/en-us/windows/win32/taskschd/security-contexts-for-running-tasks).
+A [logon trigger](https://learn.microsoft.com/en-us/windows/win32/taskschd/logontrigger-userid) accepts a SID.
+The [trigger](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasktrigger)
+and [principal](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtaskprincipal)
+cmdlets take strings. We have not confirmed SID handling or permissions on the target PC.
+
+A temporary marketplace probe with the bundled app-server confirmed that a same-name
+configuration entry replaced the plugin server. The Windows fallback therefore adds a
+separate tool-free startup entry. Its cold Task Scheduler check has a three-second limit
+before initialization. It never waits for HTTP readiness or holds a tool listing.
+
+Mocked tests covered denial of the sign-in trigger, starting the same action without a trigger,
+skipping a running process, starting a stopped task and removing both entries. Tests checked
+the generated keyboard handling and the setup result sent before the notice. Live keyboard focus,
+the cold start time and whether Work sees the service on the first request remain unverified.
+
+`work-setup.log` distinguishes `probe-timeout`, `probe-error`, `task-denied`, `task-failed`,
+`port-busy` and `server-not-ready`. A successful fallback records `connected`.
+The log contains fixed codes only.
+
+## ChatGPT Work over local HTTP
+
+On December 22, 2026, we tested the built checkout on macOS with Node.js 22.23.4 and the
+Codex 0.179.0 bundled with ChatGPT desktop. All homes, settings and service files were temporary.
+The tests replaced the service manager with a stand-in and ran the installed copy directly.
+
+| Fresh thread | First server list | Settings status |
+| --- | --- | --- |
+| Local, marketplace plugin alone | One med-lit server, 43 tools | Passed |
+| Local, same plugin and HTTP registration | One med-lit server, 3 tools | Passed |
+| Connected executor, same plugin and HTTP registration on the computer | One med-lit server, 3 tools | Passed |
+
+To distinguish transports, a stand-in for `npx` ran the checkout's full stdio profile for the plugin.
+The local app server listed the enabled plugin and its skill. The HTTP server exposed `med_lit_read`,
+`med_lit_run` and `med_lit_bot`. The first call used `med_lit_read` with action `med_lit_settings`
+and `args.action` set to `status`. The executor check used `environment/add` with a separate coordinator
+home. To repeat the HTTP discovery and call test, set `MED_LIT_TEST_CODEX` to the Codex executable
+when running the Node suite.
+
+The built service answered its first tool list 101 ms after launch. Across 100 new loopback connections
+to the running service, median and 95th percentile times in milliseconds were as follows.
+
+| Operation | Median | 95th percentile |
+| --- | ---: | ---: |
+| Initialize | 0.32 | 0.61 |
+| List tools | 0.22 | 0.35 |
+| Both, including the initialized notification | 0.72 | 1.20 |
+
+These are local transport timings. They exclude ChatGPT's connection to the computer and model
+response time. We did not automate the ChatGPT window or test its first message with this build.
+The user separately confirmed a first-message call to a loopback HTTP test server in Work.
+
+Generated LaunchAgent files passed `plutil` validation in the initial test. After the review fixes,
+typecheck, lint and the build passed. The parallel Node suite reported 632 passed, 0 failed and
+1 skipped (Windows permissions). PowerShell was unavailable. The isolated Work executor listed
+three tools and called settings on its first thread. HTTP tests used ephemeral ports. With service
+commands replaced by stand-ins, we checked rollback after a startup failure or port timeout,
+retrying removal, concurrent configuration edits and saving the private form. We did not use
+the installed service, test a real service manager or run the Linux and Windows services.
+
+## Compact MCP on macOS
+
+On December 22, 2026, we replayed a review on temporary copies. The benchmark counts characters,
+including repeated context and both MCP result formats when present. These are estimates of input
+size. We did not measure billed tokens or reset context between tasks.
+
+| Replay | Fixed per request | Requests | Final context | Cumulative input |
+| --- | ---: | ---: | ---: | ---: |
+| Supplied, full | 67,243 | 98 | 1,447,105 | 75,425,263 |
+| Supplied, compact before fixes | 3,571 | 31 | 654,847 | 7,269,774 |
+| Supplied, compact after fixes | 3,528 | 31 | 660,089 | 7,341,890 |
+| With manual decisions and saved report, full | 67,243 | 126 | 1,775,832 | 118,948,124 |
+| With manual decisions and saved report, compact before fixes | 3,571 | 39 | 828,784 | 11,879,092 |
+| With manual decisions and saved report, compact after fixes | 3,528 | 39 | 836,857 | 11,991,553 |
+
+Keeping nulls, empty collections and the full wiki contract increased cumulative input by about
+1% over the earlier compact profile. Direct requests repeat the rules. A chained result can direct
+the caller to fetch the rules before acting. Evidence and stored-value hashes matched before and
+after these changes in each replay.
+
+Both profiles processed 46 titles, scores, abstracts and screening decisions. The supplied replay
+submitted three manual decisions without quotes as agent decisions. All three became uncertain,
+leaving five articles, 15 extraction pages, 52 duplicate decisions and 10 syntheses. This replay
+read the report inputs only. The second replay also applied those three saved decisions through
+`review_article`. It processed seven articles, 20 extraction pages, 334 entities, 279 relationships,
+52 duplicate decisions and 16 syntheses, then saved one report with 16 findings. Within each replay,
+hashes matched across profiles for the delivered abstracts and pages and for the checked stored
+values (scores, decisions, reasons, evidence, extraction payloads, distinct pairs, synthesis text
+and report content).
+
+The bundled Codex 0.179.0 app server installed a temporary marketplace copy pointing to the checkout
+build. Both activation methods listed three tools and returned settings status via `mcpServer/tool/call`.
+In a loopback code-mode probe with a 10,000-token output budget, 39,000 ASCII characters passed and
+40,000 were truncated. With fallback model metadata, 11,600 passed and 12,000 were truncated.
+The largest compact replay result was 37,646 bytes. These checks did not automate the ChatGPT window.
+
+Typecheck, lint and 25 targeted tests passed. The full Node suite reported 607 passed, 0 failed and
+1 skipped (Windows permissions). The PowerShell installer suite was unavailable on this Mac.
+
+## ChatGPT desktop run location
+
+On December 22, 2026, we installed med-lit from this checkout as a marketplace in isolated temporary `CODEX_HOME` directories on macOS. We used the Codex app server (0.179.0-alpha.5.1) bundled with ChatGPT desktop. We did not automate the ChatGPT window.
+
+- `plugin/read` listed the enabled `med-lit:med-lit` skill from `.codex-plugin/skills/`. Neither `plugin/read` nor `plugin/list` surfaced `requires_local_executor` for this marketplace install.
+- With Node.js 22.23.4 and the cached npm release 0.5.6, `mcpServerStatus/list` listed 43 med-lit tools, including `med_lit_settings`.
+- With `npx` absent from `PATH`, the skill was still listed. Server startup failed with `No such file or directory (os error 2)` and med-lit had zero tools.
+
+Typecheck, lint and 74 affected tests passed. The full Node suite reported 598 passed, 0 failed and 1 skipped (Windows permissions). The PowerShell installer suite did not run because PowerShell was unavailable.
+
 ## 0.5.6 dependency security update
 
 On December 18, 2026, we checked all 82 packages in `pnpm-lock.yaml` and `uv.lock` against the GitHub Advisory Database. Before the update, 21 advisories applied: 18 to pypdf 6.19.0, 1 to certifi 2026.7.22 and 2 to fast-xml-parser 5.11.2. After the update, none applied.

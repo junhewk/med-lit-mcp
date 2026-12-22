@@ -16,6 +16,7 @@
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { protect } from "./platforms.ts";
 import { dumps, loads } from "./compat/json.ts";
 import { ValueError, now as pyNow } from "./compat/py.ts";
 
@@ -62,14 +63,15 @@ export function atomicJson(file: string, value: unknown): void {
 }
 
 /** Write a text file atomically: a temporary file in the same folder, flushed, then renamed over. */
-export function atomicText(file: string, value: string): void {
+export function atomicText(file: string, value: string, options: { private?: boolean } = {}): void {
   const dir = path.dirname(file);
   fs.mkdirSync(dir, { recursive: true });
   const temporary = path.join(dir, `.${path.basename(file)}.${randomBytes(6).toString("hex")}`);
   try {
     const fd = fs.openSync(temporary, "wx", 0o600);
     try {
-      fs.writeSync(fd, value, null, "utf8");
+      if (options.private) protect(temporary);
+      fs.writeFileSync(fd, value, "utf8");
       fs.fsyncSync(fd);
     } finally {
       fs.closeSync(fd);

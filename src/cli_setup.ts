@@ -516,6 +516,7 @@ export interface SetupArgs {
   ui: boolean;
   terminal: boolean;
   no_register: boolean;
+  local_http?: boolean;
   dev: string | null;
   yes: boolean;
 }
@@ -523,16 +524,31 @@ export interface SetupArgs {
 const unique = (values: string[]) => [...new Set(values)];
 
 export async function setup(args: SetupArgs, console: Console): Promise<number> {
+  const http = args.local_http && !args.no_register;
+  let command: string[] | undefined;
+  async function register(name: string, executable: string) {
+    if (http && name === "codex") {
+      // Explicit connect: installWork clears an earlier opt-out once the entry passes
+      // validation, and clears the failure memory on success.
+      await (await import("./work_dialog.ts")).installWork(args.dev);
+      return "Connected med-lit to Codex and ChatGPT desktop through the local service.";
+    }
+    command ??= serverCommand(args.dev);
+    return hooks.registerClient(name, executable, command, console);
+  }
   // Explicit chat clients connect first; their MCP tool collects private input outside chat.
   // Explicit settings and --terminal retain the terminal workflow.
   const chatClients = Boolean(args.client && args.client.length) && args.client!.every(name => CHAT_SETUP_CLIENTS.has(name));
   const bootstrap = chatClients && !args.no_register && !(args.terminal ?? false) && !args.email && !args.projects_dir;
+  if (http && args.ui && args.client?.[0] === "codex") return hooks.uiMain(args);
   if (bootstrap || (args.ui && chatClients && !args.no_register)) {
-    const command = serverCommand(args.dev);
     for (const name of unique(args.client!)) {
-      const found = name === "hermes" ? hooks.findHermes() : hooks.which(name === "claude-code" ? "claude" : name);
+      let found: string | null;
+      if (http && name === "codex") found = "desktop";
+      else if (name === "hermes") found = hooks.findHermes();
+      else found = hooks.which(name === "claude-code" ? "claude" : name);
       if (!found) throw new ValueError(`${clients.CLIENT_NAMES[name]} was not found. Install it before connecting med-lit.`);
-      const message = await hooks.registerClient(name, found, command, console);
+      const message = await register(name, found);
       print(message);
       if (message.includes("failed")) return 1;
     }
@@ -575,10 +591,10 @@ export async function setup(args: SetupArgs, console: Console): Promise<number> 
   const found: Record<string, string | null> = {
     hermes: hooks.findHermes(), "claude-code": hooks.which("claude"), codex: hooks.which("codex"), pi: hooks.which("pi"),
   };
+  if (http && args.client?.includes("codex")) found.codex ??= "desktop";
   const wanted = args.client && args.client.length ? args.client : Object.keys(found).filter(name => found[name]);
-  const command = serverCommand(args.dev);
   print();
-  if (!wanted.length) print("No Hermes, Claude Code, Codex or pi found. Register the server yourself with:", command.join(" "));
+  if (!wanted.length) print("No Hermes, Claude Code, Codex or pi found. Register the server yourself with:", serverCommand(args.dev).join(" "));
   let failed = false;
   for (const name of wanted) {
     const executablePath = Object.hasOwn(found, name) ? found[name] : null;
@@ -587,8 +603,9 @@ export async function setup(args: SetupArgs, console: Console): Promise<number> 
       failed = true;
       continue;
     }
-    if (!(await console.confirm(`Register med-lit with ${name}?`))) continue;
-    const message = await hooks.registerClient(name, executablePath, command, console);
+    const prompt = http && name === "codex" ? "Install the med-lit login service for Codex and ChatGPT?" : `Register med-lit with ${name}?`;
+    if (!(await console.confirm(prompt))) continue;
+    const message = await register(name, executablePath);
     failed ||= message.includes("failed");
     print(`- ${name}: ${message}`);
   }
@@ -716,6 +733,7 @@ const setupParser = () => new ArgumentParser("med-lit-mcp setup", SETUP_USAGE, S
   { dest: "client", flags: ["--client"], action: "append", choices: ["hermes", "claude-code", "codex", "pi", "chatgpt"] },
   { dest: "ui", flags: ["--ui"], action: "true" },
   { dest: "terminal", flags: ["--terminal"], action: "true" },
+  { dest: "local_http", flags: ["--local-http"], action: "true" },
   { dest: "no_register", flags: ["--no-register"], action: "true" },
   { dest: "dev", flags: ["--dev"] },
   { dest: "yes", flags: ["--yes"], action: "true" },

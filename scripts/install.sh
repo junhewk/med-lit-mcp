@@ -3,15 +3,14 @@
 #
 # Saves your contact email, reviews folder and optional database keys (`med-lit-mcp setup`) and
 # registers the server with the MCP clients on this computer (Hermes, Claude Code, Codex, pi). Use
-# the same command to install and to update: it runs the release this script names from npm, so the
-# `npx -y med-lit-mcp@<version>` that clients start is that release from then on.
+# the same command to install and update. ChatGPT and Codex use a pinned local service that starts
+# at login. Other clients use the release this script names from npm.
 #
 # Usage: scripts/install.sh [options]
 #   --client NAME       Register with this client: hermes, claude-code, codex or pi (repeatable).
 #                       Default: every one found.
 #   --chatgpt           Open the private browser form, then register and test the ChatGPT desktop
-#                       connection. Start a new desktop chat with local computer access.
-#                       Cloud-only chats cannot use the local server.
+#                       connection. Saving installs the local service at login.
 #   --email ADDRESS     Contact email for PubMed and Unpaywall.
 #   --projects-dir DIR  Folder for your reviews (default ~/med-lit).
 #   --yes               Accept defaults without asking (needs --email; keys are skipped).
@@ -57,7 +56,8 @@ fi
 
 # 1. Node.js with npx, which downloads and runs med-lit.
 node_ok() {
-    command -v node >/dev/null 2>&1 && command -v npx >/dev/null 2>&1 || return 1
+    command -v node >/dev/null 2>&1 || return 1
+    [ -n "$dev" ] || command -v npx >/dev/null 2>&1 || return 1
     node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a === 22 && b >= 13) ? 0 : 1)' 2>/dev/null
 }
 if ! node_ok; then
@@ -74,12 +74,24 @@ if [ -n "$dev" ]; then
     dev="$(cd "$dev" && pwd)"
     runner=(node "$dev/server/med-lit-mcp.mjs")
 else
-    runner=(npx -y med-lit-mcp@0.5.6)
+    runner=(npx -y med-lit-mcp@0.5.7)
 fi
 echo "==> $("${runner[@]}" --version)"
 
 # 3. Settings, keys and client registration.
 setup_args=(setup)
+# The last published stdio-only release rejects --local-http, even for mixed installs.
+http_supported=1
+if [ -z "$dev" ] && [ "${runner[2]#*@}" = "0.5.6" ]; then http_supported=0; fi
+if [ "$http_supported" -eq 1 ] && [ "$no_register" -eq 0 ]; then
+    if [ "$chatgpt" -eq 1 ] || { [ ${#clients[@]} -eq 0 ] && command -v codex >/dev/null 2>&1; }; then
+        setup_args+=(--local-http)
+    else
+        for name in ${clients[@]+"${clients[@]}"}; do
+            if [ "$name" = codex ]; then setup_args+=(--local-http); break; fi
+        done
+    fi
+fi
 if [ "$chatgpt" -eq 1 ]; then
     setup_args+=(--ui --client chatgpt)
 else
@@ -105,7 +117,13 @@ fi
 echo "==> Checking the configuration"
 "${runner[@]}" --check
 echo ""
-echo "Done. Restart your MCP client, run /reload mcp in Hermes (/reload-mcp on older versions), or run /reload in pi."
-echo "Ask your agent to set up med-lit."
-echo "  \"Set up med-lit, then help me start a new review on ...\""
+if [ "$chatgpt" -eq 1 ] && [ "$http_supported" -eq 0 ]; then
+    echo "Done. This release supports local Codex sessions. For ChatGPT Work, use --dev with a built checkout."
+elif [ "$chatgpt" -eq 1 ]; then
+    echo "Done. Restart ChatGPT desktop. Keep this computer connected and start a new Work chat."
+else
+    echo "Done. Restart your MCP client, run /reload mcp in Hermes (/reload-mcp on older versions), or run /reload in pi."
+    echo "Ask your agent to set up med-lit."
+    echo "  \"Set up med-lit, then help me start a new review on ...\""
+fi
 echo "To update later, run this script again."

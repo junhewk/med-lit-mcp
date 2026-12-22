@@ -6,7 +6,9 @@ import path from "node:path";
 import { describe, test } from "node:test";
 import * as cliSetup from "../src/cli_setup.ts";
 import * as clients from "../src/clients.ts";
-import { PermissionError_ } from "../src/compat/py.ts";
+import { serviceHooks } from "../src/local_service.ts";
+import { tokenPath } from "../src/local_token.ts";
+import { PermissionError_, ValueError } from "../src/compat/py.ts";
 import { selfCommand } from "../src/entry.ts";
 import * as keys from "../src/keys.ts";
 import * as setupUi from "../src/setup_ui.ts";
@@ -95,6 +97,91 @@ describe("SetupUITests", () => {
     assert.ok(!fs.readFileSync(clients.codexConfig(), "utf8").includes("existing-secret"));
     assert.equal(keys.readConfig().NCBI_EMAIL, "me@example.org");
   });
+
+  test("ChatGPT installer connects the local service only on a valid save", async () => {
+    let count = 0;
+    await setUp({ connectWork: async () => { count++; return true; } });
+    assert.equal((await request("/api/settings")).register_service, true);
+    await rejects(request("/api/save", values({ email: "invalid" })), 400);
+    assert.equal(count, 0);
+    const result = await request("/api/save", values());
+    assert.equal(count, 1);
+    assert.equal(result.connected, true);
+    assert.match(result.message, /connected.*new Work chat/);
+    assert.equal(fs.existsSync(clients.codexConfig()), false);
+  });
+
+  for (const failure of ["none", "save", "connect"]) {
+    test("Work form saves settings and registers atomically, failure at " + failure, async () => {
+      const entry = path.join(c.root, "server", "med-lit-mcp.mjs");
+      fs.mkdirSync(path.dirname(entry));
+      fs.writeFileSync(entry, "test service");
+      process.env.XDG_CONFIG_HOME = path.join(c.root, "xdg");
+      let starts = 0;
+      patch(c, serviceHooks, "command", () => { starts++; });
+      patch(c, serviceHooks, "delay", async () => {});
+      patch(c, serviceHooks, "ready", async () => true);
+      patch(c, serviceHooks, "checkPort", async () => {
+        if (failure === "connect") throw new ValueError("Cannot bind test port");
+      });
+      patch(c, cliSetup.hooks, "which", () => null);
+      keys.writeConfig({ NCBI_EMAIL: "before@example.org" });
+      keys.setKey(keys.BY_NAME.scopus, "previous");
+      if (failure === "save") {
+        const rename = fs.renameSync;
+        patch(c, fs, "renameSync", (from, to) => {
+          if (to === path.join(keys.configDir(), keys.KEYS_FILE)) throw new PermissionError_("denied");
+          rename(from, to);
+        });
+      }
+      patch(c, setupUi.hooks, "openBrowser", async () => true);
+      let ready!: () => void;
+      const created = new Promise<void>(resolve => { ready = resolve; });
+      patch(c, setupUi.hooks, "createServer", async (command, options) => {
+        assert.deepEqual(command, []);
+        const server = await setUp(options);
+        ready();
+        return server;
+      });
+      const form = values({ keys: { scopus: { action: "set", value: "replacement" } } });
+      const state = path.join(keys.configDir(), "work-service.json");
+      await capture(async () => {
+        const worker = cliSetup.main(["setup", "--local-http", "--ui", "--client", "codex", "--dev", c.root]);
+        try {
+          await Promise.race([created, worker]);
+          assert.ok(c.server);
+          if (failure === "none") {
+            const settings = await request("/api/settings");
+            assert.equal(settings.client, "codex");
+            assert.equal(settings.register_service, true);
+            const page = await request("/");
+            assert.match(page, /chatSetup=!data\.register_service;/);
+            assert.match(page, /Saving installs a private local service that starts at login/);
+            assert.match(page, /id="save"[^>]*>Save and connect/);
+            assert.match(page, /Restart ChatGPT desktop.*new Work chat/);
+            assert.equal(starts, 0);
+            assert.ok((await request("/api/save", form)).connected);
+            assert.ok(starts > 0 && fs.existsSync(tokenPath()) && fs.existsSync(state));
+            assert.ok(fs.readFileSync(clients.codexConfig(), "utf8").includes("http://127.0.0.1:17853/mcp"));
+            assert.equal(keys.readConfig().NCBI_EMAIL, form.email);
+            assert.equal(keys.readKeys().SCOPUS_API_KEY, "replacement");
+          } else {
+            const result = await rejects(request("/api/save", form), 400);
+            // Every busy port now surfaces as one error naming them all.
+            assert.match(result.error, failure === "connect" ? /Cannot bind 127\.0\.0\.1:17853, 18853, 19853, 27853/ : /private settings/);
+            assert.equal(starts, 0);
+            assert.ok(!fs.existsSync(tokenPath()) && !fs.existsSync(state) && !fs.existsSync(clients.codexConfig()));
+            assert.equal(keys.readConfig().NCBI_EMAIL, "before@example.org");
+            assert.equal(keys.readKeys().SCOPUS_API_KEY, "previous");
+            assert.notEqual(process.env.SCOPUS_API_KEY, "replacement");
+          }
+        } finally {
+          c.server?.finished.set();
+          await worker;
+        }
+      });
+    });
+  }
 
   test("test_invalid_settings_have_no_effect", async () => {
     await setUp();
@@ -302,7 +389,7 @@ describe("BrowserStartupTests", () => {
       return release;
     });
     const { out } = await capture(async () => {
-      const worker = setupUi.main({ no_register: true, email: "test@example.org", projects_dir: path.join(c.root, "reviews") });
+      const worker = setupUi.main({ client: ["codex"], local_http: true, no_register: true, email: "test@example.org", projects_dir: path.join(c.root, "reviews") });
       const server = await created;
       await started;
       try {
@@ -310,6 +397,7 @@ describe("BrowserStartupTests", () => {
         assert.ok(String(page.body).includes("med-lit"));
         const settings = await send(server.origin, "/api/settings", null, { "X-Med-Lit-Token": server.token });
         assert.equal(settings.body.email, "test@example.org");
+        assert.equal(settings.body.register_service, false);
         assert.equal(released, false);
         const cancelled = await send(server.origin, "/api/cancel", {}, { "Content-Type": "application/json", "X-Med-Lit-Token": server.token });
         assert.ok(cancelled.body.cancelled);

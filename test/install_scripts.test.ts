@@ -21,7 +21,8 @@ const which = (name: string, searchPath = process.env.PATH ?? ""): string | null
 };
 
 describe("InstallShTests", { skip: process.platform === "win32" ? "bash script" : false }, () => {
-  function setUp(nodeVersion = "22.13.0") {
+  const httpFlag = String(VERSION) === "0.5.6" ? "" : " --local-http";
+  function setUp(nodeVersion = "22.13.0", release: string = VERSION) {
     const temp = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "med-lit-install-")); // macOS: /var is a link to /private/var
     const bin = path.join(temp, "bin");
     fs.mkdirSync(bin);
@@ -38,7 +39,10 @@ case "$*" in *--version*) echo "med-lit-mcp 9.9.9";; esac
 `);
       fs.chmodSync(stub, 0o755);
     }
-    const run = (args: string[], searchPath?: string) => spawnSync("bash", [path.join(SCRIPTS, "install.sh"), ...args], {
+    const script = path.join(temp, "install.sh");
+    const source = fs.readFileSync(path.join(SCRIPTS, "install.sh"), "utf8");
+    fs.writeFileSync(script, source.replace("med-lit-mcp@" + VERSION, "med-lit-mcp@" + release));
+    const run = (args: string[], searchPath?: string) => spawnSync("bash", [script, ...args], {
       env: { PATH: searchPath ?? `${bin}:/usr/bin:/bin`, HOME: temp }, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 60_000,
     });
     const calls = () => fs.readFileSync(log, "utf8").split("\n").filter(Boolean);
@@ -56,9 +60,17 @@ case "$*" in *--version*) echo "med-lit-mcp 9.9.9";; esac
       assert.equal(result.status, 0, result.stderr);
       assert.deepEqual(c.calls(), [
         `npx -y med-lit-mcp@${VERSION} --version`,
-        `npx -y med-lit-mcp@${VERSION} setup --client pi --client codex --email me@example.org --yes`,
+        `npx -y med-lit-mcp@${VERSION} setup${httpFlag} --client pi --client codex --email me@example.org --yes`,
         `npx -y med-lit-mcp@${VERSION} --check`,
       ]);
+    } finally { c.cleanup(); }
+  });
+
+  test("stdio clients do not need an HTTP-aware package", () => {
+    const c = setUp();
+    try {
+      assert.equal(c.run(["--client", "pi", "--yes"]).status, 0);
+      assert.ok(!c.calls().join(" ").includes("--local-http"));
     } finally { c.cleanup(); }
   });
 
@@ -67,8 +79,18 @@ case "$*" in *--version*) echo "med-lit-mcp 9.9.9";; esac
     try {
       const result = c.run(["--chatgpt"]);
       assert.equal(result.status, 0, result.stderr);
-      assert.ok(c.calls().includes(`npx -y med-lit-mcp@${VERSION} setup --ui --client chatgpt`));
+      assert.match(result.stdout, httpFlag ? /Done\..*connected.*new Work chat/ : /local Codex sessions/);
+      assert.doesNotMatch(result.stdout, /\/reload/);
+      assert.ok(c.calls().includes(`npx -y med-lit-mcp@${VERSION} setup${httpFlag} --ui --client chatgpt`));
       assert.equal(c.run(["--chatgpt", "--yes"]).status, 2);
+    } finally { c.cleanup(); }
+  });
+
+  test("the next release enables HTTP for mixed installs", () => {
+    const c = setUp("22.13.0", "9.9.9");
+    try {
+      assert.equal(c.run(["--client", "codex", "--client", "hermes", "--yes"]).status, 0);
+      assert.ok(c.calls().includes("npx -y med-lit-mcp@9.9.9 setup --local-http --client codex --client hermes --yes"));
     } finally { c.cleanup(); }
   });
 
@@ -82,6 +104,11 @@ case "$*" in *--version*) echo "med-lit-mcp 9.9.9";; esac
       assert.equal(result.status, 0, result.stderr);
       const server = path.join(fs.realpathSync(checkout), "server", "med-lit-mcp.mjs");
       assert.ok(c.calls().includes(`node ${server} setup --no-register --dev ${fs.realpathSync(checkout)}`), c.calls().join("\n"));
+      fs.unlinkSync(path.join(c.temp, "bin", "npx"));
+      const work = c.run(["--dev", checkout, "--chatgpt"]);
+      assert.equal(work.status, 0, work.stderr);
+      assert.match(work.stdout, /Done\..*connected.*new Work chat/);
+      assert.ok(c.calls().includes(`node ${server} setup --local-http --ui --client chatgpt --dev ${checkout}`));
       const unbuilt = c.run(["--dev", c.temp, "--no-register"]);
       assert.equal(unbuilt.status, 2);
       assert.match(unbuilt.stderr, /pnpm build/);

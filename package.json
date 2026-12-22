@@ -1,6 +1,6 @@
 {
   "name": "med-lit-mcp",
-  "version": "0.5.6",
+  "version": "0.5.7",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
     "access": "public"
@@ -53,6 +53,7 @@
     "build": "node --import tsx scripts/build.mts",
     "prepack": "node --import tsx scripts/build.mts",
     "version:set": "node --import tsx scripts/version.mts",
+    "build:codex-plugin": "node --import tsx scripts/build.mts && python3 scripts/build_codex_plugin.py",
     "build:mcpb": "node --import tsx scripts/build-mcpb.mts"
   },
   "peerDependencies": {

@@ -41,6 +41,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+      - name: The Codex plugin carries this build
+        if: matrix.os == 'ubuntu-latest'
+        run: diff -r server plugins/med-lit/server
       - name: Pack, then run the packed command from another folder through npx
         shell: bash
         run: |

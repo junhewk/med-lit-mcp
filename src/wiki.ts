@@ -10,7 +10,7 @@ import {
   TASK_TOOLS,
   extractionContract,
 } from "./contracts.ts";
-import { fill } from "./limits.ts";
+import { compactSize, fill } from "./limits.ts";
 import {
   AliasScanner,
   candidates,
@@ -1070,7 +1070,10 @@ export const UPDATE_PAGE = (
   + "section). Pass summary or key_aspects only if they change. Pass input_digest back."
 );
 
-export async function nextSynthesis(project: Project, runId: string | null = null, minSources: number | null = null): Promise<Record<string, any>> {
+export async function nextSynthesis(
+  project: Project, runId: string | null = null, minSources: number | null = null,
+  compact?: { batchSize: number; budget: number },
+): Promise<Record<string, any>> {
   const sources = truthy(minSources) ? (minSources as number) : loadSettings(project.root).wiki.min_sources;
   const onlyFullText = fullTextOnly(project);
   let uids: string[] | null = null;
@@ -1087,7 +1090,8 @@ export async function nextSynthesis(project: Project, runId: string | null = nul
     });
   }
   const { synthesisAllowance } = await import("./bot.ts");
-  if ((await synthesisAllowance(project)) === 0) {
+  const allowance = await synthesisAllowance(project);
+  if (allowance === 0) {
     return { done: true, note: "This bot run reached its safety limit on entity pages (bot.max_syntheses); the rest wait for the next run" };
   }
   return databaseAsync(project.db, async conn => {
@@ -1100,6 +1104,19 @@ export async function nextSynthesis(project: Project, runId: string | null = nul
         skipped_pending_duplicates: blocked,
         note: blocked ? "Resolve duplicates to unblock skipped entities" : "Call export_wiki to refresh all pages",
       };
+    }
+    if (compact && compact.batchSize > 1) {
+      const entries: Record<string, any>[] = [];
+      const modes = new Set<string>();
+      const limit = Math.min(compact.batchSize, allowance ?? SYNTHESIS_BATCH);
+      for (const id of queue.slice(0, limit)) {
+        const entry = synthesisContext(conn, id);
+        if (!modes.has(entry.mode)) entry.instructions = entry.mode === "update" ? UPDATE_PAGE : NEW_PAGE;
+        if (entries.length && compactSize([...entries, entry]) > compact.budget) break;
+        entries.push(entry);
+        modes.add(entry.mode);
+      }
+      return { project: project.name, entries, remaining: queue.length, skipped_pending_duplicates: blocked };
     }
     const result = synthesisContext(conn, queue[0]);
     return {
@@ -1321,7 +1338,7 @@ function scope(kind: string): string {
  *
  * max_syntheses caps the entity pages handed out in this plan (a bot run's allowance).
  */
-export function workPlan(runId: string, maxSyntheses: number | null = null): Record<string, any> {
+export function workPlan(runId: string, maxSyntheses: number | null = null, compact = false): Record<string, any> {
   const [project] = locate(runId);
   const manifest = loadManifest(runId);
   const projectSettings = loadSettings(project.root);
@@ -1360,7 +1377,9 @@ export function workPlan(runId: string, maxSyntheses: number | null = null): Rec
   let tasks: string[];
   let step: string;
   if (articles.length) {
-    tasks = articles.map(([uid, title, left]) => (
+    tasks = articles.map(([uid, title, left]) => compact
+      ? `next_wiki_article uid=${uid}, ${left} pages. Record with article_only=true.`
+      : (
       `med-lit wiki extraction, project ${name}, run ${runId}, article ${uid} (${pySlice(str(title), 0, 120)}; ${left} page(s) left). `
       + `Repeat: call next_wiki_article(run_id='${runId}', uid='${uid}'), extract 5-18 substantive `
       + "entities and their relationships from that page, and call record_extraction with the "
@@ -1373,7 +1392,7 @@ export function workPlan(runId: string, maxSyntheses: number | null = null): Rec
     ));
     step = "extract";
   } else if (truthy(pendingDuplicates)) {
-    tasks = [
+    tasks = compact ? ["list_duplicate_candidates then resolve_duplicates until done."] : [
       `med-lit duplicate review, project ${name}. Call `
       + `list_duplicate_candidates(project=${name}, run_id='${runId}') `
       + `and decide every pair with resolve_duplicates(project=${name}, ...): merge only acronym or spelling variants of `
@@ -1389,7 +1408,9 @@ export function workPlan(runId: string, maxSyntheses: number | null = null): Rec
     const total = maxSyntheses === null || maxSyntheses === undefined ? queue.length : Math.min(queue.length, maxSyntheses);
     const sizes: number[] = [];
     for (let start = 0; start < total; start += SYNTHESIS_BATCH) sizes.push(Math.min(SYNTHESIS_BATCH, total - start));
-    tasks = sizes.map(size => (
+    tasks = sizes.map(size => compact
+      ? `next_synthesis min_sources=${minSources}. Record up to ${size} pages.`
+      : (
       `med-lit wiki synthesis, project ${name}, run ${runId}. Up to ${size} times: `
       + `call next_synthesis(project=${name}, run_id='${runId}', min_sources=${minSources}); `
       + "stop if it reports done. "
@@ -1430,6 +1451,16 @@ export function workPlan(runId: string, maxSyntheses: number | null = null): Rec
       + "(remaining_tasks), then the next step."
     ),
   };
+  if (compact) {
+    if (step === "synthesize") plan.min_sources = minSources;
+    plan.project = project.name;
+    plan.run_id = runId;
+    plan.contract = { extract: extractionContract(), duplicates: DUPLICATES_CONTRACT, synthesize: SYNTHESIS_CONTRACT }[step];
+    plan.how = `Give each fresh subagent one task in order with project, run_id and contract. Filter MCP tools by tools. Allow only actions listed in actions. Call NAME(...) with {action:NAME,args:{...}}. `
+      + `Without delegation, stop after ${settings.tasks_per_conversation} tasks and continue in a new chat with run ${runId}. `
+      + "Repeat wiki_tasks for the next step.";
+    delete plan.kind;
+  }
   // Tasks carry their whole contract, so a long step comes in portions within one tool result.
   let taken: number;
   [plan, taken] = fill<string>(plan, "tasks", tasks, task => task as unknown as Record<string, any>);

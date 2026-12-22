@@ -2,15 +2,37 @@
   "mcpServers": {
     "med-lit": {
       "type": "stdio",
-      "command": "npx",
+      "command": "node",
       "args": [
-        "-y",
-        "med-lit-mcp@0.5.6",
-        "mcp"
+        "server/med-lit-mcp.mjs",
+        "mcp",
+        "--compact"
       ],
       "cwd": ".",
+      "env": {
+        "MED_LIT_DESKTOP_PLUGIN": "1"
+      },
       "env_vars": [
-        "MED_LIT_CONFIG_DIR"
+        "CODEX_HOME",
+        "MED_LIT_CONFIG_DIR",
+        "XDG_CONFIG_HOME",
+        "DISPLAY",
+        "WAYLAND_DISPLAY",
+        "XDG_RUNTIME_DIR",
+        "DBUS_SESSION_BUS_ADDRESS",
+        "LANG",
+        "LC_ALL",
+        "NODE_ENV",
+        "CI",
+        "CONTINUOUS_INTEGRATION",
+        "NODE_TEST_CONTEXT",
+        "VITEST",
+        "JEST_WORKER_ID",
+        "SSH_TTY",
+        "SSH_CONNECTION",
+        "SSH_CLIENT",
+        "HEADLESS",
+        "MED_LIT_HEADLESS"
       ],
       "startup_timeout_sec": 180,
       "tool_timeout_sec": 600

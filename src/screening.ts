@@ -274,13 +274,17 @@ async function withNextStep(runId: string, result: Record<string, any>): Promise
   return result;
 }
 
-export async function nextBatch(runId: string, batchSize = 10, { newRound = false }: { newRound?: boolean } = {}): Promise<Record<string, any>> {
-  let result = await nextBatchInner(runId, batchSize, { newRound });
+export async function nextBatch(
+  runId: string, batchSize = 10, options: { newRound?: boolean; compactBudget?: number } = {},
+): Promise<Record<string, any>> {
+  let result = await nextBatchInner(runId, batchSize, options);
   if (truthy(get(result, "session_complete")) && researchMode(runId)) result = await withNextStep(runId, result);
   return result;
 }
 
-async function nextBatchInner(runId: string, batchSize = 10, { newRound = false }: { newRound?: boolean } = {}): Promise<Record<string, any>> {
+async function nextBatchInner(
+  runId: string, batchSize: number, { newRound = false, compactBudget }: { newRound?: boolean; compactBudget?: number },
+): Promise<Record<string, any>> {
   const dir = runDir(runId);
   return lockedRun(dir, manifest => {
     const revision = get(manifest, "selection_revision");
@@ -358,7 +362,7 @@ async function nextBatchInner(runId: string, batchSize = 10, { newRound = false 
       return cutToFit(response, "items", flagged, "abstract", limit);
     };
 
-    [response] = fill(response, "items", (left ?? []).slice(0, batchSize), build, { shrink });
+    [response] = fill(response, "items", (left ?? []).slice(0, batchSize), build, { shrink, compactBudget });
     if (changed) saveRun(dir, manifest);
     return response;
   });

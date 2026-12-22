@@ -4,18 +4,17 @@
 
 | User | Entry point | Settings | Package source |
 | --- | --- | --- | --- |
-| ChatGPT desktop | The med-lit plugin from the `junhewk/med-lit-mcp` marketplace | Private browser form opened from chat | npm, the release the plugin pins |
-| Codex | The plugin, or `npx -y med-lit-mcp connect codex` | Private browser form opened from chat after connection | npm, the release the plugin or registration pins |
+| ChatGPT desktop | Marketplace plugin for `@med-lit` and the [local service it installs](setup.md#codex-and-chatgpt-desktop-the-plugin) | Private browser form | Installed server copy |
+| Codex | Plugin or `connect codex` | Private browser form | Plugin stdio or shared local service |
 | Claude Code | The plugin (`/plugin install med-lit@med-lit`), or `npx -y med-lit-mcp connect claude-code` | Private browser form opened from chat after connection | npm, the release the plugin or registration pins |
-| Hermes | `npx -y med-lit-mcp@0.5.6 connect hermes`, `setup --client hermes`, or scripts with `--client hermes` / `-Client hermes` | Run `/reload mcp` in an open chat, then say “Set up med-lit” to open the private browser form | npm, the release the registration pins |
+| Hermes | `npx -y med-lit-mcp@0.5.7 connect hermes`, `setup --client hermes`, or scripts with `--client hermes` / `-Client hermes` | Run `/reload mcp` in an open chat, then say “Set up med-lit” to open the private browser form | npm, the release the registration pins |
 | pi on macOS or Linux | `scripts/install.sh --client pi` (or `npx -y med-lit-mcp setup --client pi`) | Terminal prompts | npm, the release the registration pins |
 | pi on Windows | `scripts\install-windows.ps1 -Client pi` (or `npx -y med-lit-mcp setup --client pi`) | Terminal prompts | npm, the release the registration pins |
 | ChatGPT desktop without the plugin | The install scripts with `--chatgpt` / `-ChatGPT` | Local browser form | npm release matching the form |
 | Claude Desktop | `med-lit-<version>.mcpb` | Claude extension form | The extension carries the server |
 
-For either ChatGPT route, start a new desktop chat with local computer access. If your app still
-shows a separate **Work** tab, start there. Cloud-only chats cannot run the local stdio server.
-See the [user installation steps](setup.md).
+For Work, keep ChatGPT desktop running and this computer connected. Start an ordinary new Work chat.
+See [setup](setup.md) and [troubleshooting](setup.md#restore-the-med-lit-plugin-connection).
 
 Every route needs Node.js 22.13 or later (`node:sqlite` without a flag), except Claude Desktop, which
 runs the extension with its own Node.js. Until 0.4.0 med-lit was a Python package started with
@@ -28,29 +27,110 @@ client needs once. Until 0.2.0, ChatGPT desktop users had a signed macOS `.dmg` 
 The repository is a plugin marketplace for both plugin systems:
 
 - **Codex and ChatGPT desktop:** `.agents/plugins/marketplace.json` lists `plugins/med-lit`, whose
-  `.codex-plugin/plugin.json` describes the plugin (with the suggested first prompt) and
-  `.codex-plugin/mcp.json` starts `npx -y med-lit-mcp@<version> mcp` with a 180-second startup timeout
-  and a 600-second tool timeout. Its `cwd` of `.` resolves to the installed plugin folder. This
-  keeps npm from using the open project's package or registry settings to start the server.
-  Its `env_vars` list forwards only `MED_LIT_CONFIG_DIR` when set in the app server's environment.
-  When it is unset, med-lit uses its [default settings folder](configuration.md#email-folders-and-keys).
+  `.codex-plugin/plugin.json` declares [`requires_local_executor`](https://developers.openai.com/plugins/deploy/desktop-only) and points to the Codex-only skill in
+  `.codex-plugin/skills/`. For [marketplace installs](validation.md#chatgpt-desktop-run-location), the tested app server did not surface the flag.
+  `.codex-plugin/mcp.json` starts the committed copy in `plugins/med-lit/server` with `node`, so it needs
+  no npm download. The startup timeout is 180 seconds and the tool timeout 600 seconds. Its `cwd` of `.`
+  resolves to the installed plugin folder. Its `env_vars` list forwards the settings folders and the
+  variables that show whether a desktop session or an unattended one started the server.
+  When `MED_LIT_CONFIG_DIR` is unset, med-lit uses its [default settings folder](configuration.md#email-folders-and-keys).
+  We tested pointing the marketplace at a separate git tag instead. The app then shows no description
+  before installation, so the server stays in this repository.
   The server reads email and keys from private local files.
 - **Claude Code:** `.claude-plugin/marketplace.json` lists the same folder, whose
-  `.claude-plugin/plugin.json` starts the same command.
+  `.claude-plugin/plugin.json` starts `npx -y med-lit-mcp@<version> mcp`.
 
 The plugins carry no settings. The researcher says “Set up med-lit” and enters email and keys in the
 private browser form. A `med-lit` server registered in the client's own configuration (Codex's
-`config.toml`) takes the place of the plugin's server of the same name, which is why upgrading users
-remove 0.4.0's entry.
+`config.toml`) takes the place of the plugin's server of the same name, so local sessions see one set of tools.
+
+### ChatGPT Work service
+
+The plugin in ChatGPT desktop, `connect codex` and the installers copy the server into the private med-lit settings folder.
+A macOS LaunchAgent, Linux systemd user unit or Windows per-user scheduled task starts it at login
+and restarts it on failure. If Windows denies the sign-in trigger, the service starts with ChatGPT desktop.
+The service launches the absolute Node.js executable with the pinned
+bundle and `serve`. No npm download is needed at login. If the recorded Node.js executable disappears, select Node.js 22.13 or later and run
+`npx -y med-lit-mcp@0.5.7 connect codex`.
+
+The Windows fallback uses the same limited task without a trigger. Setup starts it immediately.
+A second Codex entry, `med-lit-start`, runs the installed bundle during discovery and exposes
+no tools. It checks the enable file and running process before asking Task Scheduler to start
+the matching stopped task. Removing the service removes both managed entries and the task.
+No registry or Startup folder changes are needed.
+
+The service accepts Streamable HTTP at `http://127.0.0.1:<port>/mcp`. A new installation binds the
+first free of 17853, 18853, 19853 and 27853 and records the port in `work-service.json`; an existing
+installation keeps its port (older ones used 47853). It rejects browser origins and
+unexpected hosts. Each session gets its own compact tool state. The random bearer token lives in
+`http.token` and the Authorization header in Codex's private `config.toml`. Keep both files private.
+Setup refuses an unmanaged or changed entry. See the [paths for each OS and steps for older entries](setup.md#replace-an-older-codex-registration).
+`npx -y med-lit-mcp@0.5.7 remove codex` stops the service and removes its
+registration and token, and it writes the opt-out marker so the installed plugin does not start the
+service again until you connect or turn on explicitly. It keeps the plugin, review files and database credentials.
+
+### First use from the app
+
+With the build dependencies and Python 3 installed, `pnpm build:codex-plugin` builds the server, copies it
+to `plugins/med-lit/server` and packs the same plugin as a local test marketplace in
+`dist/med-lit-work.zip` with Korean instructions. Node.js 22.13 or later must be on the app's PATH.
+
+Only the bundled plugin starts the installation. The helper checks the
+desktop process chain because Codex sends the same MCP client name for different front ends.
+It skips unattended sessions, existing installations and conflicting configurations.
+Installation needs no question: the first launch under ChatGPT desktop installs the service at once.
+A confirmed turn-off is durable: it writes an opt-out marker (`work-opt-out`), so the still
+installed plugin does not install again until an explicit turn_on or `connect codex`. The old
+`declined` marker in `work-prompted` counts as an opt-out too; older `asked` markers are ignored.
+You can [request setup again](setup.md#codex-and-chatgpt-desktop-the-plugin) in a local chat.
+
+An installed service updates itself when a newer plugin version discovers it: the next app launch
+replaces the server copy under `work-server` with the newer bundle, keeps the port, token and Codex
+block and shows one “updated to version X” notice (`updated` in the log). The check reads the
+version folder only and never PowerShell; an equal or older version, an opt-out, a conflicting
+configuration and a running review search (`search-running` in the log) all leave the installation
+untouched and a later launch retries. A failed update rolls back to the previous copy and shows the
+usual failure notice.
+
+The helper saves the ChatGPT process ID and start time privately in `work-prompt-launch`
+before installing, so repeated discovery in one launch cannot install twice.
+The private settings folder also contains `work-setup.log`, with up to 50 fixed status codes,
+and `work-setup-failed`, the last failure code: the failure notice is shown again only when the
+code changes or after an explicit turn_on, and success clears it.
+If nothing appears, send just the log file. The launch identifier stays on this computer.
+
+On Windows, the plugin answers `initialize` immediately. One discovery keeps `tools/list`
+pending for the installation, up to 150 seconds. The success notice lasts 20 seconds and
+errors last 18 seconds. A second discovery can list tools while setup runs.
+macOS and Linux keep the detached helper. If setup stops before the Codex entry is saved,
+the next launch repairs it without asking.
+The [Windows checks](validation.md#windows-work-service-and-dialog) describe the task and how to test it.
+
+The helper uses the same registration as `connect codex`. Work still opens the private form on request.
+Removal sends the tool reply before requesting native confirmation. A request alone does
+not establish that setup or removal succeeded.
+
+For release, bundle the server with the Codex plugin to avoid npm downloads and Windows
+command shims. Rebuild it with each release and verify the Windows flow first. The repository
+marketplace still references the published npm package.
+
+### Compact MCP for Codex and ChatGPT
+
+`med-lit-mcp mcp --compact` or `MED_LIT_COMPACT=1` groups the same actions under
+`med_lit_read`, `med_lit_run` and `med_lit_bot`. Other clients keep the full interface by default.
+Set `args.help=true` for an action's arguments, `rules=true` to repeat instructions or `next=false` to skip
+the next batch. Use `abstracts=true` for abstracts alongside wiki evidence in a full report.
+When a guide says `record_report(run_id=...)`, use the tool that lists `record_report` and pass
+`{action:"record_report", args:{run_id:...}}`. For wiki delegates, filter by `tools` and pass along
+the allowed `actions` and the full `contract`. If a batch stops, check `saved_indices` before retrying.
+If a write returns `next_action`, call it separately without repeating the write.
+The server budgets 39,000 bytes per result. For smaller clients, set `MED_LIT_RESPONSE_BYTES` lower.
 
 ## connect and remove
 
-`med-lit-mcp connect <agent>` registers med-lit with `hermes`, `claude-code`, `codex` or `pi` the way
-`setup --client` does, but replaces an earlier med-lit registration without asking; `remove <agent>`
-takes it out. Hermes and Claude Code are registered through their own CLIs (`hermes mcp add`,
-`claude mcp add --scope user`); Codex and pi by editing only the `med-lit` entry of their
-configuration files, so neither CLI is needed. Neither command touches saved settings, keys, reviews
-or bots.
+Use `connect codex` for the shared service. Hermes and Claude Code use their CLIs and pi uses its
+configuration file. For those three clients `connect` replaces a previous registration and `remove`
+takes it out. None of these commands changes saved settings, keys, reviews or bots.
 
 For Hermes, med-lit checks `hermes mcp add --help` first. If the command supports
 `--connect-timeout`, med-lit passes `--connect-timeout 180` during registration. On Hermes v1.0.4
@@ -58,7 +138,7 @@ it runs `hermes config set mcp_servers.med-lit.connect_timeout 180` immediately 
 the entry. Bot registration uses `hermes -p medlitbot` for all three commands. See the
 [setup guide](setup.md#hermes-claude-code-or-codex) for initial discovery and troubleshooting.
 
-The registered command is `npx -y med-lit-mcp@<version> mcp`, written as absolute paths: the Node.js
+For stdio registrations the command is `npx -y med-lit-mcp@<version> mcp`, written as absolute paths: the Node.js
 executable and npm's npx script beside it, with Node's folder put first on the server's `PATH`.
 Desktop apps started from the Dock or Start menu often get a `PATH` without Node's folder, and npm's
 launchers start with `#!/usr/bin/env node`. When `npx` is not on `PATH`, the Node.js Hermes Desktop
@@ -75,10 +155,10 @@ and the same command installs and updates:
 2. **Pick the server.** It runs the release it names (`npx -y med-lit-mcp@<version>`), which also
    makes it what clients start. With `--dev CHECKOUT` / `-Dev`, it runs a built checkout instead
    (`node CHECKOUT/server/med-lit-mcp.mjs`).
-3. **Run setup.** An explicit `--client hermes`, `--client claude-code` or `--client codex` registers
+3. **Run setup.** The scripts pass `--local-http` for Codex. An explicit `--client hermes`, `--client claude-code` or `--client codex` registers
    before configuration; the user then asks that agent to open the private form. Otherwise `med-lit-mcp setup` saves the email, reviews folder and optional keys and registers
    the server with the clients found, or with the ones named by `--client` / `-Client`. With
-   `--chatgpt` / `-ChatGPT` it opens the browser form instead (`setup --ui --client chatgpt`). Other
+   `--chatgpt` / `-ChatGPT` it opens the browser form instead (`setup --local-http --ui --client chatgpt` for the Work service). Other
    options pass through: `--email`, `--projects-dir`, `--yes`, `--no-register`, `--terminal`.
 4. **Check.** It runs `med-lit-mcp --check` and prints the saved configuration as the server reads it.
 
@@ -95,7 +175,7 @@ Details:
 - **`cli_setup.ts`** owns command parsing, registration before private setup for Hermes, Claude Code
   and Codex, and the terminal prompts. `setup --ui` supports each of these clients and ChatGPT.
   The three chat clients register before opening the form; the ChatGPT desktop installer registers
-  and verifies the connection after the form is saved. **`connect.ts`** reuses its registration.
+  and verifies the service when the user selects Save and connect. **`connect.ts`** reuses its registration.
 - **`onboarding.ts`** opens the local form from an MCP tool without returning its private URL, and
   reports only configuration status. It refreshes file-backed settings in the running MCP process.
 - **`platforms.ts`** uses Windows PowerShell to set access to the private settings folder and files
@@ -106,19 +186,11 @@ Details:
 - **`setup_ui.ts`** serves the browser form on loopback and opens the browser asynchronously. In a
   connected agent chat it saves settings and returns the researcher to that conversation; the open
   MCP connection refreshes the saved values. The ChatGPT desktop installer also registers the
-  connection and verifies MCP initialization, tool listing and the workflow guide before showing
-  Ready. That installer's registered command runs the npm release matching the form. After an
-  update the registration differs, so the form asks before replacing it.
-- **`clients.ts`** writes the native med-lit entry:
-  - **Codex:** `$CODEX_HOME/config.toml` or `~/.codex/config.toml`, keeping unrelated TOML and
-    comments. It uses absolute launcher paths, a 180-second startup timeout and a 600-second tool
-    timeout.
-  - **pi:** `mcp.json` (see [med-lit in pi](pi.md)).
-
-  Changing an existing connection requires a replacement choice (`connect` makes it).
+  connection and verifies HTTP initialization and tool listing before showing Ready.
+- **`local_registration.ts`** manages the Codex configuration block atomically. **`local_service.ts`**
+  manages the login service. **`clients.ts`** retains stdio registration for the plain setup CLI and pi.
 - **Keys and settings.** The CLI and the browser form share the existing configuration and key
-  storage. Credentials sit in private files; client configuration holds the launch command, connected
-  client name and optional routing environment. Routing preserves isolated med-lit stores and the
+  storage. Credentials sit in private files; client configuration holds connection details, including the local HTTP token for Work. Routing preserves isolated med-lit stores and the
   browser launch environment; contact email and database keys are never copied into registration.
   Reviews remain local. Blank key fields keep saved keys; removing one is explicit.
 - **`platforms.ts`** holds Windows/Unix file protection and process handling. Review locks are held
@@ -143,7 +215,8 @@ character maps), the pi extension, `README.md`, `LICENSE` and `NOTICE`. `npm pac
 ## Release
 
 1. **Set the version** everywhere it is pinned: `pnpm version:set X.Y.Z` (package.json, src/version.ts,
-   both plugin manifests and their npx pins, the docs' commands); `test/release.test.ts` checks them.
+   both plugin manifests, the Claude Code plugin's npx pin, the docs' commands). Then run
+   `pnpm build:codex-plugin` and commit `plugins/med-lit/server`. `test/release.test.ts` checks them.
    The search engine's comparisons with Python pass the version to Python, so record them once for the
    new version: `MED_LIT_ORACLE_PYTHON=.venv/bin/python pnpm test`, with 0.4.0 in `.venv` on the
    reference Python (3.12.3; see [Comparing with Python](development.md#comparing-with-python)).
@@ -152,7 +225,7 @@ character maps), the pi extension, `README.md`, `LICENSE` and `NOTICE`. `npm pac
    release workflow stops before publishing without it (`scripts/release-notes.mts`).
 4. **Push the tag `vX.Y.Z`.** The release workflow then:
    1. checks that the tag matches the version and that the README has its notes;
-   2. type-checks and runs the test suite;
+   2. type-checks, runs the test suite and checks that the Codex plugin carries the same build;
    3. publishes the npm package with npm trusted publishing (no stored token; provenance attached);
    4. builds the Claude Desktop extension and attaches it to a new GitHub release, "med-lit-mcp X.Y.Z".
 

@@ -826,9 +826,11 @@ function methods(project: Project, dir: string, manifest: any, mode: string): Re
 /**
  * The question, the methods facts and the included articles' evidence, in portions that fit one result.
  *
- * The rules, methods and entity summaries come with the first portion only; later portions carry articles.
+ * The first portion includes rules, methods and entity summaries. Compact clients can request the rules again.
  */
-export function nextReport(runId: string, offset = 0): Record<string, any> {
+export function nextReport(
+  runId: string, offset = 0, compact?: { budget: number; abstracts: boolean; rules: boolean },
+): Record<string, any> {
   const [project, dir] = locate(runId);
   if (project.mode === "bot") {
     throw new ValueError("A bot project reports each run in updates/; research reports are for interactive projects");
@@ -850,8 +852,16 @@ export function nextReport(runId: string, offset = 0): Record<string, any> {
         limitations_added: recordLimits(facts),
       };
       if (FULL_TEXT.includes(mode)) response.entities = entitySummaries(conn, chosen);
+    } else if (compact) {
+      response.rules = compact.rules ? REPORT_RULES : "If report rules are not visible, fetch this portion with rules:true before acting.";
     }
     if (FULL_TEXT.includes(mode)) {
+      if (compact) {
+        response.columns = {
+          roles: ["entity", "type", "role", "mention"],
+          relationships: ["source", "relationship", "target", "evidence"],
+        };
+      }
       response.note = `To quote or check a full-text passage, read it with get_article_page(run_id='${runId}', uid, page).`;
     }
     // Room for the fields added once the portion is known.
@@ -875,7 +885,14 @@ export function nextReport(runId: string, offset = 0): Record<string, any> {
       };
       if (FULL_TEXT.includes(mode) && kind !== "abstract") {
         const pages = conn.execute("SELECT kg_page_count FROM articles WHERE uid=?", [uid]).fetchone();
-        entry = { ...entry, ...hooks.wikiEvidence(conn, uid), pages: pages ? pages.kg_page_count : null };
+        const evidence = hooks.wikiEvidence(conn, uid);
+        entry = { ...entry, ...evidence, pages: pages ? pages.kg_page_count : null };
+        if (compact) {
+          for (const [field, columns] of Object.entries<string[]>(response.columns)) {
+            entry[field] = evidence[field]?.map((row: Record<string, string>) => columns.map(key => row[key]));
+          }
+          if (!compact.abstracts && (entry.roles?.length || entry.relationships?.length)) delete entry.abstract;
+        }
       }
       return entry;
     };
@@ -893,7 +910,7 @@ export function nextReport(runId: string, offset = 0): Record<string, any> {
       return cutToFit(response, "articles", { ...smaller, abstract_cut: true }, "abstract", limit);
     };
 
-    [response, taken] = fill(response, "articles", chosen.slice(offset), build, { shrink });
+    [response, taken] = fill(response, "articles", chosen.slice(offset), build, { shrink, compactBudget: compact?.budget });
     return response;
   });
   const remaining = chosen.length - offset - taken;

@@ -37,6 +37,9 @@ jobs:
         run: node --import tsx scripts/release-notes.mts > "$RUNNER_TEMP/release-notes.md"
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm build
+      - name: The Codex plugin carries this build
+        run: diff -r server plugins/med-lit/server
       # The first version is published by hand to register the package on npm.
       # Its tag can then create the GitHub release without publishing the same version again.
       - name: Publish to npm unless the version is already there

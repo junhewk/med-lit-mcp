@@ -25,6 +25,8 @@ export interface TextContent { type: "text"; text: string }
 export interface CallContext {
   /** The client's "name version" from initialize, as med-lit records it (None when absent). */
   client: string | null;
+  requestRemoval?: () => void;
+  compact?: { budget: number; abstracts: boolean; rules: boolean; batchSize: number };
 }
 
 export type ToolHandler = (args: Record<string, any>, context: CallContext) => Promise<unknown>;
@@ -78,12 +80,19 @@ export function checkArguments(
   return value as Record<string, any>;
 }
 
-export function makeServer(def: ServerDefinition) {
+export interface ToolProfile {
+  instructions: string;
+  tools: object[];
+  callTool(name: string, args: unknown, context: CallContext): Promise<object>;
+}
+
+export function makeServer(def: ServerDefinition, profile?: ToolProfile) {
   const tools = new Map(def.tools.map(t => [t.name, t]));
   const prompts = new Map(def.prompts.map(p => [p.name, p]));
   const context: CallContext = { client: null };
 
-  async function callTool(name: string, rawArgs: unknown): Promise<object> {
+  async function callTool(name: string, rawArgs: unknown, requestRemoval?: () => void): Promise<object> {
+    if (profile) return profile.callTool(name, rawArgs, { ...context, requestRemoval });
     const spec = tools.get(name);
     const handler = def.toolHandlers[name];
     if (!spec || !handler) return { content: [{ type: "text", text: `Unknown tool: ${name}` }], isError: true };
@@ -97,7 +106,7 @@ export function makeServer(def: ServerDefinition) {
     }
   }
 
-  async function handle(request: Message): Promise<object | null> {
+  async function handle(request: Message, requestRemoval?: () => void): Promise<object | null> {
     const { id, method, params } = request;
     if (id === undefined || id === null) return null; // a notification
     const ok = (result: unknown) => ({ jsonrpc: "2.0", id, result });
@@ -116,12 +125,12 @@ export function makeServer(def: ServerDefinition) {
             tools: { listChanged: false },
           },
           serverInfo: { name: def.name, version: def.version },
-          instructions: def.instructions,
+          instructions: profile?.instructions ?? def.instructions,
         });
       }
       case "ping": return ok({});
-      case "tools/list": return ok({ tools: [...tools.values()] });
-      case "tools/call": return ok(await callTool(params?.name, params?.arguments));
+      case "tools/list": return ok({ tools: profile?.tools ?? [...tools.values()] });
+      case "tools/call": return ok(await callTool(params?.name, params?.arguments, requestRemoval));
       case "prompts/list": return ok({ prompts: [...prompts.values()] });
       case "prompts/get": {
         const spec = prompts.get(params?.name);
@@ -167,8 +176,14 @@ export function convertToContent(result: unknown): TextContent[] {
 }
 
 /** Serve on stdin/stdout until stdin closes, then finish what is running. */
-export function serve(def: ServerDefinition): Promise<void> {
-  const server = makeServer(def);
+export function serve(def: ServerDefinition, profile?: ToolProfile, hooks?: {
+  onInitialize?: (client: string | null) => void;
+  beforeToolsList?: (client: string | null, signal: AbortSignal) => Promise<void>;
+}): Promise<void> {
+  let onInitialize = hooks?.onInitialize;
+  let discovery: Promise<void> | undefined;
+  const connection = new AbortController();
+  const server = makeServer(def, profile);
   const lines = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
   const pending = new Set<Promise<void>>();
   // mcp writes model_dump_json(by_alias=True, exclude_none=True): compact, UTF-8, floats as 1.0.
@@ -182,7 +197,22 @@ export function serve(def: ServerDefinition): Promise<void> {
       return;
     }
     const job = server.handle(request)
-      .then(response => { if (response) write(response); })
+      .then(async response => {
+        if (!response) return;
+        const beforeList = hooks?.beforeToolsList;
+        if (request.method === "tools/list" && beforeList && server.context.client) {
+          // A pipelined listing must wait too. Initialize, ping and other requests
+          // stay responsive. Setup errors never replace a valid tools response.
+          discovery ??= Promise.resolve().then(() => beforeList(server.context.client, connection.signal)).catch(() => {});
+          await discovery;
+        }
+        write(response);
+        if (request.method === "initialize" && onInitialize) {
+          const notify = onInitialize;
+          onInitialize = undefined;
+          setImmediate(notify, server.context.client);
+        }
+      })
       .catch(error => {
         process.stderr.write(`${def.name}: ${error instanceof Error ? error.stack : String(error)}\n`);
         if (request.id !== undefined && request.id !== null) write({ jsonrpc: "2.0", id: request.id, error: { code: -32603, message: String(error) } });
@@ -190,5 +220,8 @@ export function serve(def: ServerDefinition): Promise<void> {
       .finally(() => { pending.delete(job); });
     pending.add(job);
   });
-  return new Promise(resolve => lines.on("close", () => { Promise.allSettled([...pending]).then(() => resolve()); }));
+  return new Promise(resolve => lines.on("close", () => {
+    connection.abort();
+    Promise.allSettled([...pending]).then(() => resolve());
+  }));
 }

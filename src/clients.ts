@@ -53,6 +53,14 @@ export function codexConfig(): string {
   return path.join(resolvePath(expanduser(process.env.CODEX_HOME || path.join(home(), ".codex"))), "config.toml");
 }
 
+export function readCodexText(file: string): string {
+  const info = fs.lstatSync(file, { throwIfNoEntry: false });
+  if (info?.isSymbolicLink()) {
+    throw new ClientConfigurationError("Codex config.toml is a symbolic link. Use a regular file before registering or removing med-lit.");
+  }
+  return info ? fs.readFileSync(file, "utf8") : "";
+}
+
 export interface CodexRegistration {
   command: string; args: string[]; startup_timeout_sec: number; tool_timeout_sec: number; env: Record<string, string>;
 }
@@ -63,7 +71,7 @@ export function registration(command: string[], options: { client?: string } = {
 }
 
 /** Path.with_suffix(".med-lit.lock"): the config file's lock beside it. */
-const lockFor = (file: string): string => file.slice(0, file.length - path.extname(file).length) + ".med-lit.lock";
+export const lockFor = (file: string): string => file.slice(0, file.length - path.extname(file).length) + ".med-lit.lock";
 
 const readText = (file: string): string => (exists(file) ? fs.readFileSync(file, "utf8") : "");
 
@@ -79,7 +87,7 @@ function asList(v: unknown): unknown[] {
   return [v];
 }
 
-function parseCodex(original: string): Record<string, any> {
+export function parseCodex(original: string): Record<string, any> {
   try {
     return parseToml(original) as Record<string, any>;
   } catch {
@@ -93,7 +101,7 @@ function edited<T>(edit: () => T): T {
     return edit();
   } catch (error) {
     if (error instanceof TomlUnsupported) {
-      throw new ClientConfigurationError("The client MCP configuration is invalid; the file was not changed.");
+      throw new ClientConfigurationError("Cannot edit this TOML layout. Use separate [mcp_servers.NAME] sections instead of an inline table or dotted keys. The file was not changed.");
     }
     throw error;
   }
@@ -130,10 +138,13 @@ export async function registerCodex(command: string[], options: { replace?: bool
   const { replace = false, client = "codex" } = options;
   const file = codexConfig();
   const written = await withFileLock(lockFor(file), () => {
-    const original = readText(file);
+    const original = readCodexText(file);
+    if (original.includes("# Managed by med-lit-mcp connect codex")) {
+      throw new ClientConfigurationError("Use connect codex to update the med-lit background service.");
+    }
     const text = codexEdit(original, command, registration(command, { client }), replace);
     if (text === null) return false;
-    if (exists(file) && fs.readFileSync(file, "utf8") !== original) {
+    if (readCodexText(file) !== original) {
       throw new ClientConfigurationError("Client settings changed during setup. Retry registration.");
     }
     atomicText(file, text);
@@ -151,13 +162,13 @@ export async function registerCodex(command: string[], options: { replace?: bool
 export async function unregisterCodex(): Promise<boolean> {
   const file = codexConfig();
   return withFileLock(lockFor(file), () => {
-    const original = readText(file);
+    const original = readCodexText(file);
     const document = parseCodex(original);
     const servers = Object.hasOwn(document, "mcp_servers") ? document.mcp_servers : {};
     if (!isMapping(servers) || !Object.hasOwn(servers, SERVER_NAME)) return false;
     const text = edited(() => removeTable(original, "mcp_servers", SERVER_NAME));
     if (text === null) throw new ClientConfigurationError("The existing med-lit configuration is invalid; the file was not changed.");
-    if (exists(file) && fs.readFileSync(file, "utf8") !== original) {
+    if (readCodexText(file) !== original) {
       throw new ClientConfigurationError("Client settings changed during setup. Retry registration.");
     }
     atomicText(file, text);

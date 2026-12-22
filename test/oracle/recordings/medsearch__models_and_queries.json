@@ -682,6 +682,10 @@
   "error": "ValidationError",
   "message": "at least one source strategy is required"
  },
+ "1cbc0e1ae65a6591a72b9aeb": {
+  "error": "ValidationError",
+  "message": "v0.1 run directories cannot be resumed by v0.2; re-plan the v1 question"
+ },
  "1cf060bfc2d5343ee685adc2": {
   "error": "TypeError",
   "message": "cannot convert dictionary update sequence element #0 to a sequence"
@@ -693,6 +697,10 @@
  "1e25226d9dc12215fc0bc8bb": {
   "error": "ValidationError",
   "message": "components must be an object"
+ },
+ "215716689672f8a7b6417c18": {
+  "error": "ValidationError",
+  "message": "at least one source strategy is required"
  },
  "22cdf6b03d1bd9502c5c118a": {
   "value": {
@@ -1179,6 +1187,10 @@
  "3a5343a64a70d4a0d86acd05": {
   "error": "ValidationError",
   "message": "unsupported source 'bad'"
+ },
+ "41f9b71605b825210674f543": {
+  "error": "ValidationError",
+  "message": "limit_per_source must be a positive integer or 'all'"
  },
  "424e80fadc8a29ab56981b1d": {
   "error": "ValidationError",
@@ -2383,6 +2395,10 @@
    ]
   }
  },
+ "6e1c0bf4acdaef09e35cda2d": {
+  "error": "TypeError",
+  "message": "'int' object is not iterable"
+ },
  "6ed46a6d289482918f9e96c0": {
   "error": "ValidationError",
   "message": "v0.1 run directories cannot be resumed by v0.2; re-plan the v1 question"
@@ -2853,6 +2869,10 @@
     "Comparison/outcome/context components are retained as optional precision additions and are not required by the default high-recall query."
    ]
   }
+ },
+ "85ad1532659bfc26f809b87e": {
+  "error": "ValidationError",
+  "message": "limit_per_source must be a positive integer or 'all'"
  },
  "8678f6d052390bd081d91ef0": {
   "error": "TypeError",
@@ -4385,6 +4405,10 @@
    "exclude_sources": []
   }
  },
+ "d087ea6c728c09430482ac80": {
+  "error": "ValidationError",
+  "message": "mode must be quick or review"
+ },
  "d5a46cce07234bb426df62a2": {
   "error": "ValidationError",
   "message": "question input must be a JSON object"
@@ -4584,6 +4608,105 @@
        "fallback": "Returned publication types are filtered when available."
       }
      ]
+    }
+   },
+   "warnings": [
+    "Comparison/outcome/context components are retained as optional precision additions and are not required by the default high-recall query."
+   ]
+  }
+ },
+ "d982ad07ca7280d961895fa8": {
+  "value": {
+   "schema_version": "2",
+   "tool_version": "0.5.7",
+   "mode": "review",
+   "created_at": "2026-08-08T00:00:00+00:00",
+   "question": {
+    "schema_version": "2",
+    "framework": "PICO",
+    "question": "Does CGM improve HbA1c in adults with type 2 diabetes?",
+    "components": {
+     "population": {
+      "groups": [
+       {
+        "label": "population",
+        "text": "adults with type 2 diabetes",
+        "synonyms": [
+         "T2DM"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Diabetes Mellitus, Type 2"
+        ]
+       }
+      ]
+     },
+     "intervention": {
+      "groups": [
+       {
+        "label": "intervention",
+        "text": "continuous glucose monitoring",
+        "synonyms": [
+         "CGM"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": [
+         "Continuous Glucose Monitoring"
+        ]
+       }
+      ]
+     },
+     "comparison": {
+      "groups": [
+       {
+        "label": "comparison",
+        "text": "self-monitoring",
+        "synonyms": [
+         "SMBG"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     },
+     "outcome": {
+      "groups": [
+       {
+        "label": "outcome",
+        "text": "glycated hemoglobin",
+        "synonyms": [
+         "HbA1c"
+        ],
+        "candidate_mesh": [],
+        "resolved_mesh": []
+       }
+      ]
+     }
+    },
+    "filters": {
+     "from_date": "2020-01-01",
+     "to_date": "2026-08-08",
+     "languages": [
+      "English"
+     ],
+     "publication_types": [
+      "Randomized Controlled Trial"
+     ],
+     "exclude_preprints": false
+    },
+    "sources": [],
+    "exclude_sources": []
+   },
+   "limit_per_source": 20,
+   "strategies": {
+    "pubmed": {
+     "source": "pubmed",
+     "query": "term",
+     "precision_query": null,
+     "selected_variant": "sensitivity",
+     "request_parameters": {},
+     "warnings": [],
+     "degradations": []
     }
    },
    "warnings": [

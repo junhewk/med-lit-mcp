@@ -13,7 +13,7 @@ and limits with `create_bot`. After you approve the proposal, it creates the bot
 Hermes routine. Creating a routine does not run a review immediately. You can also use the terminal:
 
 ```bash
-npx -y med-lit-mcp@0.5.6 setup bot
+npx -y med-lit-mcp@0.5.7 setup bot
 ```
 
 Setup lists the searches that have screening criteria and asks which one to keep running, a name, daily or weekly and at what time, and the per-run limits. It then:
@@ -51,7 +51,7 @@ updating both the saved review state and the Hermes routine. It also versions qu
 changes. A bot that is currently running must finish before its review configuration can change.
 Archiving keeps the review folder, wiki and history.
 
-In a terminal, run `npx -y med-lit-mcp@0.5.6 setup bot --edit "SDM watch"`. For a scheduled bot, this updates the shared profile's pinned server version and the project's job instructions before opening the menu. Choose **7. done** to leave the schedule and review settings unchanged.
+In a terminal, run `npx -y med-lit-mcp@0.5.7 setup bot --edit "SDM watch"`. For a scheduled bot, this updates the shared profile's pinned server version and the project's job instructions before opening the menu. Choose **7. done** to leave the schedule and review settings unchanged.
 
 | Change | What happens |
 |---|---|

@@ -12,6 +12,12 @@ import path from "node:path";
 export async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   switch (command) {
+    case "work-start":
+      return (await import("./work_dialog.ts")).startOnDiscovery(rest);
+    case "work-dialog":
+      return (await import("./work_dialog.ts")).main(rest);
+    case "serve":
+      return (await import("./mcp/http.ts")).main(rest);
     case "setup":
     case "keys":
       return (await import("./cli_setup.ts")).main(argv);

@@ -14,7 +14,7 @@ import * as clients from "./clients.ts";
 import { EMAIL_FULL, type SetupArgs, serverCommand, spawnArgs, which } from "./cli_setup.ts";
 import { projectsDir, userPath } from "./config.ts";
 import * as keys from "./keys.ts";
-import { withFileLock } from "./store.ts";
+import { atomicText, withFileLock } from "./store.ts";
 
 /** A message safe to display in the settings form. */
 export class SettingsError extends ValueError { override readonly pyType: string = "SettingsError"; }
@@ -217,6 +217,7 @@ const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 's
 
 export interface SetupServerOptions {
   register?: boolean;
+  connectWork?: () => Promise<boolean>;
   email?: string | null;
   folder?: string | null;
   client?: string;
@@ -226,6 +227,7 @@ export interface SetupServerOptions {
 
 export class SetupServer {
   readonly register: boolean;
+  private readonly connectWork?: () => Promise<boolean>;
   readonly email: string | null;
   readonly folder: string | null;
   readonly client: string;
@@ -240,7 +242,8 @@ export class SetupServer {
 
   constructor(readonly command: string[], options: SetupServerOptions = {}) {
     const client = options.client ?? "chatgpt";
-    this.register = (options.register ?? true) && client === "chatgpt";
+    this.connectWork = options.connectWork;
+    this.register = (options.register ?? true) && (client === "chatgpt" || !!this.connectWork);
     this.email = options.email ?? null;
     this.folder = options.folder ?? null;
     this.client = client;
@@ -344,6 +347,7 @@ export class SetupServer {
         client: this.client,
         client_name: Object.hasOwn(clients.CLIENT_NAMES, this.client) ? clients.CLIENT_NAMES[this.client] : "your agent",
         register: this.register,
+        register_service: this.register && !!this.connectWork,
         email: this.email || (Object.hasOwn(config, "NCBI_EMAIL") ? config.NCBI_EMAIL : ""),
         folder: this.folder || (Object.hasOwn(config, "MED_LIT_PROJECTS_DIR") ? config.MED_LIT_PROJECTS_DIR : projectsDir()),
         providers: keys.PROVIDERS.map(p => ({ name: p.name, title: p.title, purpose: p.purpose, signup: p.signup, set: Boolean(stored[p.env]) })),
@@ -456,13 +460,39 @@ export class SetupServer {
       if (!isOSError(error)) throw error;
       throw new SettingsError("Cannot write to this review folder. Choose a folder you can write to.");
     }
-    // Check registration conflicts before changing stored settings.
-    if (this.register) await clients.registerCodex(this.command, { replace, client: "chatgpt" });
+    if (this.register && !this.connectWork) {
+      await clients.registerCodex(this.command, { replace, client: "chatgpt" });
+    }
     try {
-      await withFileLock(path.join(keys.configDir(), ".settings.lock"), () => {
-        keys.writeConfig({ NCBI_EMAIL: strip(email), MED_LIT_PROJECTS_DIR: root });
-        keys.updateKeys(keyUpdates);
-        keys.loadIntoEnviron();
+      await withFileLock(path.join(keys.configDir(), ".settings.lock"), async () => {
+        const save = () => {
+          keys.writeConfig({ NCBI_EMAIL: strip(email), MED_LIT_PROJECTS_DIR: root });
+          keys.updateKeys(keyUpdates);
+          keys.loadIntoEnviron();
+        };
+        if (!this.register || !this.connectWork) return save();
+
+        // Service startup is the last step. Restore the exact prior files if either step fails.
+        const originals = [keys.CONFIG_FILE, keys.KEYS_FILE].map(name => {
+          const file = path.join(keys.configDir(), name);
+          return { file, text: fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null };
+        });
+        try {
+          save();
+          try {
+            await this.connectWork();
+          } catch (error) {
+            if (error instanceof ValueError) throw new SettingsError(errorText(error));
+            throw error;
+          }
+        } catch (error) {
+          for (const { file, text } of originals) {
+            if (text === null) fs.rmSync(file, { force: true });
+            else if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== text) atomicText(file, text, { private: true });
+          }
+          keys.loadIntoEnviron();
+          throw error;
+        }
       });
     } catch (error) {
       if (!(error instanceof PermissionError_) && !["EACCES", "EPERM", "EROFS"].includes((error as NodeJS.ErrnoException)?.code ?? "")) {
@@ -479,7 +509,7 @@ export class SetupServer {
     if (!this.register) return { saved: true, complete: true, message: "Settings saved. Return to your chat to continue." };
     let result: Record<string, unknown>;
     try {
-      result = await hooks.checkConnection(this.command);
+      result = this.connectWork ? { connected: true } : await hooks.checkConnection(this.command);
     } catch {
       // Errors from the child must never echo environment or stored keys.
       return {
@@ -487,7 +517,10 @@ export class SetupServer {
         message: "Settings saved, but the connection check failed. Check your internet connection and select Retry connection. Reopen the installer if the problem continues.",
       };
     }
-    return { ...result, saved: true, message: "med-lit is ready. Restart ChatGPT or start a new conversation, then ask it to start a review." };
+    return {
+      ...result, saved: true,
+      message: "med-lit is ready. Restart ChatGPT desktop, keep this computer connected and start a new Work chat.",
+    };
   }
 }
 
@@ -605,9 +638,11 @@ const print = (text: string) => { process.stdout.write(text + "\n"); };
 export async function main(args: Partial<SetupArgs> & { no_register: boolean }): Promise<number> {
   const selected = args.client ?? null;
   const client = selected && selected.length ? selected[0] : "chatgpt";
-  const command = client === "chatgpt" ? hooks.uiCommand({ dev: args.dev ?? null }) : serverCommand(args.dev ?? null);
+  const work = client === "chatgpt" || (client === "codex" && args.local_http);
+  const command = work || args.no_register ? [] : serverCommand(args.dev ?? null);
   const server = await hooks.createServer(command, {
-    register: !args.no_register && client === "chatgpt", email: args.email ?? null, folder: args.projects_dir ?? null, client,
+    connectWork: work ? async () => (await import("./work_dialog.ts")).installWork(args.dev ?? null) : undefined,
+    register: !args.no_register && work, email: args.email ?? null, folder: args.projects_dir ?? null, client,
   });
   try {
     const url = `${server.origin}/#${server.token}`;

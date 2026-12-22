@@ -34,7 +34,7 @@ tmp/
 
 # Node
 node_modules/
-server/
+/server/
 dist-npm/
 *.tgz
 .private-patterns

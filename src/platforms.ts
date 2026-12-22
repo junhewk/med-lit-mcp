@@ -16,6 +16,12 @@ $acl.SetSecurityDescriptorSddlForm(('D:P(A;{0};FA;;;{1})' -f $env:MED_LIT_ACL_IN
 $item.SetAccessControl($acl)
 `;
 
+/** Never search the working directory or PATH for the Windows system shell. */
+export function windowsPowerShell(): string | null {
+  const root = [process.env.SystemRoot, process.env.windir].find(value => value && /^[a-z]:[\\/]/i.test(value));
+  return root ? path.win32.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe") : null;
+}
+
 /** Give only the current user access, with a protected DACL on Windows. */
 export function protect(target: string, options: { directory?: boolean } = {}): void {
   if (process.platform !== "win32") {
@@ -23,10 +29,8 @@ export function protect(target: string, options: { directory?: boolean } = {}): 
     return;
   }
   const failure = "Could not restrict local settings to the current Windows user.";
-  // A drive-qualified path avoids resolving the helper against the working directory or PATH.
-  const systemRoot = [process.env.SystemRoot, process.env.windir].find(root => root && /^[a-z]:[\\/]/i.test(root));
-  if (!systemRoot) throw new PermissionError_(failure);
-  const powershell = path.win32.join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  const powershell = windowsPowerShell();
+  if (!powershell) throw new PermissionError_(failure);
   const result = spawnSync(powershell, ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", PRIVATE_ACL], {
     env: {
       ...process.env,
@@ -51,9 +55,13 @@ export function processAlive(pid: number): boolean {
 }
 
 /** Stop a process and its children: its process group on Unix, taskkill /T on Windows. */
-export function stopProcessTree(pid: number): void {
+export function stopProcessTree(pid: number, timeout = 30_000): void {
   if (process.platform === "win32") {
-    spawnSync("taskkill.exe", ["/PID", String(pid), "/T", "/F"], { windowsHide: true, timeout: 30_000 });
+    const shell = windowsPowerShell();
+    if (!shell) throw new Error("Missing SystemRoot.");
+    const kill = path.win32.join(path.win32.dirname(shell), "..", "..", "taskkill.exe");
+    const result = spawnSync(kill, ["/PID", String(pid), "/T", "/F"], { windowsHide: true, timeout });
+    if (result.status !== 0 && processAlive(pid)) throw new Error("Could not stop process tree.");
     return;
   }
   process.kill(-pid, "SIGTERM");

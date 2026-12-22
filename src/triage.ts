@@ -84,7 +84,7 @@ export function needed(manifest: any, size: number = SESSION_SIZE): boolean {
   return Object.keys(pool(manifest)).length > size && untriaged(manifest).length > 0;
 }
 
-export async function nextBatch(runId: string): Promise<Record<string, any>> {
+export async function nextBatch(runId: string, compactBudget?: number): Promise<Record<string, any>> {
   const dir = runDir(runId);
   return lockedRun(dir, manifest => {
     const revision = get(manifest, "selection_revision");
@@ -108,7 +108,7 @@ export async function nextBatch(runId: string): Promise<Record<string, any>> {
       const title = get(items[uid].record, "title");
       return { uid, title: squash(truthy(title) ? pyStr(title) : "") || "(no title)" };
     };
-    return fill(response, "items", waiting, build)[0];
+    return fill(response, "items", waiting, build, { compactBudget })[0];
   }, { write: false });
 }
 

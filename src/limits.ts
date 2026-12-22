@@ -29,6 +29,11 @@ export function encodedSize(result: unknown): number {
   return Buffer.byteLength(toJson(result), "utf8");
 }
 
+/** Code mode serializes the MCP text block again before showing it to the model. */
+export function compactSize(result: unknown): number {
+  return Buffer.byteLength(JSON.stringify(JSON.stringify(result)));
+}
+
 /**
  * Add built items to response[key] while the encoded response stays within the budget.
  *
@@ -43,21 +48,26 @@ export function fill<T>(
   key: string,
   candidates: Iterable<T>,
   build: (candidate: T) => Record<string, any>,
-  options: { shrink?: ((item: Record<string, any>, room: number) => Record<string, any> | null) | null; budget?: number | null } = {},
+  options: {
+    shrink?: ((item: Record<string, any>, room: number) => Record<string, any> | null) | null;
+    budget?: number | null;
+    compactBudget?: number;
+  } = {},
 ): [Record<string, any>, number] {
-  const limit = options.budget || responseBytes();
+  const limit = options.compactBudget ?? (options.budget || responseBytes());
+  const measure = options.compactBudget ? compactSize : encodedSize;
   response = { ...response, [key]: [] };
   let taken = 0;
   for (const candidate of candidates) {
     const item = build(candidate);
     const trial = { ...response, [key]: [...response[key], item] };
-    if (encodedSize(trial) <= limit) {
+    if (measure(trial) <= limit) {
       response = trial;
       taken += 1;
       continue;
     }
     if (taken === 0) {
-      const smaller = options.shrink ? options.shrink(item, limit) : null;
+      const smaller = !options.compactBudget && options.shrink ? options.shrink(item, limit) : null;
       if (smaller !== null && encodedSize({ ...response, [key]: [smaller] }) <= limit) {
         response = { ...response, [key]: [smaller] };
       } else {

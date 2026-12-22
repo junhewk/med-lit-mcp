@@ -1,15 +1,6 @@
-/**
- * `med-lit-mcp connect <agent>` registers med-lit with one agent; `med-lit-mcp remove <agent>` takes
- * that registration out. New in the TypeScript port, for the npm package's one-line install and the
- * upgrade from 0.4.0: connect replaces an earlier med-lit registration without asking (the uvx
- * command 0.4.0 and earlier wrote, a development checkout, another version), since the command
- * names the agent. Neither touches saved settings, keys, reviews or bots.
- *
- * Registration is setup's own (cli_setup.registerClient and clients.ts): Hermes and Claude Code
- * through their CLIs, Codex and pi by editing their configuration files, which needs neither CLI
- * (the ChatGPT desktop app reads the same Codex configuration).
- */
+/** Register one client. Codex shares a per-user HTTP service with ChatGPT desktop. */
 import { CLIENT_NAMES } from "./clients.ts";
+import { VERSION } from "./version.ts";
 import { COMMAND } from "./config.ts";
 import { ValueError, errorText, isOSError } from "./compat/py.ts";
 
@@ -19,7 +10,7 @@ type Agent = (typeof AGENTS)[number];
 const USAGE = `usage: med-lit-mcp connect AGENT [--dev CHECKOUT]
        med-lit-mcp remove AGENT
 
-Register med-lit with one agent, replacing an earlier med-lit registration, or remove it.
+Register med-lit with one agent, or remove it. Codex installs a local background service.
 AGENT is one of: ${AGENTS.join(", ")}.
 Saved settings, keys, reviews and bots are kept either way.
 
@@ -45,7 +36,7 @@ async function program(agent: Agent): Promise<string | null> {
 }
 
 /** What to do after connecting. */
-function nextStep(agent: Agent): string {
+function nextStep(agent: Agent, dev: string | null = null): string {
   if (agent === "pi") {
     return `Next: save your email and keys with \`${COMMAND} setup --terminal --no-register\` in your own terminal, `
       + "then start a new pi session (or /reload).";
@@ -53,15 +44,30 @@ function nextStep(agent: Agent): string {
   if (agent === "hermes") {
     return 'In a new or reloaded Hermes chat, say "Set up med-lit". Enter email and keys only in the private form it opens.';
   }
-  const plugin = agent === "codex"
-    ? "\nIf you installed the med-lit plugin in Codex or ChatGPT, you do not need this entry: it takes the plugin's place. "
-      + `\`${COMMAND} remove codex\` gives the place back to the plugin.`
-    : "";
-  return `Next: start a new conversation in ${CLIENT_NAMES[agent]}, then say "Set up med-lit". `
-    + `Enter email and keys only in the private form it opens, never in chat.${plugin}`;
+  const setup = 'say "Set up med-lit". Enter email and keys only in the private form it opens, never in chat.';
+  if (agent === "codex") {
+    const removal = dev || String(VERSION) === "0.5.6" ? "from the built checkout run node server/med-lit-mcp.mjs remove codex"
+      : "run npx -y med-lit-mcp@" + VERSION + " remove codex";
+    return "Restart ChatGPT desktop and keep this computer connected. In a new Work chat or Codex session, "
+      + setup + "\nTo stop and remove the service, " + removal + ".";
+  }
+  return `Next: start a new conversation in ${CLIENT_NAMES[agent]}, then ${setup}`;
 }
 
 async function connect(agent: Agent, dev: string | null): Promise<number> {
+  if (agent === "codex") {
+    const warning = (await import("./local_service.ts")).serviceWarning();
+    if (warning) print(warning);
+    // An explicit connect is new consent: installWork clears an earlier opt-out once the
+    // entry passes validation, and clears the failure memory on success.
+    const changed = await (await import("./work_dialog.ts")).installWork(dev);
+    print(changed ? "Codex: registered med-lit." : "Codex: already registered.");
+    if ((await import("./local_service.ts")).readState()?.startWithChatGPT) {
+      print("Windows did not allow sign-in startup. The service starts with ChatGPT desktop.");
+    }
+    print(nextStep(agent, dev));
+    return 0;
+  }
   const setup = await import("./cli_setup.ts");
   const command = setup.serverCommand(dev);
   const found = await program(agent);
@@ -85,16 +91,23 @@ async function remove(agent: Agent): Promise<number> {
     print(`${CLIENT_NAMES[agent]} was not found; nothing to remove.`);
     return 0;
   }
-  const removed = agent === "hermes" ? await setup.unregisterHermes(found)
-    : agent === "claude-code" ? await setup.unregisterClaudeCode(found)
-    : agent === "codex" ? await clients.unregisterCodex()
-    : await clients.unregisterPi();
+  let removed: boolean;
+  if (agent === "codex") {
+    // The opt-out must stick: the still installed plugin must not start the service again.
+    // removeWork writes it after validation and before anything stops, so a refused
+    // removal leaves none and a failed stop keeps it.
+    removed = await (await import("./work_dialog.ts")).removeWork();
+  } else {
+    removed = agent === "hermes" ? await setup.unregisterHermes(found)
+      : agent === "claude-code" ? await setup.unregisterClaudeCode(found)
+      : await clients.unregisterPi();
+  }
   if (!removed) {
     print(`${CLIENT_NAMES[agent]} had no med-lit server.`);
     return 0;
   }
   print(`Removed med-lit from ${CLIENT_NAMES[agent]}. Saved settings, keys and reviews are kept.`);
-  if (agent === "codex") print("If you installed the med-lit plugin in Codex or ChatGPT, it now starts med-lit.");
+  if (agent === "codex") print("If you installed the med-lit plugin in Codex or ChatGPT, it can still start med-lit in local sessions.");
   return 0;
 }
 

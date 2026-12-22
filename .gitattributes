@@ -1,0 +1,2 @@
+# Built by build:codex-plugin; keep the bytes the release was tested with.
+plugins/med-lit/server/** -text linguist-generated

@@ -5,8 +5,8 @@ Install or update med-lit-mcp on Windows.
 .DESCRIPTION
 Saves your contact email, reviews folder and optional database keys (`med-lit-mcp setup`) and
 registers the server with the MCP clients on this computer (Hermes, Claude Code, Codex, pi). Use
-the same command to install and to update: it runs the release this script names from npm, so the
-`npx -y med-lit-mcp@<version>` that clients start is that release from then on.
+the same command to install and update. ChatGPT and Codex use a pinned local service that starts
+at login. Other clients use the release this script names from npm.
 
 Needs Node.js 22.13 or later with npx (https://nodejs.org/). Written for Windows PowerShell 5.1 and
 PowerShell 7.
@@ -16,7 +16,7 @@ Register with these clients: hermes, claude-code, codex or pi. Default: every on
 
 .PARAMETER ChatGPT
 Open the private browser form, then register and test the ChatGPT desktop connection.
-Start a new desktop chat with local computer access. Cloud-only chats cannot use the local server.
+Saving installs the local service at login.
 
 .PARAMETER Email
 Contact email for PubMed and Unpaywall.
@@ -91,7 +91,7 @@ $node = Get-Command node -ErrorAction SilentlyContinue
 $npx = Get-Command npx.cmd -ErrorAction SilentlyContinue
 if (-not $npx) { $npx = Get-Command npx -ErrorAction SilentlyContinue }
 $nodeOk = $false
-if ($node -and $npx) {
+if ($node -and ($npx -or $Dev)) {
     $found = Invoke-Captured $node.Source @('-p', 'process.versions.node')
     $parts = ("$($found.Output)".Trim() -split '\.')
     if ($found.Code -eq 0 -and $parts.Count -ge 2) {
@@ -115,7 +115,7 @@ if ($Dev) {
     $runnerArgs = @((Join-Path $Dev 'server\med-lit-mcp.mjs'))
 } else {
     $runner = $npx.Source
-    $runnerArgs = @('-y', 'med-lit-mcp@0.5.6')
+    $runnerArgs = @('-y', 'med-lit-mcp@0.5.7')
 }
 
 try {
@@ -125,6 +125,11 @@ try {
 
     # 3. Settings, keys and client registration.
     $setupArgs = @('setup')
+    # The last published stdio-only release rejects --local-http, even for mixed installs.
+    $httpSupported = $Dev -or ($runnerArgs[-1] -notmatch '@0\.5\.6$')
+    if ($httpSupported -and -not $NoRegister -and ($ChatGPT -or ($Client -contains 'codex') -or (-not $Client -and (Get-Command codex -ErrorAction SilentlyContinue)))) {
+        $setupArgs += '--local-http'
+    }
     if ($ChatGPT) {
         $setupArgs += @('--ui', '--client', 'chatgpt')
     } else {
@@ -148,7 +153,13 @@ try {
 }
 
 Write-Output ''
-Write-Output 'Done. Restart your MCP client, run /reload mcp in Hermes (/reload-mcp on older versions), or run /reload in pi.'
-Write-Output 'Ask your agent to set up med-lit.'
-Write-Output '  "Set up med-lit, then help me start a new review on ..."'
+if ($ChatGPT -and -not $httpSupported) {
+    Write-Output 'Done. This release supports local Codex sessions. For ChatGPT Work, use -Dev with a built checkout.'
+} elseif ($ChatGPT) {
+    Write-Output 'Done. Restart ChatGPT desktop. Keep this computer connected and start a new Work chat.'
+} else {
+    Write-Output 'Done. Restart your MCP client, run /reload mcp in Hermes (/reload-mcp on older versions), or run /reload in pi.'
+    Write-Output 'Ask your agent to set up med-lit.'
+    Write-Output '  "Set up med-lit, then help me start a new review on ..."'
+}
 Write-Output 'To update later, run this script again.'
