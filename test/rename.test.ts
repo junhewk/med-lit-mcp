@@ -145,6 +145,7 @@ const c = useCase({ project: false });
 const stateFile = () => path.join(configDir(), "work-service.json");
 
 test("a Work installation written by 0.5.7 upgrades to 0.6.0 in place", async () => {
+  process.env.XDG_CONFIG_HOME = path.join(c.root, "xdg");
   patch(c, serviceHooks, "platform", "linux");
   patch(c, serviceHooks, "command", () => {});
   patch(c, serviceHooks, "checkPort", async () => {});
@@ -176,6 +177,7 @@ test("a Work installation written by 0.5.7 upgrades to 0.6.0 in place", async ()
 });
 
 test("a 0.5.x checkout with the old bundle name still installs", async () => {
+  process.env.XDG_CONFIG_HOME = path.join(c.root, "xdg");
   const dev = path.join(c.root, "old-checkout");
   fs.mkdirSync(path.join(dev, "server"), { recursive: true });
   fs.writeFileSync(path.join(dev, "server", "med-lit-mcp.mjs"), "an unbuilt 0.5.x checkout");
