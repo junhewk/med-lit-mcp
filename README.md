@@ -25,7 +25,7 @@ Install [Node.js](https://nodejs.org/) 22.13 or later (the LTS from nodejs.org) 
 | ChatGPT desktop | Install [Node.js](https://nodejs.org/) 22.13 or later. Install **Evidence Review** from the `junhewk/evidence-review` marketplace. This also installs a background service on this computer. When the notice says Evidence Review is ready, fully quit and reopen the app. In a normal Work chat, say **“@evidence-review help me set up Evidence Review.”** See [setup](https://github.com/junhewk/evidence-review/blob/main/docs/setup.md#codex-and-chatgpt-desktop-the-plugin). |
 | Codex | `codex plugin marketplace add junhewk/evidence-review`, then `codex plugin add evidence-review@med-lit`. Start a new session and say **“Set up Evidence Review.”** |
 | Claude Code | `/plugin marketplace add junhewk/evidence-review`, then `/plugin install evidence-review@med-lit`. Start a new session and say **“Set up Evidence Review.”** |
-| Hermes | Run `npx -y evidence-review@0.6.0 connect hermes` in a terminal. In Hermes, run `/reload mcp` (`/reload-mcp` on older versions) and say **“Set up Evidence Review.”** Enter email and keys in the private local browser form. |
+| Hermes | Run `npx -y evidence-review@0.6.1 connect hermes` in a terminal. In Hermes, run `/reload mcp` (`/reload-mcp` on older versions) and say **“Set up Evidence Review.”** Enter email and keys in the private local browser form. |
 | pi | Run `npx -y evidence-review setup --client pi`, or the [install script](https://github.com/junhewk/evidence-review/blob/main/docs/setup.md). See [Evidence Review in pi](https://github.com/junhewk/evidence-review/blob/main/docs/pi.md). |
 | Claude Desktop | Install `evidence-review-<version>.mcpb` from the [latest release](https://github.com/junhewk/evidence-review/releases/latest) under **Settings → Extensions**, then switch it on. Chat and Cowork both use it, and it needs no Node.js. |
 
@@ -59,12 +59,18 @@ You can also run each stage yourself ("Screen it. Include … exclude …", "Fet
 
 **Long reviews in Claude Desktop and ChatGPT.** Clients that cannot hand work to subagents pause the wiki after a few tasks (`wiki.tasks_per_conversation`, 5 by default). Open a new conversation and say *Continue med-lit run \<run id\>*. For ChatGPT Work, keep the desktop app open and this computer connected. Everything is saved in the project folder. Do the same after reinstalling or updating the plugin, since an old conversation may no longer reach Evidence Review.
 
+## What's new in 0.6.1
+
+- **Bot reports stay where you sent them.** Earlier versions of `setup bot --edit` moved a bot's reports back to its Bot Chat in Hermes Desktop every time they ran, even when you only chose **7. done**. A bot you had pointed at Telegram or another destination lost that setting. `setup bot --edit` now keeps the destination. New bots still report to Bot Chat.
+- **If your bot reported to Telegram.** Check where it reports with `hermes -p medlitbot cron list`, under **Deliver**. If it says `bot-chat`, set it again with `hermes -p medlitbot cron edit <job id> --deliver telegram`.
+- **Updating.** Use 0.6.1 for `setup bot --edit`: `npx -y evidence-review@0.6.1 setup bot --edit "<project name>"`, then choose **7. done**. Older versions still reset the destination. Nothing else changed from 0.6.0.
+
 ## What's new in 0.6.0
 
 - **Renamed to Evidence Review.** The npm package is now `evidence-review`, with the `evidence-review` and `evidence-review-viewer` commands. The old `med-lit-mcp` package stays on npm as a deprecated shim that forwards to `evidence-review`, so existing `npx med-lit-mcp …` commands keep working. The plugin and its display name are now Evidence Review (`@evidence-review`).
 - **Existing installs update in place.** The Codex marketplace keeps the name `med-lit` and the Codex/ChatGPT Work server entry stays `[mcp_servers.med-lit]`; the Claude Desktop extension keeps its internal name `med-lit`. The legacy `med-lit` plugin remains listed (hidden from new installs) so 0.5.x installs update. After Hermes, Claude Code or pi saves the new `evidence-review` registration, the old `med-lit` entry is removed.
 - **Data and tools unchanged.** Settings, keys and reviews stay where they are (`~/.config/med-lit-mcp`, `~/.local/share/med-lit-mcp`, `~/med-lit`, `.med-lit/`, `med-lit.settings.json`), and the tools keep their names (`med_lit_read`, `med_lit_run`, `med_lit_bot`, `med_lit_settings`). New `EVIDENCE_REVIEW_*` environment names (for example `EVIDENCE_REVIEW_CONFIG_DIR`) are accepted and normalized to the existing `MED_LIT_*` settings at startup.
-- **Updating.** Refresh the marketplace and update the Evidence Review plugin in ChatGPT desktop. For Hermes, Claude Code or pi, run `npx -y evidence-review@0.6.0 connect <agent>` again. For each scheduled bot, run `npx -y evidence-review@0.6.0 setup bot --edit "<project name>"` and choose **7. done**. In Claude Desktop, install `evidence-review-0.6.0.mcpb` from this release.
+- **Updating.** Refresh the marketplace and update the Evidence Review plugin in ChatGPT desktop. For Hermes, Claude Code or pi, run `npx -y evidence-review@0.6.1 connect <agent>` again. For each scheduled bot, run `npx -y evidence-review@0.6.1 setup bot --edit "<project name>"` and choose **7. done**. In Claude Desktop, install `evidence-review-0.6.0.mcpb` from this release.
 - **Fixed.** `evidence-review-viewer` no longer passes `viewer` to the server twice.
 
 ## What's new in 0.5.7

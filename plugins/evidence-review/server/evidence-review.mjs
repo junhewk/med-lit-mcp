@@ -750,7 +750,7 @@ var VERSION;
 var init_version = __esm({
   "src/version.ts"() {
     "use strict";
-    VERSION = "0.6.0";
+    VERSION = "0.6.1";
   }
 });
 
@@ -123809,7 +123809,7 @@ Skipped the routine update. You can still pause or archive this bot.
     }
   }
   if (jobId && !refreshFailed) {
-    await hooks8.jobCommand(hermes, "edit", jobId, ["--prompt", cronPrompt(project.name), "--name", jobName(project.name), "--deliver", DELIVER]);
+    await hooks8.jobCommand(hermes, "edit", jobId, ["--prompt", cronPrompt(project.name), "--name", jobName(project.name)]);
     for (const note of await desktopBot(hermes)) print(`- ${note}`);
   }
   for (; ; ) {

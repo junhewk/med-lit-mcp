@@ -1,6 +1,6 @@
 {
   "name": "evidence-review",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Staged, auditable medical literature reviews that build an evidence-linked Obsidian wiki. Installing starts a background service on this computer that runs at sign-in or when ChatGPT opens and adds Evidence Review entries to the Codex settings. To turn it off, ask @evidence-review to turn off the background service.",
   "author": {
     "name": "Junhewk Kim"

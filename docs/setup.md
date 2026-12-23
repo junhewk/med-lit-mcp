@@ -7,7 +7,7 @@ evidence-review is on [npm](https://www.npmjs.com/package/evidence-review) and r
 | ChatGPT desktop | Install [Evidence Review and the local service](#codex-and-chatgpt-desktop-the-plugin) once | Keep the app open and this computer connected. In a new Work chat, say “@evidence-review check my settings.” |
 | Codex | Plugin: `codex plugin marketplace add junhewk/evidence-review`, then `codex plugin add evidence-review@med-lit` | Say “Set up Evidence Review” in a new Codex session; private local browser form |
 | Claude Code | Plugin: `/plugin marketplace add junhewk/evidence-review`, then `/plugin install evidence-review@med-lit` | Say “Set up Evidence Review” in a new Claude Code session; private local browser form |
-| Hermes (terminal or Desktop) | `npx -y evidence-review@0.6.0 connect hermes` | Run `/reload mcp` in an existing session, then say “Set up Evidence Review” to open the private local browser form |
+| Hermes (terminal or Desktop) | `npx -y evidence-review@0.6.1 connect hermes` | Run `/reload mcp` in an existing session, then say “Set up Evidence Review” to open the private local browser form |
 | pi | `npx -y evidence-review setup --client pi`, or the [install script](#hermes-claude-code-codex-and-pi-install-script) | Terminal prompts |
 | Claude Desktop (Chat and Cowork) | [`.mcpb` extension](#claude-desktop-no-command-line) | Claude's settings form |
 
@@ -50,7 +50,7 @@ Local Codex sessions can still use the plugin alone. In the Codex CLI, install i
 | `@evidence-review` appears but settings are unavailable | The computer is disconnected, the service is stopped or local access is restricted. | Keep ChatGPT desktop running on the computer where you installed Evidence Review. Check that Work can use this computer in the current workspace. Reconnect and try a new Work chat. If needed, rerun the service installer. |
 | `@evidence-review` is missing | The plugin may be disabled. | Check that **Evidence Review** is installed and enabled. The HTTP registration alone supplies tools. |
 | **Work in the cloud isn't available for this project** | The project restricts cloud access. | Try an ordinary new Work chat outside the project with this computer connected. |
-| **No such file or directory (os error 2)** | The app cannot find `node`, or Node.js moved. | Install Node.js 22.13 or later, fully quit and reopen ChatGPT desktop. If the service still does not start, run `npx -y evidence-review@0.6.0 connect codex` to record the new path. |
+| **No such file or directory (os error 2)** | The app cannot find `node`, or Node.js moved. | Install Node.js 22.13 or later, fully quit and reopen ChatGPT desktop. If the service still does not start, run `npx -y evidence-review@0.6.1 connect codex` to record the new path. |
 | **Cannot bind 127.0.0.1:17853, 18853, 19853, 27853** | Another process owns every port Evidence Review tries. Setup tries 17853, 18853, 19853 and 27853 in order — also when an upgrade finds its recorded port permanently busy — and records the free one. | Identify the process before stopping it. Retry after a port is free. |
 | **Unmanaged or edited** or old `uvx` tools | An earlier or custom registration uses the same name. | Follow [Replace an older Codex registration](#replace-an-older-codex-registration). |
 
@@ -68,7 +68,7 @@ The Evidence Review folder can contain `config.json`, `keys.json`, `work-service
 
 1. Quit ChatGPT desktop and Codex. Make a private backup of `config.toml` and open it in a text editor. Never paste it into chat.
 2. Find `[mcp_servers.med-lit]`. If it launches an old `uvx` or `npx` command you want to replace, delete that section up to the next table heading. Remove its subtables such as `[mcp_servers.med-lit.env]` the same way. Keep other servers and `[plugins."evidence-review@med-lit"]`. If you see a managed HTTP entry or do not recognize the settings, leave them in place.
-3. Save the file. Run `npx -y evidence-review@0.6.0 connect codex`. Reopen ChatGPT desktop and ask `@evidence-review` to check settings in a new Work chat.
+3. Save the file. Run `npx -y evidence-review@0.6.1 connect codex`. Reopen ChatGPT desktop and ask `@evidence-review` to check settings in a new Work chat.
 
 Setup refuses a symbolic link for `config.toml`. Use a regular file if you want setup to edit it. If the file uses an inline `mcp_servers = { ... }` table, move each server to its own `[mcp_servers.NAME]` section first.
 
@@ -81,9 +81,9 @@ If saving still fails, follow the message in the form. For a reviews folder erro
 ## Hermes, Claude Code and Codex: connect first, configure privately
 
 ```bash
-npx -y evidence-review@0.6.0 connect hermes
+npx -y evidence-review@0.6.1 connect hermes
 npx -y evidence-review connect claude-code
-npx -y evidence-review@0.6.0 connect codex
+npx -y evidence-review@0.6.1 connect codex
 ```
 
 Hermes and Claude Code replace earlier registrations. Codex refuses to overwrite an unmanaged entry. The install scripts accept the same clients through `--client` (`-Client` on Windows).
@@ -114,7 +114,7 @@ The one-time connection, Node.js prerequisite and local server remain necessary.
 MCP registration. On the same machine and user account they share Evidence Review's saved email and keys,
 unless `MED_LIT_CONFIG_DIR` points to different directories. Client configuration can contain a local service token. It does not contain your email or database credentials.
 
-Use `npx -y evidence-review remove <agent>` for `hermes`, `claude-code` or `pi`. To remove the Work service, ask **“@evidence-review turn off the background service”** or run `npx -y evidence-review@0.6.0 remove codex`. It keeps your saved settings, keys, reviews and bots.
+Use `npx -y evidence-review remove <agent>` for `hermes`, `claude-code` or `pi`. To remove the Work service, ask **“@evidence-review turn off the background service”** or run `npx -y evidence-review@0.6.1 remove codex`. It keeps your saved settings, keys, reviews and bots.
 
 Review defaults and scheduled bot settings can then be changed in conversation: “Use 35 records per
 source for new reviews” or “Keep this review updated every Monday at 9 AM.” Scheduled bots still
@@ -129,7 +129,7 @@ bash install.sh                                              # macOS, Linux
 powershell -ExecutionPolicy Bypass -File .\install-windows.ps1   # Windows
 ```
 
-The same command installs and updates. The script needs Node.js 22.13 or later with npx: if it is missing, the script says where to get it. It then runs the release it names (`npx -y evidence-review@0.6.0 setup`) and checks the saved configuration. Options: `--client NAME` (repeatable: `hermes`, `claude-code`, `codex`, `pi`; default: every one found), `--email`, `--projects-dir`, `--yes`, `--no-register`, `--terminal` (PowerShell: `-Client`, `-Email`, `-ProjectsDir`, `-Yes`, `-NoRegister`, `-Terminal`). The scripts use `setup --local-http` for Codex. Plain `setup` retains stdio for the CLI.
+The same command installs and updates. The script needs Node.js 22.13 or later with npx: if it is missing, the script says where to get it. It then runs the release it names (`npx -y evidence-review@0.6.1 setup`) and checks the saved configuration. Options: `--client NAME` (repeatable: `hermes`, `claude-code`, `codex`, `pi`; default: every one found), `--email`, `--projects-dir`, `--yes`, `--no-register`, `--terminal` (PowerShell: `-Client`, `-Email`, `-ProjectsDir`, `-Yes`, `-NoRegister`, `-Terminal`). The scripts use `setup --local-http` for Codex. Plain `setup` retains stdio for the CLI.
 
 ```bash
 npx -y evidence-review setup
@@ -162,9 +162,9 @@ For stdio clients the installer uses absolute paths to Node.js and npm’s npx s
 
 The service starts at login and restarts after a crash. If Windows denies startup at sign-in, it starts with ChatGPT desktop. It uses the settings folder selected at installation (`MED_LIT_CONFIG_DIR`, otherwise the [default](configuration.md#email-folders-and-keys)). Start a new Codex CLI session and check `/mcp`, or open a new Work chat with ChatGPT desktop connected.
 
-The service records the absolute Node.js path in `work-service.json`. Removing a version with a version manager such as nvm can break that path. If Node.js moved or `--check` reports a missing executable, select or install Node.js 22.13 or later, then run `npx -y evidence-review@0.6.0 connect codex`. Restart ChatGPT desktop.
+The service records the absolute Node.js path in `work-service.json`. Removing a version with a version manager such as nvm can break that path. If Node.js moved or `--check` reports a missing executable, select or install Node.js 22.13 or later, then run `npx -y evidence-review@0.6.1 connect codex`. Restart ChatGPT desktop.
 
-To remove the service, run `npx -y evidence-review@0.6.0 remove codex`. The command stops the service before removing its token and configuration entry. It keeps settings, keys, reviews and the plugin. Local sessions can then use plugin stdio again.
+To remove the service, run `npx -y evidence-review@0.6.1 remove codex`. The command stops the service before removing its token and configuration entry. It keeps settings, keys, reviews and the plugin. Local sessions can then use plugin stdio again.
 
 ## ChatGPT desktop: install script and browser form
 
@@ -211,7 +211,7 @@ In Claude Desktop, use the extension rather than the Evidence Review plugin (**C
 **Hermes v1.0.4** saves the timeout after registration. Run the first command, confirm that Hermes saved the server, then run the next two commands.
 
 ```bash
-hermes mcp add evidence-review --command npx --args -y evidence-review@0.6.0 mcp
+hermes mcp add evidence-review --command npx --args -y evidence-review@0.6.1 mcp
 hermes config set mcp_servers.evidence-review.connect_timeout 180
 hermes mcp test evidence-review
 ```
@@ -220,11 +220,11 @@ If `hermes mcp add --help` lists `--connect-timeout`, put `--connect-timeout 180
 
 **If registration fails**, check what Hermes saved. On v1.0.4 the first tool discovery has a 30-second timeout. The 180-second setting applies to later connections.
 
-- If a slow download leaves the server marked `(disabled)`, run `npx -y evidence-review@0.6.0 --version` to cache the package, then retry `npx -y evidence-review@0.6.0 connect hermes` in your usual profile.
+- If a slow download leaves the server marked `(disabled)`, run `npx -y evidence-review@0.6.1 --version` to cache the package, then retry `npx -y evidence-review@0.6.1 connect hermes` in your usual profile.
 - If only the timeout failed to save, retry the `config set` command above. Check the result with `hermes config get mcp_servers.evidence-review.connect_timeout` and `hermes mcp test evidence-review`.
 - For a bot, use `hermes -p medlitbot` for these checks. If creation stopped before scheduling, retry the same bot setup after fixing the connection. For an existing schedule, follow the [bot update steps](#updating).
 
-For Claude Code use `claude mcp add evidence-review --scope user -- npx -y evidence-review@0.6.0 mcp`. For Codex and ChatGPT Work use [the local service](#codex) so the installer creates and protects the access token.
+For Claude Code use `claude mcp add evidence-review --scope user -- npx -y evidence-review@0.6.1 mcp`. For Codex and ChatGPT Work use [the local service](#codex) so the installer creates and protects the access token.
 
 ### Claude Desktop
 
@@ -235,7 +235,7 @@ Instead of the extension, you can add the server to `claude_desktop_config.json`
   "mcpServers": {
     "evidence-review": {
       "command": "/usr/local/bin/npx",
-      "args": ["-y", "evidence-review@0.6.0", "mcp"],
+      "args": ["-y", "evidence-review@0.6.1", "mcp"],
       "env": {"PATH": "/usr/local/bin:/usr/bin:/bin", "NCBI_EMAIL": "you@example.org"}
     }
   }
@@ -250,7 +250,7 @@ Until 0.4.0 Evidence Review was a Python package that clients started with `uvx 
 | --- | --- |
 | Codex, ChatGPT desktop | [Replace an older Codex registration](#replace-an-older-codex-registration) if needed. Install the plugin and [connect the service](#codex-and-chatgpt-desktop-the-plugin). |
 | Claude Code | `npx -y evidence-review connect claude-code` replaces the old registration. To use the plugin instead, run `npx -y evidence-review remove claude-code` before installing it, so the tools are not listed twice. |
-| Hermes | Run `npx -y evidence-review@0.6.0 connect hermes`, then `/reload mcp` in Hermes. To update the separate `medlitbot` profile's pinned server version, run `npx -y evidence-review@0.6.0 setup bot --edit "<project name>"` for each scheduled project and choose **7. done**. |
+| Hermes | Run `npx -y evidence-review@0.6.1 connect hermes`, then `/reload mcp` in Hermes. To update the separate `medlitbot` profile's pinned server version, run `npx -y evidence-review@0.6.1 setup bot --edit "<project name>"` for each scheduled project and choose **7. done**. |
 | pi | `npx -y evidence-review connect pi`. |
 | Claude Desktop | Install the new `.mcpb`; it replaces the old extension. |
 
@@ -258,7 +258,7 @@ Do not run 0.4.0 and 0.5.0 on the same reviews at the same time: their review lo
 
 ## Updating
 
-**ChatGPT desktop and Codex.** Refresh the marketplace, update the plugin and restart ChatGPT desktop. The local service then updates itself. Without the plugin, or if you use only the Codex CLI, run `npx -y evidence-review@0.6.0 connect codex`. Check settings in a new Work chat. The Codex CLI can update the plugin with the following commands.
+**ChatGPT desktop and Codex.** Refresh the marketplace, update the plugin and restart ChatGPT desktop. The local service then updates itself. Without the plugin, or if you use only the Codex CLI, run `npx -y evidence-review@0.6.1 connect codex`. Check settings in a new Work chat. The Codex CLI can update the plugin with the following commands.
 
 ```sh
 codex plugin marketplace upgrade med-lit
@@ -267,12 +267,12 @@ codex plugin add evidence-review@med-lit
 
 **Claude Code.** Use `/plugin marketplace update`, update the plugin and start a new session.
 
-**Manual connections.** Run `npx -y evidence-review@latest connect <agent>` or the current install script again. For Hermes, run `npx -y evidence-review@0.6.0 connect hermes` and then `/reload mcp`. For pi, run `/reload`. Restart other clients. Saved settings and reviews are kept.
+**Manual connections.** Run `npx -y evidence-review@latest connect <agent>` or the current install script again. For Hermes, run `npx -y evidence-review@0.6.1 connect hermes` and then `/reload mcp`. For pi, run `/reload`. Restart other clients. Saved settings and reviews are kept.
 
 **Scheduled bots.** `connect hermes` updates the current profile. Scheduled jobs use a separate server pinned in the shared `medlitbot` profile. Run the following command for each scheduled bot project, replacing `SDM watch` with the project's name.
 
 ```bash
-npx -y evidence-review@0.6.0 setup bot --edit "SDM watch"
+npx -y evidence-review@0.6.1 setup bot --edit "SDM watch"
 ```
 
 Choose **7. done** to keep the schedule and review settings. Opening the editor updates the shared server command and refreshes that project's job instructions. Check the pinned package with `hermes -p medlitbot config get mcp_servers.med-lit.args` and the schedules with `hermes -p medlitbot cron list`.

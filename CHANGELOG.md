@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 - 2026-12-23
+
+- `setup bot --edit` no longer resets a bot's report destination to Bot Chat. Since 0.1.9 it passed `--deliver bot-chat` to `hermes cron edit` on every run, together with the routine's instructions and name, so a routine moved to Telegram or another target went back to Bot Chat each time, including when the user only chose **7. done**. It now updates the instructions and name only. New bots still report to Bot Chat.
+
 ## 0.6.0 - 2026-12-22
 
 - Renamed to Evidence Review. The npm package is now `evidence-review`, with the `evidence-review` and `evidence-review-viewer` commands; `med-lit-mcp` stays on npm as a deprecated shim that forwards to it, so existing `npx med-lit-mcp …` commands keep working.

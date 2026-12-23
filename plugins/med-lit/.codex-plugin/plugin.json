@@ -1,6 +1,6 @@
 {
   "name": "med-lit",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Staged, auditable medical literature reviews that build an evidence-linked Obsidian wiki. med-lit has moved to Evidence Review: install the evidence-review plugin for the current name and updates. This legacy plugin keeps existing installs working and updates them in place.",
   "author": {
     "name": "Junhewk Kim"

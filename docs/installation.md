@@ -7,7 +7,7 @@
 | ChatGPT desktop | Marketplace plugin for `@evidence-review` and the [local service it installs](setup.md#codex-and-chatgpt-desktop-the-plugin) | Private browser form | Installed server copy |
 | Codex | Plugin or `connect codex` | Private browser form | Plugin stdio or shared local service |
 | Claude Code | The plugin (`/plugin install evidence-review@med-lit`), or `npx -y evidence-review connect claude-code` | Private browser form opened from chat after connection | npm, the release the plugin or registration pins |
-| Hermes | `npx -y evidence-review@0.6.0 connect hermes`, `setup --client hermes`, or scripts with `--client hermes` / `-Client hermes` | Run `/reload mcp` in an open chat, then say “Set up Evidence Review” to open the private browser form | npm, the release the registration pins |
+| Hermes | `npx -y evidence-review@0.6.1 connect hermes`, `setup --client hermes`, or scripts with `--client hermes` / `-Client hermes` | Run `/reload mcp` in an open chat, then say “Set up Evidence Review” to open the private browser form | npm, the release the registration pins |
 | pi on macOS or Linux | `scripts/install.sh --client pi` (or `npx -y evidence-review setup --client pi`) | Terminal prompts | npm, the release the registration pins |
 | pi on Windows | `scripts\install-windows.ps1 -Client pi` (or `npx -y evidence-review setup --client pi`) | Terminal prompts | npm, the release the registration pins |
 | ChatGPT desktop without the plugin | The install scripts with `--chatgpt` / `-ChatGPT` | Local browser form | npm release matching the form |
@@ -51,7 +51,7 @@ A macOS LaunchAgent, Linux systemd user unit or Windows per-user scheduled task 
 and restarts it on failure. If Windows denies the sign-in trigger, the service starts with ChatGPT desktop.
 The service launches the absolute Node.js executable with the pinned
 bundle and `serve`. No npm download is needed at login. If the recorded Node.js executable disappears, select Node.js 22.13 or later and run
-`npx -y evidence-review@0.6.0 connect codex`.
+`npx -y evidence-review@0.6.1 connect codex`.
 
 The Windows fallback uses the same limited task without a trigger. Setup starts it immediately.
 A second Codex entry, `med-lit-start`, runs the installed bundle during discovery and exposes
@@ -65,7 +65,7 @@ installation keeps its port (older ones used 47853). It rejects browser origins 
 unexpected hosts. Each session gets its own compact tool state. The random bearer token lives in
 `http.token` and the Authorization header in Codex's private `config.toml`. Keep both files private.
 Setup refuses an unmanaged or changed entry. See the [paths for each OS and steps for older entries](setup.md#replace-an-older-codex-registration).
-`npx -y evidence-review@0.6.0 remove codex` stops the service and removes its
+`npx -y evidence-review@0.6.1 remove codex` stops the service and removes its
 registration and token, and it writes the opt-out marker so the installed plugin does not start the
 service again until you connect or turn on explicitly. It keeps the plugin, review files and database credentials.
 

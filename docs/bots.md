@@ -13,7 +13,7 @@ and limits with `create_bot`. After you approve the proposal, it creates the bot
 Hermes routine. Creating a routine does not run a review immediately. You can also use the terminal:
 
 ```bash
-npx -y evidence-review@0.6.0 setup bot
+npx -y evidence-review@0.6.1 setup bot
 ```
 
 Setup lists the searches that have screening criteria and asks which one to keep running, a name, daily or weekly and at what time, and the per-run limits. It then:
@@ -27,7 +27,7 @@ To run a bot now instead of waiting for its time, answer yes to setup's last que
 
 In Hermes Desktop v1.0.4, open **Chats → Agents → med-lit bot** to read reports or ask about a review. In the older layout, open **Bots → med-lit bot**. If you renamed or restyled the profile, setup keeps your changes.
 
-Open **Routines** to see the schedules. Each project has a routine named `[bot:medlitbot] <project name>` with its own question, criteria and schedule. The CLI calls the shared profile `medlitbot` and the report destination `bot-chat`. Each posted report costs one model turn. A silent run posts nothing.
+Open **Routines** to see the schedules. Each project has a routine named `[bot:medlitbot] <project name>` with its own question, criteria and schedule. The CLI calls the shared profile `medlitbot` and the report destination `bot-chat`. To get reports somewhere else, such as Telegram, run `hermes -p medlitbot cron edit <job id> --deliver telegram`; `setup bot --edit` keeps the destination you set. Each posted report costs one model turn. A silent run posts nothing.
 
 Try asking “How did SDM watch's last run go?” The bot's chat has the same restricted tools as a scheduled run. Use a normal researcher chat to change a project or decide uncertain articles. The bot cannot ask another agent to do that for you. Scheduled jobs run while Hermes Desktop is open or a Hermes gateway is running.
 
@@ -51,7 +51,7 @@ updating both the saved review state and the Hermes routine. It also versions qu
 changes. A bot that is currently running must finish before its review configuration can change.
 Archiving keeps the review folder, wiki and history.
 
-In a terminal, run `npx -y evidence-review@0.6.0 setup bot --edit "SDM watch"`. For a scheduled bot, this updates the shared profile's pinned server version and the project's job instructions before opening the menu. Choose **7. done** to leave the schedule and review settings unchanged.
+In a terminal, run `npx -y evidence-review@0.6.1 setup bot --edit "SDM watch"`. For a scheduled bot, this updates the shared profile's pinned server version and the project's job instructions before opening the menu. Choose **7. done** to leave the schedule and review settings unchanged.
 
 | Change | What happens |
 |---|---|

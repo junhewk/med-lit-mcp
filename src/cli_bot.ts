@@ -428,8 +428,9 @@ export async function edit(args: BotArgs, console: Console): Promise<number> {
     }
   }
   if (jobId && !refreshFailed) {
-    // Keep the job's instructions, routine name and delivery current with this version of med-lit.
-    await hooks.jobCommand(hermes, "edit", jobId, ["--prompt", bot.cronPrompt(project.name), "--name", jobName(project.name), "--deliver", DELIVER]);
+    // Keep the job's instructions and routine name current with this version of med-lit. Delivery is
+    // left alone: the user may have pointed the routine at Telegram or another target after setup.
+    await hooks.jobCommand(hermes, "edit", jobId, ["--prompt", bot.cronPrompt(project.name), "--name", jobName(project.name)]);
     for (const note of await desktopBot(hermes)) print(`- ${note}`);
   }
   for (;;) {

@@ -115,7 +115,7 @@ if ($Dev) {
     $runnerArgs = @((Join-Path $Dev 'server\evidence-review.mjs'))
 } else {
     $runner = $npx.Source
-    $runnerArgs = @('-y', 'evidence-review@0.6.0')
+    $runnerArgs = @('-y', 'evidence-review@0.6.1')
 }
 
 try {

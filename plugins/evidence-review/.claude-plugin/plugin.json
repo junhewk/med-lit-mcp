@@ -1,6 +1,6 @@
 {
   "name": "evidence-review",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Staged, auditable medical literature reviews that build an evidence-linked Obsidian wiki.",
   "author": {
     "name": "Junhewk Kim"
@@ -13,7 +13,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "evidence-review@0.6.0",
+        "evidence-review@0.6.1",
         "mcp"
       ]
     }

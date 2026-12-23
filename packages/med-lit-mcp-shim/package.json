@@ -1,6 +1,6 @@
 {
   "name": "med-lit-mcp",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Deprecated compatibility shim: med-lit-mcp is now published as evidence-review.",
   "license": "SEE LICENSE IN LICENSE",
   "author": "Junhewk",
@@ -14,7 +14,7 @@
     "access": "public"
   },
   "dependencies": {
-    "evidence-review": "0.6.0"
+    "evidence-review": "0.6.1"
   },
   "bin": {
     "med-lit-mcp": "bin/med-lit-mcp.mjs",

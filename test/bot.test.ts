@@ -485,7 +485,8 @@ describe("SetupBotTests", { skip: process.platform === "win32" && "Hermes bot re
       [...base, "config", "get", "mcp_servers.med-lit", "--json"],
       [...base, "config", "set", "mcp_servers.med-lit.command", path.join(bin, "npx")],
       [...base, "config", "set", "mcp_servers.med-lit.args", dumps(newArgs)],
-      [...base, "cron", "edit", "0123456789ab", "--prompt", bot.cronPrompt(project.name), "--name", "[bot:medlitbot] Old watch", "--deliver", "bot-chat"],
+      // No --deliver: a routine the user moved to Telegram keeps that target.
+      [...base, "cron", "edit", "0123456789ab", "--prompt", bot.cronPrompt(project.name), "--name", "[bot:medlitbot] Old watch"],
       ...cliBot.PROFILE_CONFIG.map(([key, value]) => [...base, "config", "set", key, value]),
       [base[0], "profile", "show", "medlitbot"],
     ]);

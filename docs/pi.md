@@ -21,7 +21,7 @@ default `~/.pi/agent`) and leaves every other server and setting in the file as 
 ## 2. The package (optional): research policy and fresh workers
 
 ```bash
-pi install git:github.com/junhewk/evidence-review@v0.6.0   # the tag matching your evidence-review version
+pi install git:github.com/junhewk/evidence-review@v0.6.1   # the tag matching your evidence-review version
 ```
 
 The package is one extension, installed separately from the server.
